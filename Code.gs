@@ -58,6 +58,14 @@ function finish_(d, start0, s, t, easy) {
   }
   if (t < start) return 'probe';
   const D = () => easy ? { done: true, at: t, w: s.w, e: 1 } : { done: true, at: t, w: s.w };
+  // Sonntag (ab 29.11.2026): das erste Workout holt einen verpassten Tag der Woche nach (aus −3 wird +1), nur einer pro Sonntag.
+  // Ist nichts verpasst oder schon nachgeholt, zählt es als freiwilliges Sonntags-Workout (+1).
+  if (dow_(t) === 0) {
+    const used = Object.keys(d.days).some(k => k !== t && d.days[k] && d.days[k].done && d.days[k].at === t);
+    if (!used) for (let i = 1; i <= 6; i++) { const k = addDays_(t, -i); if (k < start) break; if (!(d.days[k] && d.days[k].done)) { d.days[k] = D(); return 'so:' + k; } }
+    if (!(d.days[t] && d.days[t].done)) { d.days[t] = D(); return 'today'; }
+    return 'extra';
+  }
   if (!(d.days[t] && d.days[t].done)) { d.days[t] = D(); return 'today'; }
   if (dow_(y) !== 0 && y >= start && !(d.days[y] && d.days[y].done)) { d.days[y] = D(); return 'nach'; }
   return 'extra';
@@ -321,8 +329,7 @@ function whoTxt_(me, rank, t) {
   if (dow_(t) === 0) return '';
   const cnt = rank.filter(r => r.G.cnt); if (cnt.length < 2) return '';
   const done = cnt.filter(r => r.done), miss = cnt.filter(r => !r.done && r !== me).map(r => r.name);
-  return '\n👥 Heute durch: ' + done.length + ' von ' + cnt.length + (miss.length ? ' – es fehlen noch: ' + list_(miss, 8) : '') + '\n' +
-    (t >= CH_START ? '🏅 Gruppenpunkt gibt\'s nur, wenn alle durch sind.\n' : '');
+  return '👥 Heute durch: ' + done.length + ' von ' + cnt.length + (miss.length ? ' – es fehlen: ' + list_(miss, 6) : '') + '\n';
 }
 function extraTxt_(me, t) {
   let s = '';
@@ -344,17 +351,10 @@ function dailyReminder() {
     if (!o.email || me.mp < 1 || !o.start || t < o.start || me.done || me.G.pz) return;
     const missedY = dow_(y) !== 0 && y >= o.start && !(me.days[y] && me.days[y].done) && !(t >= CH_START && y < CH_START);
     let body = 'Hey ' + o.name + ',\n\n' +
-      'dein Workout für heute (' + planName_(t) + ') ist noch offen! 😢\n' +
-      (t < CH_START ? '🧪 Testphase – ab 1.12. zählt\'s richtig.\n' : 'Ausreden gibt\'s keine – sonst morgen −3 Punkte.\n');
-    if (missedY) body += '\nGestern hast du auch verpasst. Heute nachholen holt 4 Punkte zurück (2 Einheiten machen).\n';
-    const ex = extraTxt_(me, t); if (ex) body += '\n' + ex;
-    body += whoTxt_(me, rank, t);
-    if (act.length) {
-      body += '\n🏆 Ranking\n';
-      act.slice(0, 3).forEach((r, j) => { body += medal[j] + ' ' + r.name + ' – ' + r.pts + ' Punkte' + (r.streak >= 3 ? ' (🔥 ' + r.streak + ')' : '') + (r.done ? ' ✓ heute' : '') + '\n'; });
-    }
-    body += '\n' + placeTxt_(me, act);
-    body += '\nZum Coach: ' + APP_LINK + '\n\nZieh durch! 💪';
+      'dein ' + planName_(t) + ' ist noch offen' + (t < CH_START ? ' (Testphase).' : ' – sonst morgen −3.') + ' 😢\n';
+    if (missedY) body += '↺ Gestern verpasst: heute 2× trainieren = 4 Punkte zurück.\n';
+    body += extraTxt_(me, t) + whoTxt_(me, rank, t) + placeTxt_(me, act);
+    body += '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
     MailApp.sendEmail({ to: o.email, subject: '😢 ' + o.name + ', vergiss nicht dein Workout!', body: body, name: 'Workout-Coach' });
   });
   archiveCopies_();
@@ -374,12 +374,14 @@ function weeklySummary() {
     if (!o.email || me.mp === 0) return;
     let week = 0; for (let k = mon; k <= t; k = addDays_(k, 1)) if (me.days[k] && me.days[k].done) week++;
     const i = act.indexOf(me);
-    let body = 'Hey ' + o.name + ',\n\nhier deine Wochenübersicht 💪\n\n' +
-      (t < CH_START ? '🧪 Testphase – ab 1.12. startet die Challenge, dann beginnen alle bei 0 Punkten.\n\n' : '') +
-      'Diese Woche: ' + week + ' Workouts\n' + placeTxt_(me, act) +
-      (i === 0 ? 'Du führst! Verteidige Platz 1. 🏆\n' : '') + extraTxt_(me, t) +
-      (t >= CH_START ? '\n🏅 Gruppenpunkte bisher: ' + gp + ' (Tage, an denen alle Aktiven durch waren)\n' : '') +
-      (table ? '\n🏆 Gesamt-Ranking\n' + table : '') + '\nNeue Woche, neue Chance: ' + APP_LINK + '\n\nZieh durch! 💪';
+    let miss = '', used = false;
+    for (let k = mon; k < t; k = addDays_(k, 1)) { if (k >= (o.start || '') && k >= CH_START && !(me.days[k] && me.days[k].done) && !miss) miss = k; }
+    Object.keys(me.days || {}).forEach(k => { if (k !== t && me.days[k] && me.days[k].done && me.days[k].at === t) used = true; });
+    let body = 'Hey ' + o.name + ',\n\ndiese Woche: ' + week + ' Workouts 💪\n' + placeTxt_(me, act) +
+      (i === 0 ? 'Du führst! 🏆\n' : '') + extraTxt_(me, t) +
+      (dow_(t) === 0 && miss && !used ? '↺ Heute ist Nachhol-Tag: 1 verpasster Tag lässt sich noch zurückholen (aus −3 wird +1).\n' : '') +
+      (t >= CH_START ? '🏅 Gruppenpunkte: ' + gp + '\n' : '') +
+      (table ? '\n🏆 Ranking\n' + table : '') + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
     MailApp.sendEmail({ to: o.email, subject: '🏆 Workout-Challenge: deine Wochenübersicht', body: body, name: 'Workout-Coach' });
   });
   archiveCopies_();
@@ -394,10 +396,8 @@ function morningReminder() {
   rank.forEach(me => {
     const o = me.row.o;
     if (!o.email || me.mp < 2 || !o.start || t < o.start || me.G.pz) return;
-    const body = 'Guten Morgen ' + o.name + '! ☀️\n\nDenk an dein Workout heute: ' + planName_(t) + ' (max. 15 Minuten).\n' +
-      placeTxt_(me, act) + extraTxt_(me, t) +
-      (t < CH_START ? '🧪 Testphase – ab 1.12. zählt\'s richtig.\n' : '') +
-      '\nJetzt starten: ' + APP_LINK + '\n\nZieh durch! 💪';
+    const body = 'Guten Morgen ' + o.name + '! ☀️\n\nHeute: ' + planName_(t) + ' (max. 15 Min.).\n' +
+      placeTxt_(me, act) + extraTxt_(me, t) + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
     MailApp.sendEmail({ to: o.email, subject: '☀️ Denk an dein Workout heute, ' + o.name + '!', body: body, name: 'Workout-Coach' });
   });
   archiveCopies_();
@@ -718,6 +718,30 @@ function umzugJetzt() {
 // einmal im Editor ausführen: plant linkNotice für Mo 30.11.2026, 9 Uhr
 function planLinkNotice() {
   ScriptApp.newTrigger('linkNotice').timeBased().at(new Date('2026-11-30T09:00:00+01:00')).create();
+}
+
+// Start-Mail an alle (Mo 30.11.2026, 12 Uhr) – kurz und knackig. Wer Mails abgeschaltet hat (0), bekommt keine.
+function startMail() {
+  const t = today_();
+  const { rows } = rows_();
+  ranking_(rows, t).forEach(me => {
+    const o = me.row.o; if (!o.email || !o.name || me.mp === 0) return;
+    const body = 'Hey ' + o.name + ',\n\nmorgen startet die CYF Challenge – alle bei 0 Punkten. 💪\n\n' +
+      '✅ Mo–Sa jeden Tag ein Workout (7–12 Min.) = +3\n' +
+      '❌ Verpasst = −3\n' +
+      '↺ Nachholen am nächsten Tag oder am Sonntag: aus −3 wird +1\n' +
+      '⚡ Challenges = Extra-Punkte\n\n' +
+      '🏆 Platz 1: Wanderpokal + 20 € Gutschein Getränke Spitthoff\n🥈 Kiste nach Wahl · 🥉 Sixpack\n\n' +
+      'Neu: Duelle, Chat und Ausdauer-Rekorde – im Ranking auf einen Namen tippen.\n\n' +
+      '👉 ' + APP_LINK + (o.token ? '#t=' + o.token : '') + '\nAlle Details in der App unter „❓“.\n\nZieh durch!\nMax';
+    MailApp.sendEmail({ to: o.email, subject: '🏁 Morgen geht\'s los: CYF Challenge ab 1.12.', body: body, name: 'CYF Challenge' });
+  });
+  archiveCopies_();
+}
+// einmal im Editor ausführen: plant startMail für Mo 30.11.2026, 12 Uhr
+function planStartMail() {
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'startMail').forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('startMail').timeBased().at(new Date('2026-11-30T12:00:00+01:00')).create();
 }
 
 // Test: zeigt die Mail im Ausführungsprotokoll, ohne etwas zu senden

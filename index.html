@@ -111,6 +111,7 @@ select.txt{appearance:auto}
 #menu .tabs button{font-size:13px;padding:8px 2px;line-height:1.3}#menu .tabs button i{display:block;font-style:normal;font-size:18px}
 .easyb{display:none;width:100%;margin-top:12px;padding:13px;border:1px dashed #666;border-radius:12px;background:transparent;color:#cfd3da;font-size:15px;cursor:pointer}
 .lvl{display:flex;gap:8px;margin:0 0 6px}.lvl .chip{flex:1;text-align:center}
+#help details{background:var(--card);border-radius:12px;margin:8px 0;padding:0 14px}#help summary{padding:13px 0;font-weight:700;cursor:pointer;list-style:none}#help summary::-webkit-details-marker{display:none}#help summary:after{content:"＋";float:right;color:var(--mut)}#help details[open] summary:after{content:"−"}#help details ul{margin-top:0}#help .hq{background:#3ddc8414;border:1px solid #3ddc8440;border-radius:14px;padding:6px 14px}#help .hq ul{padding-left:4px;list-style:none}#help .hq li{margin:7px 0}
 </style>
 </head>
 <body>
@@ -135,7 +136,7 @@ select.txt{appearance:auto}
     <div class="legend">✓ erledigt +3 (leicht +2) · ↺ nachgeholt +4 zurück (aus −3 wird +1) · ✗ verpasst −3 · 🔁 Comeback: danach 3 in Folge = +3 zurück · So = Ruhetag (freiwillig +1)<br><span id="wkPlan"></span></div>
   </div>
   </div>
-  <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Challenges laufen wie ein Workout: starten, komplett durchziehen, Punkte kassieren. Kein Abhaken von Hand.<br>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Jeden verpassten Tag kannst du am nächsten Tag nachholen (dann zweimal machen) – auch den Sonntag am Montag.</div><div id="eggBox"></div></div>
+  <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Komplett durchziehen = Punkte. Wochen-Challenge: Mo–Sa = +4, mit Sonntag +5 · verpasster Tag am nächsten Tag nachholbar.</div><div id="eggBox"></div></div>
   <div id="tab-rank" style="display:none"><div id="bossBox"></div><div class="card"><h3>🏆 Ranking</h3><div class="note" style="margin:-4px 0 8px">Preise am 31.12.: 🥇 <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</div><div id="rankList"></div></div><button class="wbtn" id="bShareRk" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">📤 Meinen Stand teilen</b><span>als Bild für WhatsApp, Status oder Story</span></button><button class="wbtn" id="bInvR" style="text-align:center;padding:12px;border:1px solid #3ddc84"><b style="font-size:16px;margin:0">👥 Freunde einladen</b><span>Link per WhatsApp schicken – je mehr, desto härter das Ranking</span></button><div class="note" id="grpNote" style="margin-bottom:10px"></div><div class="note" id="rankNote">Bei Punktgleichheit liegt vorne, wer mehr Extra-Sekunden eingestellt hat (Mehr → Steigerung).<br>Freunde einladen: einfach den Link zu dieser Seite schicken. Jede/r registriert sich mit Benutzername + PIN.</div></div>
   <div id="tab-chat" style="display:none"></div>
   <div id="tab-more" style="display:none">
@@ -168,7 +169,7 @@ select.txt{appearance:auto}
     <h3>🏆 Meilensteine</h3>
     <div id="msList"></div>
   </div>
-  <div class="note">Regeln: Erledigt +3 (leicht +2, Frauen auch auf leicht +3; bei Punktgleichheit liegt vorn, wer öfter „Normal“ gemacht hat – Frauen zuerst) · Nicht erledigt −3 · Am nächsten Tag nachgeholt: +4 zurück (aus −3 wird +1) · 🔁 Comeback-Mission: nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche) · Volle Woche Mo–Sa ohne Lücke +3 Bonus · Tages-Challenge +2 · Wochen-Challenge +4 (mit Sonntag +5) · 24.–26.12. doppelte Punkte. Ausreden gibt's keine. 😉<br><br>Beim Drücken immer ausatmen. Stechender Gelenkschmerz = abbrechen. Bei Bluthochdruck vorher ärztlich abklären.</div>
+  <div class="note">+3 geschafft · −3 verpasst · nachholen am nächsten Tag oder Sonntag: aus −3 wird +1. <a href="#" onclick="showHelp();return false">Alle Punkte ›</a></div>
   </div>
 </div>
 
@@ -275,13 +276,19 @@ select.txt{appearance:auto}
 <div style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,var(--bg) 30%)"><div style="max-width:480px;margin:0 auto"><button class="wbtn today" id="spGo" style="margin:0"><b id="spGoT">Übungen auswählen</b><span id="spGoS"></span></button></div></div></div>
 <div id="exd"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><span class="note">Übung</span><button class="chip" id="exdX">Zurück ✕</button></div><div id="exdBody"></div><button class="wbtn" id="exdX2" style="text-align:center;margin-top:16px"><b>Verstanden 👍</b></button></div></div>
 <div id="help"><div style="max-width:480px;margin:0 auto">
-<div class="row" style="justify-content:space-between"><h1>❓ Erste Schritte</h1><button class="chip" id="helpX">Schließen ✕</button></div>
-<h2>1. Anmelden</h2><ul><li>Benutzername + 4-stellige PIN wählen – fertig. Kein Konto, kein Passwort.</li><li>E-Mail ist freiwillig. Unter „Mehr“ → „🔔 Erinnerungen“ wählst du selbst: keine Mail, 1 Mail (18 Uhr, nur wenn noch offen) oder 2 Mails (7 + 18 Uhr). Alle Infos stehen sowieso in der App.</li><li>Lieber ein Alarm aufs Handy? Ebenfalls unter „🔔 Erinnerungen“ – Uhrzeit frei wählbar.</li><li>Tipp: Seite zum Startbildschirm hinzufügen (Browser-Menü ⋮ → „Zum Startbildschirm“). Dann ist sie wie eine App.</li></ul>
-<h2>2. Trainieren</h2><ol><li><b>Ton laut</b> machen, Handy hinlegen.</li><li>Auf <b>„▶ Heutiges Workout starten“</b> tippen – die App weiß, welcher Tag dran ist.</li><li>Der Coach sagt alles an: Übung, Ausführung, Countdown, Pausen. Die Skizze zeigt die Haltung.</li><li>Am Ende wird der Tag automatisch im Kalender abgehakt.</li></ol>
-<p><b>Wochenplan:</b> Mo, Mi, Fr = Tag A und Tag B im Wechsel (eine Woche A-B-A, die nächste B-A-B) · Di, Do, Sa = Kurztag (7 Min.) · 🪑 Tag A braucht einen Stuhl oder Hocker · Tag A und B ein normales Handtuch (ca. 50 × 100 cm, kein Gästehandtuch) · So = Ruhetag – freiwillig ein 🧩 Wunsch-Workout: bis zu 10 Übungen selbst auswählen (mind. 6 Min., +1)</p>
-
-<h2>🏁 Die Challenge</h2><ul><li><b>Testphase bis 30.11.:</b> App und Übungen ausprobieren, Feedback, Fragen und Ideen jederzeit über „Mehr“ → „💬 Feedback &amp; Fragen“ an Max.</li><li><b>Challenge 1.12.–31.12.:</b> Am 1.12. starten alle bei 0 Punkten.</li><li><b>Später einsteigen:</b> geht jederzeit über „👥 Freunde einladen“. Wer später dazukommt, startet bei 0 Punkten – Minuspunkte zählen erst ab dem Anmeldetag.</li><li><b>Kein Überspringen:</b> Punkte gibt es nur, wenn das Workout komplett durchläuft – alle Übungen und alle Pausen.</li><li><b>Internet nötig:</b> Ohne Verbindung zählt ein Workout nicht – die App meldet das gleich beim Start.</li><li><b>App im Vordergrund lassen:</b> Bildschirm an, App offen. Wechselst du die App oder geht das Handy aus, pausiert das Workout und läuft erst weiter, wenn du „Weiter“ tippst.</li><li>Abbrechen = keine Punkte. Pause tippen ist erlaubt – die Zeit läuft danach trotzdem komplett.</li><li>Jeden Sonntag kommt per Mail die Wochenübersicht mit Ranking.</li></ul>
-<h2>3. Punkte</h2>
+<div class="row" style="justify-content:space-between"><h1>❓ So geht's</h1><button class="chip" id="helpX">Schließen ✕</button></div>
+<div class="hq">
+<p><b>Das Wichtigste in 30 Sekunden:</b></p>
+<ul>
+<li>💪 <b>Jeden Tag Mo–Sa:</b> „▶ Workout starten“ tippen, Ton an, Handy hinlegen – der Coach sagt alles an.</li>
+<li>✅ <b>Geschafft = +3</b> (Leicht +2) · ❌ <b>verpasst = −3</b></li>
+<li>↺ <b>Nachholen:</b> am nächsten Tag ein zweites Workout <b>oder am Sonntag</b> – aus −3 wird +1.</li>
+<li>⚡ <b>Extra-Punkte:</b> Tages-Challenge +2, Wochen-Challenge +4/+5, volle Woche +3.</li>
+<li>📶 Nur mit Internet und komplett durchgezogen – sonst zählt's nicht.</li>
+<li>🏆 Am 31.12. gewinnt Platz 1 den <b>Wanderpokal</b> + 20 € Getränke-Gutschein.</li>
+</ul></div>
+<p class="note" style="margin:14px 0 6px">Mehr Infos – zum Aufklappen antippen:</p>
+<details><summary>📊 Alle Punkte im Überblick</summary>
 <table class="pt-tbl">
 <tr><td>✓ Workout am Tag erledigt</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>🪶 … in der leichten Variante</td><td style="color:var(--acc)">+2</td></tr>
@@ -291,20 +298,22 @@ select.txt{appearance:auto}
 <tr><td>📅 Volle Woche Mo–Sa ohne Lücke</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>⚡ Tages-Challenge geschafft</td><td style="color:var(--acc)">+2</td></tr>
 <tr><td>⚡ Wochen-Challenge Mo–Sa geschafft</td><td style="color:var(--acc)">+4</td></tr><tr><td>⚡ … und Sonntag dazu (auch am Montag nachholbar)</td><td style="color:var(--acc)">+5</td></tr>
-<tr><td>🧩 Sonntag: Wunsch-Workout (freiwillig, mind. 6 Min.)</td><td style="color:var(--acc)">+1</td></tr>
+<tr><td>↺ Sonntag: einen verpassten Tag der Woche nachholen (statt −3)</td><td style="color:var(--warn)">+1</td></tr>
+<tr><td>🧩 Sonntag: zusätzliches Workout (mind. 6 Min.)</td><td style="color:var(--acc)">+1</td></tr>
 <tr><td>🎄 24.–26.12.: Workout und Tages-Challenge</td><td style="color:var(--acc)">× 2</td></tr>
 </table>
-<ul><li><b>Zu schwer?</b> Wähle vor dem Start „Leicht“ oder tippe im Workout auf „Zu schwer? Leichter weitermachen“. Dann werden die Haltezeiten kürzer, die Pausen länger, aus 60 s Plank werden 2 × 30 s und aus 20 s Liegestütz halten 2 × 10 s mit kurzer Pause (Knie oder normal – deine Wahl). Dafür gibt es 1 Punkt weniger.</li><li><b>Nachholen:</b> Erst das heutige Workout, dann ein zweites – das zählt für gestern und holt <b>4 Punkte zurück</b> (aus −3 wird +1).</li><li><b>🔁 Comeback-Mission:</b> Tag verpasst? Die −3 bleiben. Schaffst du danach 3 Trainingstage in Folge, bekommst du <b>+3 zurück</b> – einmal pro Woche. Hart bleibt hart, aber es gibt einen Weg zurück.</li><li><b>🔥 Serie:</b> Trainingstage am Stück ohne Lücke. Sonntag unterbricht nicht.</li><li><b>Gleichstand:</b> Bei gleichen Punkten liegt vorne, wer mehr Extra-Sekunden eingestellt hat.</li><li>Ausreden gibt's keine. Länger krank oder weg? Unter „Mehr“ → „🤒 Krank / Pause“ meldest du dich ab: Du fliegst nicht aus der Gruppe und zählst nicht bei „Wer fehlt“. Die −3 pro verpasstem Tag laufen trotzdem weiter – Punkte holst du über Challenges und die Comeback-Mission wieder auf.</li></ul>
-<h2>4. Challenges & Ranking</h2><ul><li>Jeden Tag eine neue Tages-Challenge, jede Woche eine Wochen-Challenge – für alle dieselbe.</li><li>Challenges startest du in der App – sie laufen wie ein Workout komplett durch. Nur dann gibt's Punkte.</li><li>Wochen-Challenge: Mo–Sa jeden Tag neu starten = <b>+4</b>. Der Sonntag ist Bonus: mitgemacht = <b>+5</b>, verpasst = kein Minus. Jeden verpassten Tag kannst du am nächsten Tag nachholen – dann die Challenge zweimal machen. Den Sonntag holst du am Montag nach (mit der Übung der Vorwoche), die neue Wochen-Challenge läuft parallel.</li><li>Im Ranking siehst du Punkte, Serie und wer heute schon trainiert hat. Auf der Startseite steht, wie viele heute schon durch sind und wer noch fehlt.</li><li><b>📤 Teilen:</b> Nach jedem Workout, bei neuem Rekord und im Ranking kannst du deinen Stand als Bild teilen.</li></ul>
-<h2>🎚️ Übung einzeln anpassen</h2><ul><li>In der Pause nach einer Halteübung fragt die App: <b>„Wie war …?“</b> → <b>+10 / +20 / +30 s</b> oder <b>−10 s</b>. Gilt sofort für die restlichen Runden dieser Übung.</li><li><b>Länger</b> kannst du mit 📌 fürs nächste Mal merken. Zurücksetzen unter „Mehr“ → „Meine Übungs-Anpassungen“.</li><li><b>Kürzer</b> gilt nur heute, geht höchstens bis zur leichten Stufe und zählt dann als „Leicht“ (+2). Die gesparte Zeit wird Pause.</li></ul>
-<h2>💬 Freunde &amp; Chat</h2><ul><li>Im Ranking auf einen Namen tippen → <b>➕ Freund hinzufügen</b>. Der andere muss annehmen (kommt als Pop-up).</li><li>Mit Freunden kannst du im Tab <b>💬 Chat</b> Einzelnachrichten schreiben. Dazu gibt es den Gruppenchat <b>„Alle“</b> für jeden in der Challenge.</li><li>Neue Nachrichten zeigt die Zahl am Chat-Tab. Eine Benachrichtigung bei geschlossener App gibt es (noch) nicht.</li><li>Eigene Nachricht antippen = löschen. Fremde Nachricht antippen = melden. Wer nervt, kann im Profil (⋯) blockiert werden.</li><li>Die Nachrichten liegen unverschlüsselt bei Max – Details unter Datenschutz.</li></ul>
-<h2>⚔️ Duelle</h2><ul><li>Im Ranking auf einen Namen tippen → Übung wählen (Halten oder Wiederholungen am Stück) → du legst sofort vor.</li><li>Der/die andere sieht dein Ergebnis und hat <b>24 Stunden</b>, um es zu schlagen. Höherer Wert gewinnt, Sieger bekommt ein Abzeichen pro Übung (z. B. „Plank #2“). Danach ist eine Revanche möglich.</li><li><b>Punktgleich?</b> Dann geht es um <b>+1 Extrapunkt</b> (einmal pro Woche pro Paar). Ablehnen geht – beim Punkt-Duell kannst du stattdessen <b>Münzwurf</b> oder <b>Schere-Stein-Papier</b> vorschlagen (beide wählen geheim; Gleichstand → zweite Runde, wieder Gleichstand → automatisch Münzwurf). Der Herausforderer muss zustimmen.</li><li><b>Just for fun:</b> Schere-Stein-Papier als eigene Herausforderung – ohne Punkte, es geht so lange weiter, bis einer gewinnt. Gibt ein Abzeichen „✂️ Schere-Stein-Papier #1“.</li><li>Offene Herausforderungen und Ergebnisse erscheinen beim Öffnen der App als Pop-up.</li><li>Höchstens 3 offene Herausforderungen gleichzeitig, zwischen zwei Leuten immer nur ein Duell auf einmal. Ehrensache: sauber ausführen und ehrlich zählen.</li></ul>
-<h2>🎁 Die Preise</h2><p>Wer am 31.12. vorne liegt, gewinnt:</p><ul><li>🥇 Platz 1: <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff – der Pokal wandert zur nächsten Challenge weiter</li><li>🥈 Platz 2: Kiste nach Wahl</li><li>🥉 Platz 3: Sixpack</li></ul>
-<h2>👥 Die Gruppe</h2><ul><li><b>Wer ist dabei?</b> Im Ranking steht ab 1.12. nur, wer seitdem mindestens ein Workout gemacht hat. Wer nur angemeldet ist, taucht nicht auf.</li><li><b>🏅 Gruppenpunkt:</b> An jedem Trainingstag (Mo–Sa), an dem alle Aktiven durch sind, gibt es einen Punkt für die ganze Gruppe – plus Konfetti. Der Zähler steht auf der Startseite. Einzelne bekommen dafür keine Extra-Punkte: Das schafft ihr nur zusammen.</li><li><b>🟢 Online &amp; 📣 Anfeuern:</b> Im Ranking siehst du, wer gerade in der App ist und wer gerade trainiert. Wer trainiert, kannst du anfeuern – bei ihm regnet es Konfetti und der Coach sagt dir Bescheid. Einmal pro Person alle 10 Minuten.</li><li><b>Nachholen rettet den Gruppenpunkt nicht:</b> Er zählt nur, wenn alle am selben Tag trainiert haben.</li><li><b>7 Tage ohne Training:</b> Du bekommst eine Warnung und zählst nicht mehr bei „Wer fehlt“ und beim Gruppenpunkt – so blockiert niemand die anderen.</li><li><b>14 Tage ohne Training:</b> Du fliegst aus Ranking und Gruppe. Deine Daten bleiben – mit dem nächsten Workout bist du wieder drin (mit allen Minuspunkten).</li><li><b>🤒 Krank / Pause</b> (unter „Mehr“): Dann fliegst du nicht raus. Die Pause endet automatisch mit deinem nächsten Workout.</li></ul>
-<h2>5. Meilensteine</h2><p>Für Serien, Punkte und Anzahl Workouts gibt es Meilensteine mit Lob und Belohnungsideen. Belohn dich wirklich – das hält dich dran.</p>
-<h2>6. Steigern</h2><p>Alle 2 Wochen unter „Mehr“ → „Steigerung“ +5 s einstellen. Das gibt keine Extra-Punkte, entscheidet aber bei Punktgleichheit im Ranking.</p>
-<h2>Die Übungen</h2><p class="sub" style="margin-bottom:8px">Tippe auf eine Übung für die genaue Erklärung.</p><div class="exl" id="exList"></div>
-<h2>Sicherheit</h2><ul><li>Beim Drücken ausatmen, nie die Luft anhalten.</li><li>Brennen im Muskel ist okay, stechender Gelenkschmerz nicht → abbrechen.</li><li>Bei Bluthochdruck, Herzproblemen oder Verletzungen vorher ärztlich abklären.</li></ul>
+<ul><li><b>Zu schwer?</b> Vor dem Start „Leicht“ wählen oder im Workout „Leichter weitermachen“ – 1 Punkt weniger (Frauen: volle Punkte).</li><li><b>Sonntag:</b> Das erste Workout holt einen verpassten Tag der Woche nach. Noch eins danach = +1.</li><li><b>🔁 Comeback:</b> Nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche).</li><li><b>🔥 Serie:</b> Tage am Stück ohne Lücke – Sonntag unterbricht nicht.</li></ul></details>
+<details><summary>📅 Wochenplan &amp; was du brauchst</summary><ul><li>Mo · Mi · Fr: Tag A oder B (ca. 12 Min.) · Di · Do · Sa: Kurztag (7 Min.) · So: Ruhetag oder Nachhol-Tag</li><li>Tag A: Stuhl oder Hocker · Tag A und B: normales Handtuch (ca. 50 × 100 cm)</li><li>Sonntag: 🧩 Wunsch-Workout – bis zu 10 Übungen selbst zusammenstellen</li></ul></details>
+<details><summary>⚡ Challenges</summary><ul><li>Jeden Tag eine Tages-Challenge (+2), jede Woche eine Wochen-Challenge – für alle gleich.</li><li>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Verpassten Tag am nächsten Tag nachholen (dann zweimal machen).</li></ul></details>
+<details><summary>👥 Gruppe, Ranking &amp; Preise</summary><ul><li>Im Ranking steht, wer seit 1.12. mindestens 1 Workout gemacht hat.</li><li>🏅 Alle Aktiven an einem Tag durch = 1 Gruppenpunkt + Konfetti.</li><li>7 Tage nichts = Warnung · 14 Tage = raus (mit dem nächsten Workout wieder drin). Krank? „Mehr“ → „🤒 Krank / Pause“ – die −3 laufen weiter.</li><li>🟢 Sehen, wer online ist · 📣 Trainierende anfeuern.</li><li>🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</li></ul></details>
+<details><summary>⚔️ Duelle</summary><ul><li>Im Ranking auf einen Namen tippen → ⚔️ Herausfordern → Übung wählen → du legst vor, der andere hat 24 Std.</li><li>Sieger bekommt ein Abzeichen. Bei Punktgleichheit geht es um +1 (Ablehnen → Münzwurf oder Schere-Stein-Papier).</li><li>🎲 Just for fun: Schere-Stein-Papier, bis einer gewinnt.</li></ul></details>
+<details><summary>💬 Freunde &amp; Chat</summary><ul><li>Im Ranking auf einen Namen tippen → ➕ Freund hinzufügen. Danach im Tab 💬 Chat schreiben. Gruppenchat „Alle“ für jeden.</li><li>Eigene Nachricht antippen = löschen, fremde = melden. Nachrichten liegen unverschlüsselt bei Max.</li></ul></details>
+<details><summary>🎚️ Übungen anpassen &amp; steigern</summary><ul><li>In der Pause nach einer Halteübung: +10 / +20 / +30 s oder −10 s. Länger lässt sich mit 📌 merken (zurücksetzen unter „Mehr“). Kürzer zählt als „Leicht“.</li></ul></details>
+<details><summary>🏆 Rekorde &amp; Ausdauer (freiwillig)</summary><ul><li>Unter dem Workout „🏆 Rekorde &amp; Dehnen“: Rekordversuche, Dehnen, Joggen/Rad/Schwimmen/Schritte eintragen. Keine Punkte – nur Abzeichen.</li></ul></details>
+<details><summary>🔐 Anmelden &amp; Erinnerungen</summary><ul><li>Benutzername + 4-stellige PIN. E-Mail freiwillig.</li><li>„Mehr“ → „🔔 Erinnerungen“: keine, 1 oder 2 Mails am Tag oder Alarm aufs Handy.</li><li>Tipp: Browser-Menü ⋮ → „Zum Startbildschirm“ – dann ist es wie eine App.</li></ul></details>
+<details><summary>🏋️ Die Übungen</summary><p class="sub" style="margin-bottom:8px">Tippe auf eine Übung für die Erklärung.</p><div class="exl" id="exList"></div></details>
+<details><summary>⚠️ Sicherheit</summary><ul><li>Beim Drücken ausatmen, Luft nie anhalten.</li><li>Brennen im Muskel ist okay, stechender Gelenkschmerz nicht → abbrechen.</li><li>Bei Bluthochdruck, Herzproblemen oder Verletzungen vorher ärztlich abklären.</li></ul></details>
+<div style="display:none"><h2>Steigern</h2><p></p></div>
 <button class="wbtn" id="helpX2" style="text-align:center;background:var(--acc);color:#000;margin-top:16px"><b>Los geht's! 💪</b></button>
 </div></div>
 <div id="modal"><div class="card"><div id="mTxt" style="margin-bottom:14px;line-height:1.4"></div><div class="row"><button id="mNo" style="background:#2a2e37;color:#fff">Abbrechen</button><button id="mYes" style="background:var(--acc);color:#000">Ja</button></div></div></div>
@@ -508,6 +517,7 @@ function renderMenu(){
   const tw=planFor(t),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
   let cls="info",b="";
   if(t<MYS())b="Dein Start: "+MYS().split("-").reverse().join(".")+". Bis dahin kannst du alles ausprobieren.";
+  else if(soMiss()){cls="bad";b="↺ Sonntag = Nachhol-Tag: hol deinen <b>"+wdName(soMiss())+"</b> nach – aus −3 wird +1."}
   else if(tDone&&yMiss){cls="bad";b="✅ Heute erledigt. Gestern fehlt noch (−3) – <b>jetzt nachholen holt 4 Punkte zurück.</b>"}
   else if(tDone){cls="good";b="✅ Heute erledigt. Stark, "+(state.name||"")+"!"}
   else if(yMiss){cls="bad";b="😢 Gestern verpasst (−3). Erst das heutige Workout, dann ein zweites zum Nachholen – das holt 4 Punkte zurück."}
@@ -560,6 +570,7 @@ function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tD
   const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:mk?{k:"c",c:mk,lab:"↺ Wochen-Challenge: gestern nachholen",sub:mk.n+" – heute nochmal machen"}:null;
   if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min.");
   if(tDone&&yMiss)return wo(planFor(y)||"K","↺ Gestern nachholen · {m} Min. (+4 zurück)");
+  if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"Wunsch-Workout, mind. 6 Min. · danach noch eins = +1"};
   if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"Bis zu 10 Übungen frei wählen · freiwillig – die 🔥-Serie reißt nicht"};
   if(cDay)return cDay;if(cWeek)return cWeek;
   if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch eine Runde nach Wahl? Zählt nicht doppelt, macht aber stärker."};
@@ -580,10 +591,19 @@ function dayTap(k){return;
   else if(k===y&&compute().log[y]==="miss")ask("Gestern hast du verpasst. Hast du es heute <b>wirklich nachgeholt</b>? (+4 zurück, aus −3 wird +1)",()=>{state.days[y]={done:true,at:t,w:"manual"};afterMark("nach")});
 }
 // Workout abschließen: zuerst heute, dann gestern nachholen
+let soDay="";
+// offener Nachhol-Tag am Sonntag (Datum) oder ""
+function soMiss(){const t=todayK();if(parse(t).getDay()!==0||t<MYS())return "";if(Object.keys(state.days).some(k=>k!==t&&state.days[k]&&state.days[k].done&&state.days[k].at===t))return "";const L=compute().log;for(let i=1;i<=6;i++){const k=addDays(t,-i);if(k<MYS())break;if(L[k]==="miss")return k}return ""}
+const wdName=k=>parse(k).toLocaleDateString("de-DE",{weekday:"long"});
 function markDay(w){
   const t=todayK(),y=addDays(t,-1);
   if(t<MYS()){afterMark(null);return}
   const D=()=>easy?{done:true,at:t,w,e:1}:{done:true,at:t,w};
+  // Sonntag = Nachhol-Tag: das erste Workout holt einen verpassten Tag der Woche nach (aus −3 wird +1), nur einer pro Sonntag
+  if(parse(t).getDay()===0){const used=Object.keys(state.days).some(k=>k!==t&&state.days[k]&&state.days[k].done&&state.days[k].at===t);
+    if(!used){const L=compute().log;for(let i=1;i<=6;i++){const k=addDays(t,-i);if(k<MYS())break;if(L[k]==="miss"){state.days[k]=D();soDay=k;return afterMark("so")}}}
+    if(!(state.days[t]&&state.days[t].done)){state.days[t]=D();return afterMark("today")}
+    return afterMark("extra")}
   if(!(state.days[t]&&state.days[t].done)){state.days[t]=D();return afterMark("today")}
   if(y>=MYS()&&compute().log[y]==="miss"){state.days[y]=D();return afterMark("nach")}
   afterMark("extra");
@@ -1201,6 +1221,7 @@ function finish(){
   let txt="",voice=["done"];
   if(r.txt)txt=r.txt;
   else if(r.kind==="today")txt="✅ Heute abgehakt: <b>"+gs+"</b>"+(ez?" (leichte Variante)":"")+(XMAS(todayK())?" 🎄":"");
+  else if(r.kind==="so"){txt="↺ "+parse(soDay).toLocaleDateString("de-DE",{weekday:"long"})+" nachgeholt: <b>"+gs+" zurückgeholt</b> (aus −3 wird +1)<br><small>Noch ein Workout heute = +1 extra</small>";voice=["nach"]}
   else if(r.kind==="nach"){txt="↺ Gestern nachgeholt: <b>"+gs+" zurückgeholt</b> (aus −3 wird +1)"+(ez?" (leichte Variante)":"");voice=["nach"]}
   else if(r.kind==="extra")txt="Extra-Runde! Zählt nicht doppelt, aber macht stärker. 💪";
   else txt="Probelauf – ab "+MYS().split("-").reverse().join(".")+" zählen die Punkte.";
