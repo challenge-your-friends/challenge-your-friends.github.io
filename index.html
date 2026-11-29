@@ -92,7 +92,7 @@ input.txt{width:100%;padding:12px;border-radius:10px;border:1px solid #333;backg
 #help{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:7}
 #help h2{font-size:22px;margin:18px 0 8px}#help p,#help li{font-size:15px;line-height:1.5;color:#ddd}#help ul,#help ol{padding-left:20px;margin-bottom:8px}
 .pt-tbl{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 10px}.pt-tbl td{padding:7px 4px;border-bottom:1px solid #2a2e37}.pt-tbl td:last-child{text-align:right;font-weight:800}
-.exl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exl div{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:13px;cursor:pointer}.exl div small{display:block;color:var(--acc);font-size:11px;margin-top:2px}
+.exl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.exl div{background:var(--card);border-radius:12px;padding:8px;text-align:center;font-size:13px;cursor:pointer}.exl div small{display:block;color:var(--acc);font-size:11px;margin-top:2px}#spList div{position:relative}#spList div.on{outline:2px solid var(--acc)}#spList .nr{position:absolute;top:6px;left:6px;background:var(--acc);color:#000;border-radius:50%;width:24px;height:24px;line-height:24px;font-weight:800;font-size:13px}#spList .sec{display:inline-block;margin-top:6px;padding:4px 10px;border-radius:14px;background:#2a2e37;color:var(--fg);font-size:13px}
 #exd{display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:9}#exd h2{font-size:22px;margin:4px 0 6px}#exd h4{font-size:15px;margin:16px 0 6px;color:var(--acc)}#exd li{font-size:15px;line-height:1.5;color:#ddd;margin-bottom:4px}#exd ul,#exd ol{padding-left:20px}#exd .sk{max-width:380px}#exd .key{background:#173a26;color:#c9f5dc;border-radius:12px;padding:12px;font-size:15px;line-height:1.45;margin-top:10px}
 #runSk{cursor:pointer}.skhint{font-size:12px;color:var(--mut);margin-top:-2px}
 select.txt{appearance:auto}
@@ -135,7 +135,7 @@ select.txt{appearance:auto}
     <div class="legend">✓ erledigt +3 (leicht +2) · ↺ nachgeholt +4 zurück (aus −3 wird +1) · ✗ verpasst −3 · 🔁 Comeback: danach 3 in Folge = +3 zurück · So = Ruhetag (freiwillig +1)<br><span id="wkPlan"></span></div>
   </div>
   </div>
-  <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Challenges laufen wie ein Workout: starten, komplett durchziehen, Punkte kassieren. Kein Abhaken von Hand.<br>Wochen-Challenge: 7 von 7 Tagen, sonst keine Punkte. Einen verpassten Tag darfst du 1× pro Woche am nächsten Tag nachholen (dann zweimal machen).</div><div id="eggBox"></div></div>
+  <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Challenges laufen wie ein Workout: starten, komplett durchziehen, Punkte kassieren. Kein Abhaken von Hand.<br>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Jeden verpassten Tag kannst du am nächsten Tag nachholen (dann zweimal machen) – auch den Sonntag am Montag.</div><div id="eggBox"></div></div>
   <div id="tab-rank" style="display:none"><div id="bossBox"></div><div class="card"><h3>🏆 Ranking</h3><div class="note" style="margin:-4px 0 8px">Preise am 31.12.: 🥇 <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</div><div id="rankList"></div></div><button class="wbtn" id="bShareRk" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">📤 Meinen Stand teilen</b><span>als Bild für WhatsApp, Status oder Story</span></button><button class="wbtn" id="bInvR" style="text-align:center;padding:12px;border:1px solid #3ddc84"><b style="font-size:16px;margin:0">👥 Freunde einladen</b><span>Link per WhatsApp schicken – je mehr, desto härter das Ranking</span></button><div class="note" id="grpNote" style="margin-bottom:10px"></div><div class="note" id="rankNote">Bei Punktgleichheit liegt vorne, wer mehr Extra-Sekunden eingestellt hat (Mehr → Steigerung).<br>Freunde einladen: einfach den Link zu dieser Seite schicken. Jede/r registriert sich mit Benutzername + PIN.</div></div>
   <div id="tab-chat" style="display:none"></div>
   <div id="tab-more" style="display:none">
@@ -143,6 +143,7 @@ select.txt{appearance:auto}
   <button class="wbtn" id="bHelp" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">❓ Anleitung &amp; Übungen</b><span>Regeln, Punkte, alle Übungen erklärt</span></button>
   <button class="wbtn" id="bFb" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">💬 Feedback &amp; Fragen</b><span>Idee, Problem, Frage oder Lob – geht direkt an Max</span></button>
   <button class="wbtn" id="bPv" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🔒 Meine Werte</b><span>Gewicht, Bauchumfang, Plank-Bestzeit – nur für dich sichtbar</span></button>
+  <button class="wbtn" id="bOwn" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🧩 Eigenes Workout bauen</b><span>bis zu 10 Übungen, Zeit frei wählbar – sonntags +1, sonst ohne Punkte</span></button>
   <button class="wbtn" id="bSingle" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🎯 Einzelne Übung starten</b><span>zum Testen &amp; Üben – zählt nicht für Punkte</span></button>
   <button class="wbtn" id="bRem" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🔔 Erinnerungen</b><span>Mails (keine, 1 oder 2 pro Tag) &amp; Kalender-Alarm zur Wunschzeit</span></button>
   <button class="wbtn" id="bPz" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🤒 Krank / Pause</b><span id="bPzS">länger krank oder im Urlaub? Dann fliegst du nicht aus der Gruppe</span></button>
@@ -167,7 +168,7 @@ select.txt{appearance:auto}
     <h3>🏆 Meilensteine</h3>
     <div id="msList"></div>
   </div>
-  <div class="note">Regeln: Erledigt +3 (leicht +2, Frauen auch auf leicht +3; bei Punktgleichheit liegt vorn, wer öfter „Normal“ gemacht hat – Frauen zuerst) · Nicht erledigt −3 · Am nächsten Tag nachgeholt: +4 zurück (aus −3 wird +1) · 🔁 Comeback-Mission: nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche) · Volle Woche Mo–Sa ohne Lücke +3 Bonus · Tages-Challenge +2 · Wochen-Challenge +5 · 24.–26.12. doppelte Punkte. Ausreden gibt's keine. 😉<br><br>Beim Drücken immer ausatmen. Stechender Gelenkschmerz = abbrechen. Bei Bluthochdruck vorher ärztlich abklären.</div>
+  <div class="note">Regeln: Erledigt +3 (leicht +2, Frauen auch auf leicht +3; bei Punktgleichheit liegt vorn, wer öfter „Normal“ gemacht hat – Frauen zuerst) · Nicht erledigt −3 · Am nächsten Tag nachgeholt: +4 zurück (aus −3 wird +1) · 🔁 Comeback-Mission: nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche) · Volle Woche Mo–Sa ohne Lücke +3 Bonus · Tages-Challenge +2 · Wochen-Challenge +4 (mit Sonntag +5) · 24.–26.12. doppelte Punkte. Ausreden gibt's keine. 😉<br><br>Beim Drücken immer ausatmen. Stechender Gelenkschmerz = abbrechen. Bei Bluthochdruck vorher ärztlich abklären.</div>
   </div>
 </div>
 
@@ -270,12 +271,14 @@ select.txt{appearance:auto}
 <p class="note">Tipp: Halteübungen bauen vor allem Kraft auf – das Gewicht ändert sich oft nur wenig. Bauchumfang und Plank-Zeit (aus Test &amp; Rekorden) zeigen den Fortschritt meist besser.<br>Achtung: Bei Handywechsel oder gelöschten Browserdaten sind die Werte weg.</p>
 </div></div>
 <div id="pick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>🎯 Einzelne Übung</h1><button class="chip" id="pickX">Schließen ✕</button></div><p class="sub">Antippen = starten. ℹ️ = Erklärung. Zählt nicht für Punkte.</p><div class="exl" id="pickList"></div></div></div>
+<div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min. dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="exl" id="spList"></div></div>
+<div style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,var(--bg) 30%)"><div style="max-width:480px;margin:0 auto"><button class="wbtn today" id="spGo" style="margin:0"><b id="spGoT">Übungen auswählen</b><span id="spGoS"></span></button></div></div></div>
 <div id="exd"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><span class="note">Übung</span><button class="chip" id="exdX">Zurück ✕</button></div><div id="exdBody"></div><button class="wbtn" id="exdX2" style="text-align:center;margin-top:16px"><b>Verstanden 👍</b></button></div></div>
 <div id="help"><div style="max-width:480px;margin:0 auto">
 <div class="row" style="justify-content:space-between"><h1>❓ Erste Schritte</h1><button class="chip" id="helpX">Schließen ✕</button></div>
 <h2>1. Anmelden</h2><ul><li>Benutzername + 4-stellige PIN wählen – fertig. Kein Konto, kein Passwort.</li><li>E-Mail ist freiwillig. Unter „Mehr“ → „🔔 Erinnerungen“ wählst du selbst: keine Mail, 1 Mail (18 Uhr, nur wenn noch offen) oder 2 Mails (7 + 18 Uhr). Alle Infos stehen sowieso in der App.</li><li>Lieber ein Alarm aufs Handy? Ebenfalls unter „🔔 Erinnerungen“ – Uhrzeit frei wählbar.</li><li>Tipp: Seite zum Startbildschirm hinzufügen (Browser-Menü ⋮ → „Zum Startbildschirm“). Dann ist sie wie eine App.</li></ul>
 <h2>2. Trainieren</h2><ol><li><b>Ton laut</b> machen, Handy hinlegen.</li><li>Auf <b>„▶ Heutiges Workout starten“</b> tippen – die App weiß, welcher Tag dran ist.</li><li>Der Coach sagt alles an: Übung, Ausführung, Countdown, Pausen. Die Skizze zeigt die Haltung.</li><li>Am Ende wird der Tag automatisch im Kalender abgehakt.</li></ol>
-<p><b>Wochenplan:</b> Mo, Mi, Fr = Tag A und Tag B im Wechsel (eine Woche A-B-A, die nächste B-A-B) · Di, Do, Sa = Kurztag (7 Min.) · 🪑 Tag A braucht einen Stuhl oder Hocker · Tag A und B ein normales Handtuch (ca. 50 × 100 cm, kein Gästehandtuch) · So = Ruhetag</p>
+<p><b>Wochenplan:</b> Mo, Mi, Fr = Tag A und Tag B im Wechsel (eine Woche A-B-A, die nächste B-A-B) · Di, Do, Sa = Kurztag (7 Min.) · 🪑 Tag A braucht einen Stuhl oder Hocker · Tag A und B ein normales Handtuch (ca. 50 × 100 cm, kein Gästehandtuch) · So = Ruhetag – freiwillig ein 🧩 Wunsch-Workout: bis zu 10 Übungen selbst auswählen (mind. 6 Min., +1)</p>
 
 <h2>🏁 Die Challenge</h2><ul><li><b>Testphase bis 30.11.:</b> App und Übungen ausprobieren, Feedback, Fragen und Ideen jederzeit über „Mehr“ → „💬 Feedback &amp; Fragen“ an Max.</li><li><b>Challenge 1.12.–31.12.:</b> Am 1.12. starten alle bei 0 Punkten.</li><li><b>Später einsteigen:</b> geht jederzeit über „👥 Freunde einladen“. Wer später dazukommt, startet bei 0 Punkten – Minuspunkte zählen erst ab dem Anmeldetag.</li><li><b>Kein Überspringen:</b> Punkte gibt es nur, wenn das Workout komplett durchläuft – alle Übungen und alle Pausen.</li><li><b>Internet nötig:</b> Ohne Verbindung zählt ein Workout nicht – die App meldet das gleich beim Start.</li><li><b>App im Vordergrund lassen:</b> Bildschirm an, App offen. Wechselst du die App oder geht das Handy aus, pausiert das Workout und läuft erst weiter, wenn du „Weiter“ tippst.</li><li>Abbrechen = keine Punkte. Pause tippen ist erlaubt – die Zeit läuft danach trotzdem komplett.</li><li>Jeden Sonntag kommt per Mail die Wochenübersicht mit Ranking.</li></ul>
 <h2>3. Punkte</h2>
@@ -287,12 +290,12 @@ select.txt{appearance:auto}
 <tr><td>🔁 Comeback-Mission: nach verpasstem Tag 3 Workouts in Folge (1× pro Woche)</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>📅 Volle Woche Mo–Sa ohne Lücke</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>⚡ Tages-Challenge geschafft</td><td style="color:var(--acc)">+2</td></tr>
-<tr><td>⚡ Wochen-Challenge geschafft (7 von 7)</td><td style="color:var(--acc)">+5</td></tr>
-<tr><td>😴 Freiwilliges Workout am Sonntag</td><td style="color:var(--acc)">+1</td></tr>
+<tr><td>⚡ Wochen-Challenge Mo–Sa geschafft</td><td style="color:var(--acc)">+4</td></tr><tr><td>⚡ … und Sonntag dazu (auch am Montag nachholbar)</td><td style="color:var(--acc)">+5</td></tr>
+<tr><td>🧩 Sonntag: Wunsch-Workout (freiwillig, mind. 6 Min.)</td><td style="color:var(--acc)">+1</td></tr>
 <tr><td>🎄 24.–26.12.: Workout und Tages-Challenge</td><td style="color:var(--acc)">× 2</td></tr>
 </table>
 <ul><li><b>Zu schwer?</b> Wähle vor dem Start „Leicht“ oder tippe im Workout auf „Zu schwer? Leichter weitermachen“. Dann werden die Haltezeiten kürzer, die Pausen länger, aus 60 s Plank werden 2 × 30 s und aus 20 s Liegestütz halten 2 × 10 s mit kurzer Pause (Knie oder normal – deine Wahl). Dafür gibt es 1 Punkt weniger.</li><li><b>Nachholen:</b> Erst das heutige Workout, dann ein zweites – das zählt für gestern und holt <b>4 Punkte zurück</b> (aus −3 wird +1).</li><li><b>🔁 Comeback-Mission:</b> Tag verpasst? Die −3 bleiben. Schaffst du danach 3 Trainingstage in Folge, bekommst du <b>+3 zurück</b> – einmal pro Woche. Hart bleibt hart, aber es gibt einen Weg zurück.</li><li><b>🔥 Serie:</b> Trainingstage am Stück ohne Lücke. Sonntag unterbricht nicht.</li><li><b>Gleichstand:</b> Bei gleichen Punkten liegt vorne, wer mehr Extra-Sekunden eingestellt hat.</li><li>Ausreden gibt's keine. Länger krank oder weg? Unter „Mehr“ → „🤒 Krank / Pause“ meldest du dich ab: Du fliegst nicht aus der Gruppe und zählst nicht bei „Wer fehlt“. Die −3 pro verpasstem Tag laufen trotzdem weiter – Punkte holst du über Challenges und die Comeback-Mission wieder auf.</li></ul>
-<h2>4. Challenges & Ranking</h2><ul><li>Jeden Tag eine neue Tages-Challenge, jede Woche eine Wochen-Challenge – für alle dieselbe.</li><li>Challenges startest du in der App – sie laufen wie ein Workout komplett durch. Nur dann gibt's Punkte.</li><li>Wochen-Challenge: jeden Tag (Mo–So) neu starten, die +5 gibt's nur bei 7 von 7 Tagen. Einen verpassten Tag darfst du 1× pro Woche am nächsten Tag nachholen – dann die Challenge zweimal machen.</li><li>Im Ranking siehst du Punkte, Serie und wer heute schon trainiert hat. Auf der Startseite steht, wie viele heute schon durch sind und wer noch fehlt.</li><li><b>📤 Teilen:</b> Nach jedem Workout, bei neuem Rekord und im Ranking kannst du deinen Stand als Bild teilen.</li></ul>
+<h2>4. Challenges & Ranking</h2><ul><li>Jeden Tag eine neue Tages-Challenge, jede Woche eine Wochen-Challenge – für alle dieselbe.</li><li>Challenges startest du in der App – sie laufen wie ein Workout komplett durch. Nur dann gibt's Punkte.</li><li>Wochen-Challenge: Mo–Sa jeden Tag neu starten = <b>+4</b>. Der Sonntag ist Bonus: mitgemacht = <b>+5</b>, verpasst = kein Minus. Jeden verpassten Tag kannst du am nächsten Tag nachholen – dann die Challenge zweimal machen. Den Sonntag holst du am Montag nach (mit der Übung der Vorwoche), die neue Wochen-Challenge läuft parallel.</li><li>Im Ranking siehst du Punkte, Serie und wer heute schon trainiert hat. Auf der Startseite steht, wie viele heute schon durch sind und wer noch fehlt.</li><li><b>📤 Teilen:</b> Nach jedem Workout, bei neuem Rekord und im Ranking kannst du deinen Stand als Bild teilen.</li></ul>
 <h2>💬 Freunde &amp; Chat</h2><ul><li>Im Ranking auf einen Namen tippen → <b>➕ Freund hinzufügen</b>. Der andere muss annehmen (kommt als Pop-up).</li><li>Mit Freunden kannst du im Tab <b>💬 Chat</b> Einzelnachrichten schreiben. Dazu gibt es den Gruppenchat <b>„Alle“</b> für jeden in der Challenge.</li><li>Neue Nachrichten zeigt die Zahl am Chat-Tab. Eine Benachrichtigung bei geschlossener App gibt es (noch) nicht.</li><li>Eigene Nachricht antippen = löschen. Fremde Nachricht antippen = melden. Wer nervt, kann im Profil (⋯) blockiert werden.</li><li>Die Nachrichten liegen unverschlüsselt bei Max – Details unter Datenschutz.</li></ul>
 <h2>⚔️ Duelle</h2><ul><li>Im Ranking auf einen Namen tippen → Übung wählen (Halten oder Wiederholungen am Stück) → du legst sofort vor.</li><li>Der/die andere sieht dein Ergebnis und hat <b>24 Stunden</b>, um es zu schlagen. Höherer Wert gewinnt, Sieger bekommt ein Abzeichen pro Übung (z. B. „Plank #2“). Danach ist eine Revanche möglich.</li><li><b>Punktgleich?</b> Dann geht es um <b>+1 Extrapunkt</b> (einmal pro Woche pro Paar). Ablehnen geht – beim Punkt-Duell kannst du stattdessen <b>Münzwurf</b> oder <b>Schere-Stein-Papier</b> vorschlagen (beide wählen geheim; Gleichstand → zweite Runde, wieder Gleichstand → automatisch Münzwurf). Der Herausforderer muss zustimmen.</li><li><b>Just for fun:</b> Schere-Stein-Papier als eigene Herausforderung – ohne Punkte, es geht so lange weiter, bis einer gewinnt. Gibt ein Abzeichen „✂️ Schere-Stein-Papier #1“.</li><li>Offene Herausforderungen und Ergebnisse erscheinen beim Öffnen der App als Pop-up.</li><li>Höchstens 3 offene Herausforderungen gleichzeitig, zwischen zwei Leuten immer nur ein Duell auf einmal. Ehrensache: sauber ausführen und ehrlich zählen.</li></ul>
 <h2>🎁 Die Preise</h2><p>Wer am 31.12. vorne liegt, gewinnt:</p><ul><li>🥇 Platz 1: <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff – der Pokal wandert zur nächsten Challenge weiter</li><li>🥈 Platz 2: Kiste nach Wahl</li><li>🥉 Platz 3: Sixpack</li></ul>
@@ -307,6 +310,7 @@ select.txt{appearance:auto}
 
 <script src="config.js"></script>
 <script src="vox.js?v=1"></script>
+<script src="mus.js?v=1"></script>
 <script>
 // ---------- Übungen ----------
 const EX={
@@ -507,7 +511,7 @@ function renderMenu(){
   else if(tDone){cls="good";b="✅ Heute erledigt. Stark, "+(state.name||"")+"!"}
   else if(yMiss){cls="bad";b="😢 Gestern verpasst (−3). Erst das heutige Workout, dann ein zweites zum Nachholen – das holt 4 Punkte zurück."}
   else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
-  else{cls="good";b="😴 Sonntag = Ruhetag. Freiwilliges Workout gibt +1."}
+  else{cls="good";b="😴 Sonntag = Ruhetag. Lust? Stell dir dein eigenes Workout zusammen (+1) – die 🔥-Serie reißt so oder so nicht."}
   if(XMAS(t))b+=" 🎄 Heute doppelte Punkte!";
   if(OLD_SITE){cls="bad";b='📲 <b>CYF ist umgezogen!</b> <a href="'+NEW_URL+(token?"#t="+encodeURIComponent(token)+pvHash():"")+'" style="color:inherit">Hier zur neuen Adresse</a> – du bleibst angemeldet. Danach dort die Verknüpfung auf dem Startbildschirm neu anlegen.'}
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
@@ -552,11 +556,12 @@ function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tD
   const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · Handtuch":"")+" · antippen für die Übersicht"},extra||{});
   const cs=todaysChal(),dc=cs[0],wc=cs[1],E=k=>state.ch&&state.ch[k],ok=k=>!!(E(k)&&!E(k).failed);
   const cDay=!ok(dc.id)?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
-  const wn=weekCount(wc.id.slice(2)),cWeek=!wdOk(t)&&weekOpen()&&!ok(wc.id)?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" von 7 · +"+wc.p+" bei 7 von 7 · "+wc.d}:canMk()?{k:"c",c:wc,lab:"↺ Wochen-Challenge: gestern nachholen",sub:"1× pro Woche – heute nochmal machen"}:null;
+  const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:mk?{k:"c",c:mk,lab:"↺ Wochen-Challenge: gestern nachholen",sub:mk.n+" – heute nochmal machen"}:null;
   if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min.");
   if(tDone&&yMiss)return wo(planFor(y)||"K","↺ Gestern nachholen · {m} Min. (+4 zurück)");
+  if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"Bis zu 10 Übungen frei wählen · freiwillig – die 🔥-Serie reißt nicht"};
   if(cDay)return cDay;if(cWeek)return cWeek;
-  if(!tw&&!tDone)return wo("K","😴 Sonntag: freiwillig · {m} Min. (+1)");
+  if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch eine Runde nach Wahl? Zählt nicht doppelt, macht aber stärker."};
   return wo(tw||"K","✅ Alles erledigt für heute",{fin:1,sub:"Stark! Extra-Runde? Zählt nicht doppelt, macht aber stärker."})}
 function wMin(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s;let t=25;l.forEach((x,i)=>{t+=x[1]+(i<l.length-1?x[2]:0)});return Math.max(1,Math.round(t/60))}
 function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
@@ -565,7 +570,7 @@ function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
   ask('<b>'+W[w].t+' · ca. '+wMin(w)+' Min.</b>'+(easy?' <span style="color:var(--mut)">(leicht)</span>':'')+(need.length?'<div style="margin:8px 0 4px;color:var(--warn);font-size:14px">Du brauchst: '+need.join(" · ")+'</div>':'')+
     '<ol style="text-align:left;margin:8px 0 0 20px;font-size:14px;line-height:1.35;max-height:46vh;overflow:auto">'+li+'</ol>'+
     '<div class="note" style="margin-top:8px">Das Intro kannst du gleich überspringen.</div>',()=>start(w),null,"▶ Los geht's","Abbrechen")}
-function goNext(n){n=n||NEXT||nextUp();if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+function goNext(n){n=n||NEXT||nextUp();if(n.k==="s"){spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
 function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly||"Ja";$("mNo").textContent=ln||"Abbrechen";$("modal").style.display="flex";$("mYes").onclick=()=>{$("modal").style.display="none";yes()};$("mNo").onclick=()=>{$("modal").style.display="none";if(no)no()}}
 function dayTap(k){return;
   const t=todayK(),y=addDays(t,-1);
@@ -606,23 +611,27 @@ const DAILY=[
  {n:"Zerreißprobe",d:"4 × 30 s Handtuch auseinanderziehen, 30 s Pause.",p:2,ex:"tpull",sec:30,sets:4,rest:30}
 ];
 const WEEKLY=[
- {n:"Plank jeden Tag",d:"Jeden Tag (Mo–So) 2 Min. Plank am Stück – jeden Tag hier neu starten.",p:5,ex:"plank",sec:120,sets:1,rest:0},
- {n:"Liegestütz-Woche",d:"Jeden Tag (Mo–So) 3 × 20 s Liegestütz halten (Knie erlaubt) – jeden Tag hier neu starten.",p:5,ex:"push",sec:20,sets:3,rest:30},
- {n:"Bridge-Woche",d:"Jeden Tag (Mo–So) 2 × 60 s Glute Bridge – jeden Tag hier neu starten.",p:5,ex:"bridge",sec:60,sets:2,rest:30},
- {n:"Rücken-Woche",d:"Jeden Tag (Mo–So) 3 × 30 s Y-Halten – jeden Tag hier neu starten.",p:5,ex:"yhold",sec:30,sets:3,rest:30}
+ {n:"Plank jeden Tag",d:"Mo–Sa jeden Tag (So = Bonus) 2 Min. Plank am Stück – jeden Tag hier neu starten.",p:5,ex:"plank",sec:120,sets:1,rest:0},
+ {n:"Liegestütz-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 3 × 20 s Liegestütz halten (Knie erlaubt) – jeden Tag hier neu starten.",p:5,ex:"push",sec:20,sets:3,rest:30},
+ {n:"Bridge-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 2 × 60 s Glute Bridge – jeden Tag hier neu starten.",p:5,ex:"bridge",sec:60,sets:2,rest:30},
+ {n:"Rücken-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 3 × 30 s Y-Halten – jeden Tag hier neu starten.",p:5,ex:"yhold",sec:30,sets:3,rest:30}
 ];
 function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?10:c.rest)])});return s}
 function wdOk(k){const e=state.ch&&state.ch["wd:"+k];return !!(e&&!e.failed)}
-function mkUsed(wk){for(let i=0;i<7;i++){const e=state.ch&&state.ch["wd:"+addDays(wk,i)];if(e&&e.mk&&!e.failed)return true}return false}
-function canMk(){const t=todayK(),y=addDays(t,-1),wk=weekKey(t);return wdOk(t)&&weekKey(y)===wk&&y>=MYS()&&!wdOk(y)&&!mkUsed(wk)}
-function weekOpen(){const t=todayK(),y=addDays(t,-1),wk=weekKey(t);let miss=[];for(let k=wk;k<t;k=addDays(k,1))if(!wdOk(k))miss.push(k);return !miss.length||(miss.length===1&&miss[0]===y&&!mkUsed(wk)&&y>=MYS())}
+// Wochen-Challenge-Regeln ab 29.11.2026: Mo–Sa Pflicht (+4), Sonntag Bonus (+5). Jeder verpasste Tag ist am Folgetag nachholbar – auch Sonntag am Montag.
+function mkChal(){const t=todayK(),y=addDays(t,-1);if(y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wdOk(k))return null;
+  return {id:"m:"+y,type:"Wochen-Challenge · gestern nachholen",...weeklyFor(wk),wk}}
+function canMk(){return !!mkChal()}
+function weekOpen(){const t=todayK(),wk=weekKey(t),y=addDays(t,-1);for(let k=wk;k<y;k=addDays(k,1))if(!wdOk(k))return false;return true}
+function weekPts(wk){const e=state.ch&&state.ch["w:"+wk];return e&&!e.failed?(e.p||0):0}
+function weekAward(wk,n,t){for(let i=0;i<6;i++)if(!wdOk(addDays(wk,i)))return 0;const p=wdOk(addDays(wk,6))?5:4;if(weekPts(wk)>=p)return 0;state.ch["w:"+wk]={p,n,at:t};return p}
 function weekCount(wk){let n=0;for(let i=0;i<7;i++){const e=state.ch&&state.ch["wd:"+addDays(wk,i)];if(e&&!e.failed)n++}return n}
 const hash=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
 function weekKey(k){const d=parse(k);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return key(d)}
 // Wochen-Challenges in fester Reihenfolge (jede kommt dran): KW ab 23.11. Rücken, 30.11. Plank, 7.12. Liegestütz, 14.12. Bridge, 21.12. Rücken …
 function weeklyFor(w){const n=Math.round((parse(w)-parse("2026-11-23"))/6048e5);return WEEKLY[(((n+3)%4)+4)%4]}
 function todaysChal(){const t=todayK(),w=weekKey(t);
-  return [{id:"d:"+t,type:"Tages-Challenge",...DAILY[hash(t)%DAILY.length]},{id:"w:"+w,type:"Wochen-Challenge (Mo–So)",...weeklyFor(w)}]}
+  return [{id:"d:"+t,type:"Tages-Challenge",...DAILY[hash(t)%DAILY.length]},{id:"w:"+w,type:"Wochen-Challenge (Mo–Sa, So = Bonus)",...weeklyFor(w)}]}
 // ---------- Easter Egg: Dauer-Challenge für Gestörte (keine Punkte, nur Abzeichen) ----------
 const EGG={n:"Dauer-Plank für Gestörte",d:"2 Min. Plank am Stück. Jeden Tag. Warum? Weil du es kannst. Weil du es willst. Weil du ein bisschen gestört bist.",p:0,ex:"plank",sec:120,sets:1,rest:0};
 const EGGB=[{n:1,ic:"🥚",t:"Ei gefunden"},{n:7,ic:"🤪",t:"Leicht gestört"},{n:30,ic:"🌀",t:"Komplett gestört"},{n:100,ic:"🧱",t:"Plank-Psycho"}];
@@ -638,21 +647,23 @@ function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.c
    +'<div class="note" style="margin-top:8px">'+EGGB.map(x=>(n>=x.n?x.ic:"🔒")+" "+x.n).join(" · ")+'</div></div>';
   const g=$("eggGo");if(g)g.onclick=()=>{curChal=eggChal();W.C={t:curChal.n,s:chalSteps(curChal)};start("C")};
   const u=$("eggU");if(u)u.onclick=()=>undoChal(eggChal())}
-function renderChal(){const t=todayK();
-  $("chalBox").innerHTML=todaysChal().map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d");
-    if(c.id[0]==="w"){const n=weekCount(c.id.slice(2)),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed);fail=!!(tdE&&tdE.failed);info='<p><b>Fortschritt: '+n+'/7 Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+(!done&&!weekOpen()?'<br>⚠️ Diese Woche sind 7 von 7 nicht mehr möglich.':'')+'</p>';if(!done&&td)done=canMk()?"mk":"today"}
-    const lab=done===true?"✅ Geschafft (+"+c.p+")":done==="mk"?"↺ Gestern nachholen (1× pro Woche)":done==="today"?"✅ Heute erledigt – morgen wieder":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
-    const undo=(done===true&&E(c.id).at===t)||done==="today"||done==="mk";
-    return '<div class="chal"><div class="t">'+c.type.toUpperCase()+' · +'+c.p+' PUNKTE</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done&&done!=="mk"?"disabled":"")+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>':'')+'</div>'}).join("");
-  $("chalBox").querySelectorAll("a[data-u]").forEach(a=>a.onclick=()=>undoChal(todaysChal().find(x=>x.id===a.dataset.u)));
-  $("chalBox").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const c=todaysChal().find(x=>x.id===b.dataset.c);curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")});
+function renderChal(){const t=todayK(),mk=mkChal(),LIST=todaysChal().concat(mk?[mk]:[]);
+  $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
+    if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;
+      info='<p><b>Fortschritt: '+n+'/7 Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>Mo–Sa = +4 · mit Sonntag +5'+(wp===4?' · Mo–Sa geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche gibt es keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
+    if(c.id[0]==="m"){done=false;info='<p>Gestern verpasst – heute zusätzlich machen, dann zählt der Tag noch.</p>'}
+    const lab=done===true?"✅ Geschafft (+"+pt+")":done==="today"?"✅ Heute erledigt – morgen wieder":c.id[0]==="m"?"↺ Gestern nachholen":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
+    const undo=(done===true&&E(c.id)&&E(c.id).at===t)||done==="today";
+    return '<div class="chal"><div class="t">'+c.type.toUpperCase()+' · +'+(c.id[0]==="d"?c.p:"4/5")+' PUNKTE</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done?"disabled":"")+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>':'')+'</div>'}).join("");
+  $("chalBox").querySelectorAll("a[data-u]").forEach(a=>a.onclick=()=>undoChal(LIST.find(x=>x.id===a.dataset.u)));
+  $("chalBox").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const c=LIST.find(x=>x.id===b.dataset.c);curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")});
   renderEgg();
 }
 function undoChal(c){ask("<b>"+c.n+"</b> doch nicht geschafft? Dann wird "+(c.id[0]==="e"?"der Tag":"die Punkte")+" zurückgenommen. Ehrlich währt am längsten 👍<br>Du kannst es direkt nochmal versuchen – oder später.<a class=\"undo\" id=\"uX\">Abbrechen</a>",()=>undoGo(c,true),()=>undoGo(c,false),"↻ Erneut versuchen","Nur zurückgeben");
   $("uX").onclick=()=>{$("modal").style.display="none"}}
 function undoGo(c,retry){{const t=todayK();state.ch=state.ch||{};
   if(c.id[0]==="d"||c.id[0]==="e")state.ch[c.id]={p:0,n:c.n,at:t,failed:true};
-  else{state.ch["wd:"+t]={p:0,at:t,failed:true};if(state.ch[c.id]&&state.ch[c.id].at===t)state.ch[c.id]={p:0,n:c.n,at:t,failed:true}}
+  else{state.ch["wd:"+t]={p:0,at:t,failed:true};if(state.ch[c.id]&&state.ch[c.id].at===t&&parse(t).getDay()!==0)state.ch[c.id]={p:0,n:c.n,at:t,failed:true}}
   save();renderMenu();$("done").style.display="none";$("menu").style.display="block";
   if(retry){setTimeout(()=>{curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")},300)}}}
 function chalDone(){const c=curChal,t=todayK();state.ch=state.ch||{};let txt;
@@ -660,8 +671,9 @@ function chalDone(){const c=curChal,t=todayK();state.ch=state.ch||{};let txt;
     txt="🤪 2 Min. Plank – einfach so. Tag <b>"+n+"</b>. Keine Punkte, aber Respekt."+(b?'<br><span style="font-size:20px">'+b.ic+'</span> <b>Neues Abzeichen: '+b.t+'</b>':'');
     return Object.assign(afterMark("chal"),{txt,egg:b})}
   if(c.id[0]==="d"){state.ch[c.id]={p:c.p,n:c.n,at:t};txt="⚡ Challenge geschafft: <b>+"+c.p+" Punkte</b>"}
-  else{const y=addDays(t,-1);if(!wdOk(t))state.ch["wd:"+t]={p:0,at:t};else if(canMk())state.ch["wd:"+y]={p:0,at:t,mk:1};const n=weekCount(c.id.slice(2));
-    if(n>=7&&!(state.ch[c.id]&&!state.ch[c.id].failed)){state.ch[c.id]={p:c.p,n:c.n,at:t};txt="🏆 Wochen-Challenge komplett: <b>+"+c.p+" Punkte</b>"}else txt="✅ "+n+" von 7 Tagen der Wochen-Challenge geschafft. Morgen wieder starten!"}
+  else{const isM=c.id[0]==="m",dk=isM?c.id.slice(2):t,wk=isM?weekKey(dk):c.id.slice(2);state.ch["wd:"+dk]=isM?{p:0,at:t,mk:1}:{p:0,at:t};
+    const p=weekAward(wk,c.n,t),n=weekCount(wk);
+    txt=p?"🏆 Wochen-Challenge: <b>+"+p+" Punkte</b>"+(p===4?"<br>Mach am Sonntag noch mit (oder hol ihn Montag nach) – dann werden es +5.":""):(isM?"↺ Gestern nachgeholt! ":"✅ ")+n+" von 7 Tagen der Wochen-Challenge geschafft."+(isM?"":" Morgen wieder starten!")}
   return Object.assign(afterMark("chal"),{txt});
 }
 // ---------- Ranking ----------
@@ -780,32 +792,28 @@ function playNext(){
   const b=queue.shift();if(!b){cur=null;setDuck(false);return}setDuck(true);
   try{const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(ac.destination);s.onended=()=>{cur=null;playNext()};cur=s;s.start()}catch(e){cur=null}
 }
-// ---------- Hintergrundmusik (selbst erzeugt, lizenzfrei) ----------
-let mus=null,musVol=ls("musvol",.35),musTarget=0,duck=false;
+// ---------- Hintergrundmusik: 10 selbst erzeugte Tracks (mus.js), neuer Beat bei jeder Übung ----------
+let mus=null,musVol=ls("musvol",.35),musTarget=0,duck=false,musWant="anthem";
 const mtof=m=>440*Math.pow(2,(m-69)/12);
-function musLevel(){return musTarget*musVol*(duck?.35:1)}
+function musLevel(){return musTarget*musVol*(duck?.35:1)*(mus&&mus.tg||.55)}
 function musApply(){if(mus&&ac){const g=mus.g.gain;g.cancelScheduledValues(ac.currentTime);g.setTargetAtTime(musLevel(),ac.currentTime,.4)}}
 function setDuck(d){if(duck!==d){duck=d;musApply()}}
-function musStart(){
-  if(mus||!ac||!musVol)return;
-  const g=ac.createGain();g.gain.value=0;g.connect(ac.destination);
-  const lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;lp.connect(g);
-  const nb=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const bpm=124,bt=60/bpm,CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
-  let t=ac.currentTime+.1,bar=0;
-  const note=(f,s,d,v,type,dst)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0,s);e.gain.linearRampToValueAtTime(v,s+.01);e.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(e);e.connect(dst||g);o.start(s);o.stop(s+d+.05)};
-  const kick=s=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(140,s);o.frequency.exponentialRampToValueAtTime(45,s+.12);e.gain.setValueAtTime(.6,s);e.gain.exponentialRampToValueAtTime(.001,s+.28);o.connect(e);e.connect(g);o.start(s);o.stop(s+.3)};
-  const noise=(s,v,d,hp)=>{const n=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();n.buffer=nb;f.type=hp?"highpass":"bandpass";f.frequency.value=hp||1500;e.gain.setValueAtTime(v,s);e.gain.exponentialRampToValueAtTime(.001,s+d);n.connect(f);f.connect(e);e.connect(g);n.start(s);n.stop(s+d+.02)};
-  const sched=()=>{while(t<ac.currentTime+2){const c=CH[bar%4];
-    for(let b=0;b<4;b++){const s=t+b*bt;kick(s);noise(s+bt/2,.07,.12,8000);if(b%2)noise(s,.16,.18,0);
-      note(mtof(c[0]-24),s+bt/2,bt*.45,.22,"sawtooth",lp);}
-    for(let i=0;i<8;i++)note(mtof(c[i%3]+12+(i>5?12:0)),t+i*bt/2,bt*.4,.05,"square",lp);
-    if(bar%4===3)for(let i=0;i<4;i++)noise(t+3*bt+i*bt/4,.05+i*.02,.08,4000);
-    t+=bt*4;bar++}};
-  sched();mus={g,iv:setInterval(sched,400)};
+// Welcher Track? Challenge = harter Beat, Dehnen = ruhig, Burst = Drum & Bass, sonst wechselt der Beat mit jeder neuen Übung (beide Seiten/Sätze behalten ihn)
+function musFor(st){const e=EX[st.ex]||{},h=hash(todayK()+(curW||""));
+  if(curW==="C")return curChal&&curChal.id[0]==="e"?"gipfel":MZ_C[h%MZ_C.length];
+  if(st.ex==="burst")return "adrenalin";
+  if(!e.hold)return MZ_S[h%MZ_S.length];
+  let n=0,last="";for(let i=0;i<=idx&&i<steps.length;i++){const x=steps[i];if(x.type!=="work")continue;const f=x.ex.replace(/1?[LR]$/,"");if(f!==last){n++;last=f}}
+  return MZ_W[(h+n)%MZ_W.length]}
+function musStart(id){
+  id=id||musWant;if(!ac||!musVol||!MZ_P[id])return;if(mus&&mus.id===id)return;if(mus)musStop();
+  const tr=MZ_T[id],g=ac.createGain();g.gain.value=0;const ch=mzChannel(g),q=60/tr.bpm;let t=ac.currentTime+.08,b=0;
+  const me={g,id,tg:(tr.g||1)*.55};
+  const sched=()=>{if(mus!==me)return;MZ.d=ch.d;MZ.r=ch.r;while(t<ac.currentTime+1.2){try{MZ_P[id](t,b,q)}catch(e){}t+=4*q;b++}};
+  mus=me;sched();me.iv=setInterval(sched,150);musApply();
 }
-function musOn(on){musTarget=on?1:0;if(on)musStart();musApply()}
-function musStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>m.g.disconnect(),1500)}catch(e){}}
+function musOn(on){musTarget=on?1:0;if(on)musStart(musWant);musApply()}
+function musStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.cancelScheduledValues(ac.currentTime);m.g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>m.g.disconnect(),1800)}catch(e){}}
 function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 // ---------- Skizzen ----------
@@ -1061,7 +1069,7 @@ function easify(s,from){
 async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 // ---------- Schummel-Schutz: Start/Ende beim Server melden ----------
 let sidP=null;
-async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k,c:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;return ""}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
+async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k==="S"?"K":k,c:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;return ""}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
 function pendL(){return ls("pend",[])}
 function warnSync(t){setSync(t);const d=$("doneTxt");if(d&&$("done").style.display==="block")d.insertAdjacentHTML("beforeend",'<br><span style="color:var(--warn)">'+t+'</span>')}
 function finSid(it){const pp=String(it).split("|"),sid=pp[0];return api("finish",{token,sid,easy:pp[1]==="1"}).then(res=>{lsSet("pend",pendL().filter(x=>x!==it));
@@ -1096,6 +1104,7 @@ function enter(){
   $("prog").textContent="Übung "+Math.min(done+(st.type==="work"?1:0),works)+" von "+works;
   const nx=steps.slice(idx+1).find(x=>x.type==="work");
   $("next").textContent=st.type==="work"?(nx?"Danach: "+EX[nx.ex].n:"Letzte Übung!"):"";
+  if(st.type==="work")musWant=musFor(st);
   musOn(st.type==="work"&&!paused);
   if(st.type==="work"){say([V("los"+lvOf(st),pk("los_"))],true);beep(1200,.25)}
   else if(st.type==="rest"){beep(500,.3);say(restKeys(st,V("stop"+lvOf(steps[idx-1]),pk("stop_"))),true)}
@@ -1184,7 +1193,7 @@ function finish(){
   running=false;clearRun();musStop();clearInterval(timer);beep(1000,.2);setTimeout(()=>beep(1300,.4),250);
   try{if(wl)wl.release()}catch(e){}
   const c0=compute(),p0=c0.pts,ez=easy&&isPlan(curW)?1:0;
-  const r=(curW==="X"?{txt:W.X.dt||"🎯 Einzelübung – zählt nicht für Punkte."}:noPts?{txt:"📡 Ohne Verbindung trainiert – zählt nicht für Punkte. Stark war es trotzdem."}:curW==="C"?chalDone():markDay(curW))||{};
+  const r=(curW==="X"?{txt:W.X.dt||"🎯 Einzelübung – zählt nicht für Punkte."}:noPts?{txt:curW==="S"&&!spSun()?"🧩 Eigenes Workout geschafft – zählt nicht für Punkte, macht aber stark. 💪":curW==="S"&&spTotal()<SP_MIN?"🧩 Kurzes Wunsch-Workout – unter 6 Min. zählt es nicht für den Sonntagspunkt. Stark war es trotzdem.":"📡 Ohne Verbindung trainiert – zählt nicht für Punkte. Stark war es trotzdem."}:curW==="C"?chalDone():markDay(curW))||{};
   setTimeout(()=>syncFinish(ez),300);
   const st=compute(),gain=st.pts-p0,gs=(gain>=0?"+":"")+gain+(Math.abs(gain)===1?" Punkt":" Punkte");
   easy=0;
@@ -1210,6 +1219,40 @@ function finish(){
 function stop(){running=false;clearRun();easy=0;musStop();clearInterval(timer);say([],true);try{if(wl)wl.release()}catch(e){}
   $("run").style.display="none";$("menu").style.display="block";renderMenu()}
 
+// ---------- Sonntag: Wunsch-Workout aus allen Übungen (max. 10, freie Reihenfolge, Zeit je Übung) ----------
+const SP_ITEMS=[["push"],["wallsit"],["split",["splitL","splitR"]],["palms"],["bridge"],["dips"],["bridge1",["bridge1L","bridge1R"]],["tpull"],["pike"],["revplank"],["plank"],["burst"],["row"],["trow"],["yhold"],["wy"],["curl"],["hollow"],["deadbug",["deadbugL","deadbugR"]],["side",["sideL","sideR"]],["birddog",["birddogL","birddogR"]],["squat"],["calf"],["hip",["hipL","hipR"]],["chest"]];
+const SP_MAX=10,SP_MIN=360,SP_TIMES=[20,30,45,60,90];
+let spSel=ls("spSel",[]);spSel=Array.isArray(spSel)?spSel.filter(x=>x&&SP_ITEMS.some(i=>i[0]===x.id)).slice(0,SP_MAX):[];
+const spIt=id=>SP_ITEMS.find(i=>i[0]===id),spExs=id=>{const i=spIt(id);return i[1]||[i[0]]};
+const spName=id=>EX[spExs(id)[0]].n.replace(/ – .*/,"")+(spIt(id)[1]?" (beide Seiten)":"");
+function spDef(id){const x=spExs(id)[0];if(x==="burst")return 5;const v=singleSec(x);return EX[x].hold?Math.max(20,v):Math.max(30,v)}
+function spSteps(){const s=[];spSel.forEach((it,i)=>{const last=i===spSel.length-1;
+  if(it.id==="burst"){for(let r=0;r<5;r++)s.push(["burst",5,r<4?15:(last?0:30)]);return}
+  const xs=spExs(it.id);xs.forEach((x,j)=>s.push([x,it.sec,j<xs.length-1?10:(last?0:20)]))});return s}
+function spTotal(){let t=25;spSteps().forEach(x=>t+=x[1]+x[2]);return t}
+const spSun=()=>isRest(todayK());
+function spOpen(){$("spH").textContent=spSun()?"🧩 Dein Sonntags-Workout":"🧩 Eigenes Workout";$("spSub").textContent=spSun()?"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Für den Sonntagspunkt (+1) mind. 6 Min. Die 🔥-Serie reißt sonntags nie.":"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Zum Extra-Trainieren – zählt nicht für Punkte (nur sonntags +1).";spRender();$("spick").style.display="block";$("spick").scrollTop=0}
+function spRender(){
+  $("spList").innerHTML=SP_ITEMS.map(([id])=>{const n=spSel.findIndex(x=>x.id===id),it=spSel[n],x=spExs(id)[0];
+    const need=x==="dips"?" 🪑":["trow","curl","tpull"].includes(x)?" 🧺":"";
+    return '<div data-k="'+id+'" class="'+(it?"on":"")+'">'+(it?'<span class="nr">'+(n+1)+'</span>':'')+'<svg class="sk pksk" viewBox="0 0 200 110">'+skSvg(x,"e")+'</svg><b>'+spName(id)+need+'</b>'+
+      (it?'<span class="sec" data-t="'+id+'">⏱ '+(id==="burst"?"5 × 5 s":it.sec+" s"+(spIt(id)[1]?" je Seite":""))+(id==="burst"?"":" ↻")+'</span>':'<small><span data-i="'+x+'">ℹ️ Erklärung</span></small>')+'</div>'}).join("");
+  $("spList").querySelectorAll("div[data-k]").forEach(el=>el.onclick=ev=>{const id=el.dataset.k,d=ev.target.dataset||{};
+    if(d.i){showDetail(d.i);return}
+    if(d.t){const it=spSel.find(x=>x.id===id);if(it&&id!=="burst"){const i=SP_TIMES.indexOf(it.sec);it.sec=SP_TIMES[(i+1)%SP_TIMES.length]}}
+    else{const n=spSel.findIndex(x=>x.id===id);if(n>=0)spSel.splice(n,1);else if(spSel.length>=SP_MAX){ask("Maximal "+SP_MAX+" Übungen – tippe erst eine gewählte an, um sie zu entfernen.",()=>{},null,"Okay","Schließen");return}else spSel.push({id,sec:spDef(id)})}
+    lsSet("spSel",spSel);spRender()});
+  const tot=spTotal(),n=spSel.length,ok=tot>=SP_MIN;
+  $("spGoT").textContent=n?"▶ Start · "+n+(n===1?" Übung":" Übungen")+" · ca. "+Math.max(1,ok?Math.round(tot/60):Math.floor(tot/60))+" Min.":"Übungen auswählen";
+  $("spGoS").textContent=!n?"0 von "+SP_MAX+" gewählt":!spSun()?n+" von "+SP_MAX+" · zählt nicht für Punkte":ok?(n+" von "+SP_MAX+" · zählt für den Sonntagspunkt"):"Noch zu kurz für den Punkt (mind. 6 Min.) – mehr Übungen oder Zeit ↻ antippen. Starten geht trotzdem.";
+  $("spGo").className="wbtn today"+(n&&!ok&&spSun()?" ch":"")}
+$("bOwn").onclick=spOpen;
+$("spX").onclick=()=>{$("spick").style.display="none"};
+$("spGo").onclick=()=>{if(!spSel.length)return;const l=spSteps(),xs=l.map(x=>x[0]),ok=spTotal()>=SP_MIN;
+  W.S={t:"Sonntags-Workout",chair:xs.includes("dips"),towel:xs.some(x=>["trow","curl","tpull"].includes(x)),s:l};
+  $("spick").style.display="none";
+  const go=()=>!spSun()?(W.S.t="Eigenes Workout",start("S",true)):ok?startChk("S"):ask("Unter 6 Minuten gibt es keinen Sonntagspunkt. Trotzdem so starten?",()=>start("S",true),spOpen,"Ja, ohne Punkt","Zurück zur Auswahl");
+  go()};
 $("bToday").onclick=()=>goNext();
 function startChk(k){const w=W[k]||{},need=[];if(w.chair)need.push("🪑 einen <b>stabilen Stuhl oder Hocker</b> (ohne Rollen, am besten an die Wand)");if(w.towel)need.push("ein <b>normales Handtuch</b> (ca. 50 × 100 cm, kein kleines Gästehandtuch – es muss im Sitzen um beide Füße reichen; wer groß ist, nimmt ein Duschtuch, ca. 140 cm)");
   if(need.length)ask("Für dieses Workout brauchst du "+need.join(" und ")+". Bereit?",()=>start(k));else start(k)}
@@ -1309,6 +1352,6 @@ if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch((
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
 <script src="rek.js?v=3"></script>
-<script src="soc.js?v=11"></script>
+<script src="soc.js?v=12"></script>
 </body>
 </html>

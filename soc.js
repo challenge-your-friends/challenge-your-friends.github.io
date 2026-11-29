@@ -364,8 +364,29 @@ function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,
   const w=$("whoBox");if(w){w.querySelectorAll(".duh").forEach(x=>x.remove());const n=mine.length+coin.length+ssp.length;if(n){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="duh" style="margin-top:8px;cursor:pointer;color:var(--warn)">⚔️ '+(mine.length?E(mine.map(d=>d.von).join(", "))+" hat dich herausgefordert":ssp.length?"Schere-Stein-Papier wartet auf dich":"Münzwurf wartet auf dich")+' – im Ranking antworten</p>');
     c.querySelector(".duh").onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}
   duPop(mine,coin,ssp)}
+// Mehrere neue Duell-Meldungen auf einmal: EIN Pop-up mit allem, dann zur Duell-Liste – dort der Reihe nach antworten (29.11.2026)
+const duResL=()=>{const me=state.name;return (window.DU||[]).filter(x=>["done","coindone","sspdone","sspcoin","declined"].includes(x.st)&&(x.von===me||(x.an===me&&x.st!=="done"&&x.st!=="declined"))&&!ls("duR_"+x.id,0))};
+function duPop(mine,coin,ssp){const me=state.name;if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
+  const nM=mine.filter(x=>!duSeen[x.id]),nC=coin.filter(x=>!duSeen["c"+x.id]),nS=ssp.filter(x=>!duSeen["s"+x.id+"_"+x.rd]),R=duResL();
+  const tot=nM.length+nC.length+nS.length+R.length;if(!tot)return;
+  const rk=$("tab-rank"),onRank=rk&&rk.style.display!=="none"&&$("menu").style.display!=="none";
+  const seenAll=()=>{nM.forEach(x=>duSeen[x.id]=1);nC.forEach(x=>duSeen["c"+x.id]=1);nS.forEach(x=>duSeen["s"+x.id+"_"+x.rd]=1);R.forEach(x=>lsSet("duR_"+x.id,1))};
+  if(onRank){seenAll();return} // Duell-Liste ist schon offen – nicht dazwischenfunken
+  if(tot===1)return duPop1(mine,coin,ssp);
+  seenAll();
+  const nm=x=>E((duX(x.ex)||{}).n||x.exn||""),li=[];
+  nM.forEach(d=>li.push("⚔️ <b>"+E(d.von)+"</b> fordert dich heraus: "+nm(d)+" ("+E(duV(d.ex,d.v1))+")"));
+  nC.forEach(d=>li.push("🪙 <b>"+E(d.an)+"</b> schlägt einen Münzwurf vor"));
+  nS.forEach(d=>li.push("✂️🪨📄 "+(d.rd>1?"Runde "+d.rd+" gegen <b>"+E(d.von===me?d.an:d.von)+"</b> – du bist dran":"<b>"+E(d.von===me?d.an:d.von)+"</b> – Schere-Stein-Papier, du bist dran")));
+  let won=false;R.forEach(d=>{const o=d.von===me?d.an:d.von;if(d.w===me)won=true;
+    li.push(d.st==="declined"?"🙅 <b>"+E(d.an)+"</b> hat abgelehnt ("+nm(d)+")":d.st==="sspdone"?"✂️ "+E(d.von)+" "+(SSPI[d.sv]||"")+" · "+E(d.an)+" "+(SSPI[d.sa]||"")+" → <b>"+E(d.w)+"</b> gewinnt":d.st==="sspcoin"?"🪙 2× unentschieden, Münzwurf: <b>"+E(d.w)+"</b> gewinnt":d.st==="coindone"?"🪙 Münzwurf: <b>"+E(d.w)+"</b> gewinnt":(d.w===me?"🏆 Gewonnen gegen <b>"+E(o)+"</b>":d.w?"😤 <b>"+E(o)+"</b> hat dich geschlagen":"🤝 Unentschieden gegen <b>"+E(o)+"</b>")+" ("+nm(d)+")")});
+  if(won)confetti();
+  const open=nM.length+nC.length+nS.length;
+  ask("<b>⚔️ "+tot+" Neuigkeiten bei den Duellen</b><div style=\"text-align:left;font-size:14px;line-height:1.45;margin-top:10px\">"+li.map(x=>"• "+x).join("<br>")+"</div>"+(open?"<div class=\"note\" style=\"margin-top:8px\">In der Duell-Liste kannst du alles nacheinander beantworten.</div>":""),
+    ()=>{const b=document.querySelector('#menu .tabs button[data-t="rank"]');if(b)b.click();setTimeout(()=>{const c=$("duelCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},300)},null,open?"Zu den Duellen ("+open+" offen)":"Zu den Duellen","Später")}
 // Beim App-Start (und wenn neu dazukommt): offene Duelle als Pop-up, je Sitzung einmal; Ergebnisse einmalig
-function duPop(mine,coin,ssp){const me=state.name,L=window.DU||[];if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
+window.duPopT=duPop;
+function duPop1(mine,coin,ssp){const me=state.name,L=window.DU||[];if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
   const goRank=()=>{const b=document.querySelector('#menu .tabs button[data-t="rank"]');if(b)b.click();setTimeout(()=>{const c=$("duelCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},300)};
   let d=mine.find(x=>!duSeen[x.id]);if(d){duSeen[d.id]=1;duAccept(d);return}
   d=coin.find(x=>!duSeen["c"+x.id]);if(d){duSeen["c"+d.id]=1;ask("🪙 <b>"+E(d.an)+"</b> schlägt einen Münzwurf um den Extrapunkt vor ("+E((duX(d.ex)||{}).n||d.exn)+"). Einverstanden?",()=>duCoin(d,true),null,"Einverstanden – werfen","Später");return}

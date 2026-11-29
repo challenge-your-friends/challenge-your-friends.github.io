@@ -21,6 +21,12 @@ function weekKey_(k) { return addDays_(k, -((dow_(k) + 6) % 7)); }
 function parseData_(o) { let d = {}; try { d = JSON.parse(o.data || '{}'); } catch (e) {} d.days = d.days || {}; d.ch = d.ch || {}; d.ms = d.ms || []; return d; }
 function xmas_(k) { return k >= '2026-12-24' && k <= '2026-12-26'; }
 function wdOk_(d, k) { const e = d.ch['wd:' + k]; return !!(e && !e.failed); }
+function weekAward_(d, wk, n, t) {
+  for (let i = 0; i < 6; i++) if (!wdOk_(d, addDays_(wk, i))) return 'weekday';
+  const p = wdOk_(d, addDays_(wk, 6)) ? CH_P.w : CH_P.w - 1, cur = d.ch['w:' + wk];
+  if (cur && !cur.failed && (cur.p || 0) >= p) return 'weekday';
+  d.ch['w:' + wk] = { p: p, n: n || (cur && cur.n) || '', at: t }; return 'week';
+}
 function finish_(d, start0, s, t, easy) {
   const y = addDays_(t, -1);
   let start = start0 || '2026-11-23';
@@ -36,18 +42,17 @@ function finish_(d, start0, s, t, easy) {
       if (d.ch[id] && !d.ch[id].failed) return 'dup';
       d.ch[id] = { p: CH_P.d, n: n, at: t }; return 'chal';
     }
+    // Wochen-Challenge (Regeln ab 29.11.2026): Mo–Sa Pflicht, jeden verpassten Tag am Folgetag nachholbar (dann zweimal machen).
+    // Mo–Sa komplett = +4, mit Sonntag = +5. Den Sonntag kann man am Montag nachholen (Challenge der Vorwoche).
     if (id === 'w:' + weekKey_(t)) {
-      // heute zählen; ist heute schon erledigt: 1x pro Woche den verpassten Vortag nachholen
-      const wk = weekKey_(t);
-      if (!wdOk_(d, t)) d.ch['wd:' + t] = { p: 0, at: t };
-      else {
-        let used = false; for (let i = 0; i < 7; i++) { const e = d.ch['wd:' + addDays_(wk, i)]; if (e && e.mk && !e.failed) used = true; }
-        if (weekKey_(y) === wk && y >= start && !wdOk_(d, y) && !used) d.ch['wd:' + y] = { p: 0, at: t, mk: 1 };
-        else return 'dup';
-      }
-      let cnt = 0; for (let i = 0; i < 7; i++) { const e = d.ch['wd:' + addDays_(weekKey_(t), i)]; if (e && !e.failed) cnt++; }
-      if (cnt >= 7 && !(d.ch[id] && !d.ch[id].failed)) { d.ch[id] = { p: CH_P.w, n: n, at: t }; return 'week'; }
-      return 'weekday';
+      if (wdOk_(d, t)) return 'dup';
+      d.ch['wd:' + t] = { p: 0, at: t };
+      return weekAward_(d, weekKey_(t), n, t);
+    }
+    if (id === 'm:' + y) {
+      if (y < start || wdOk_(d, y)) return 'dup';
+      d.ch['wd:' + y] = { p: 0, at: t, mk: 1 };
+      return weekAward_(d, weekKey_(y), n, t);
     }
     return 'badchal';
   }
