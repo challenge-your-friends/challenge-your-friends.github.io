@@ -297,6 +297,7 @@ select.txt{appearance:auto}
 <tr><td>🔁 Comeback-Mission: nach verpasstem Tag 3 Workouts in Folge (1× pro Woche)</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>📅 Volle Woche Mo–Sa ohne Lücke</td><td style="color:var(--acc)">+3</td></tr>
 <tr><td>⚡ Tages-Challenge geschafft</td><td style="color:var(--acc)">+2</td></tr>
+<tr><td>↺ Sonntag: eine verpasste Tages-Challenge nachholen, danach Extra-Challenge</td><td style="color:var(--acc)">je +1</td></tr>
 <tr><td>⚡ Wochen-Challenge Mo–Sa geschafft</td><td style="color:var(--acc)">+4</td></tr><tr><td>⚡ … und Sonntag dazu (auch am Montag nachholbar)</td><td style="color:var(--acc)">+5</td></tr>
 <tr><td>↺ Sonntag: einen verpassten Tag der Woche nachholen (statt −3)</td><td style="color:var(--warn)">+1</td></tr>
 <tr><td>🧩 Sonntag: zusätzliches Workout (mind. 6 Min.)</td><td style="color:var(--acc)">+1</td></tr>
@@ -304,7 +305,7 @@ select.txt{appearance:auto}
 </table>
 <ul><li><b>Zu schwer?</b> Vor dem Start „Leicht“ wählen oder im Workout „Leichter weitermachen“ – 1 Punkt weniger (Frauen: volle Punkte).</li><li><b>Sonntag:</b> Das erste Workout holt einen verpassten Tag der Woche nach. Noch eins danach = +1.</li><li><b>🔁 Comeback:</b> Nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche).</li><li><b>🔥 Serie:</b> Tage am Stück ohne Lücke – Sonntag unterbricht nicht.</li></ul></details>
 <details><summary>📅 Wochenplan &amp; was du brauchst</summary><ul><li>Mo · Mi · Fr: Tag A oder B (ca. 12 Min.) · Di · Do · Sa: Kurztag (7 Min.) · So: Ruhetag oder Nachhol-Tag</li><li>Tag A: Stuhl oder Hocker · Tag A und B: normales Handtuch (ca. 50 × 100 cm)</li><li>Sonntag: 🧩 Wunsch-Workout – bis zu 10 Übungen selbst zusammenstellen</li></ul></details>
-<details><summary>⚡ Challenges</summary><ul><li>Jeden Tag eine Tages-Challenge (+2), jede Woche eine Wochen-Challenge – für alle gleich.</li><li>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Verpassten Tag am nächsten Tag nachholen (dann zweimal machen).</li></ul></details>
+<details><summary>⚡ Challenges</summary><ul><li>Mo–Sa eine Tages-Challenge (+2), jede Woche eine Wochen-Challenge – für alle gleich, immer 3 × eine Übung.</li><li>Sonntag: eine verpasste Tages-Challenge der Woche nachholen (+1), danach Extra-Challenge (+1).</li><li>Woche 1 zählt Di–Sa, die letzte Woche Mo–Do.</li><li>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Verpassten Tag am nächsten Tag nachholen (dann zweimal machen).</li></ul></details>
 <details><summary>👥 Gruppe, Ranking &amp; Preise</summary><ul><li>Im Ranking steht, wer seit 1.12. mindestens 1 Workout gemacht hat.</li><li>🏅 Alle Aktiven an einem Tag durch = 1 Gruppenpunkt + Konfetti.</li><li>7 Tage nichts = Warnung · 14 Tage = raus (mit dem nächsten Workout wieder drin). Krank? „Mehr“ → „🤒 Krank / Pause“ – die −3 laufen weiter.</li><li>🟢 Sehen, wer online ist · 📣 Trainierende anfeuern.</li><li>🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</li></ul></details>
 <details><summary>⚔️ Duelle</summary><ul><li>Im Ranking auf einen Namen tippen → ⚔️ Herausfordern → Übung wählen → du legst vor, der andere hat 24 Std.</li><li>Sieger bekommt ein Abzeichen. Bei Punktgleichheit geht es um +1 (Ablehnen → Münzwurf oder Schere-Stein-Papier).</li><li>🎲 Just for fun: Schere-Stein-Papier, bis einer gewinnt.</li></ul></details>
 <details><summary>💬 Freunde &amp; Chat</summary><ul><li>Im Ranking auf einen Namen tippen → ➕ Freund hinzufügen. Danach im Tab 💬 Chat schreiben. Gruppenchat „Alle“ für jeden.</li><li>Eigene Nachricht antippen = löschen, fremde = melden. Nachrichten liegen unverschlüsselt bei Max.</li></ul></details>
@@ -616,43 +617,64 @@ function afterMark(kind){
 
 // ---------- Challenges ----------
 const DAILY=[
- {n:"Plank-Marathon",d:"3 × 60 s Plank, 30 s Pause.",p:2,ex:"plank",sec:60,sets:3,rest:30},
- {n:"Liegestütz-Halten extrem",d:"3 × 30 s Liegestütz halten, 30 s Pause (Knie erlaubt).",p:2,ex:"push",sec:30,sets:3,rest:30},
- {n:"Bridge-Brenner",d:"3 × 60 s Glute Bridge halten, 30 s Pause.",p:2,ex:"bridge",sec:60,sets:3,rest:30},
- {n:"Hollow-Hölle",d:"4 × 30 s Hollow Body, 30 s Pause.",p:2,ex:"hollow",sec:30,sets:4,rest:30},
- {n:"Seitstütz-Duell",d:"2 × 45 s pro Seite, 20 s Pause.",p:2,ex:["sideL","sideR"],sec:45,sets:2,rest:20},
- {n:"Ausfallschritt-Ausdauer",d:"2 × 45 s pro Bein, 20 s Pause.",p:2,ex:["splitL","splitR"],sec:45,sets:2,rest:20},
- {n:"Y-Halten für den Rücken",d:"4 × 40 s Y-Halten, 30 s Pause.",p:2,ex:"yhold",sec:40,sets:4,rest:30},
- {n:"Wandsitz-Wahnsinn",d:"3 × 60 s Wandsitzen, 30 s Pause.",p:2,ex:"wallsit",sec:60,sets:3,rest:30},
- {n:"Kniebeugen-Keller",d:"4 × 40 s Kniebeuge halten, 30 s Pause.",p:2,ex:"squat",sec:40,sets:4,rest:30},
- {n:"Rücken-Brenner",d:"4 × 30 s Ellbogen-Drücken, 30 s Pause.",p:2,ex:"row",sec:30,sets:4,rest:30},
- {n:"Burst-Feuerwerk",d:"10 × 5 s Türrahmen mit voller Kraft, 15 s Pause.",p:2,ex:"burst",sec:5,sets:10,rest:15},
- {n:"Ruder-Regatta",d:"4 × 30 s Handtuch-Rudern, 30 s Pause.",p:2,ex:"trow",sec:30,sets:4,rest:30},
- {n:"Bizeps-Beton",d:"4 × 30 s Bizeps-Halten mit Handtuch, 30 s Pause.",p:2,ex:"curl",sec:30,sets:4,rest:30},
- {n:"Zerreißprobe",d:"4 × 30 s Handtuch auseinanderziehen, 30 s Pause.",p:2,ex:"tpull",sec:30,sets:4,rest:30}
+ {n:"Plank-Marathon",d:"3 × 45 s Plank, 30 s Pause.",p:2,ex:"plank",sec:45,sets:3,rest:30},
+ {n:"Liegestütz-Halten",d:"3 × 20 s Liegestütz halten, 30 s Pause (Knie erlaubt).",p:2,ex:"push",sec:20,sets:3,rest:30},
+ {n:"Bridge-Brenner",d:"3 × 45 s Glute Bridge halten, 30 s Pause.",p:2,ex:"bridge",sec:45,sets:3,rest:30},
+ {n:"Hollow-Hölle",d:"3 × 20 s Hollow Body, 30 s Pause.",p:2,ex:"hollow",sec:20,sets:3,rest:30},
+ {n:"Seitstütz-Duell",d:"3 × 30 s pro Seite, 20 s Pause.",p:2,ex:["sideL","sideR"],sec:30,sets:3,rest:20},
+ {n:"Ausfallschritt-Ausdauer",d:"3 × 30 s pro Bein, 20 s Pause.",p:2,ex:["splitL","splitR"],sec:30,sets:3,rest:20},
+ {n:"Y-Halten für den Rücken",d:"3 × 30 s Y-Halten, 30 s Pause.",p:2,ex:"yhold",sec:30,sets:3,rest:30},
+ {n:"Wandsitz-Wahnsinn",d:"3 × 45 s Wandsitzen, 30 s Pause.",p:2,ex:"wallsit",sec:45,sets:3,rest:30},
+ {n:"Kniebeugen-Keller",d:"3 × 40 s Kniebeuge halten, 30 s Pause.",p:2,ex:"squat",sec:40,sets:3,rest:30},
+ {n:"Rücken-Brenner",d:"3 × 30 s Ellbogen-Drücken, 30 s Pause.",p:2,ex:"row",sec:30,sets:3,rest:30},
+ {n:"Burst-Feuerwerk",d:"3 × 15 s Türrahmen mit voller Kraft, 30 s Pause.",p:2,ex:"burst",sec:15,sets:3,rest:30},
+ {n:"Ruder-Regatta",d:"3 × 30 s Handtuch-Rudern, 30 s Pause.",p:2,ex:"trow",sec:30,sets:3,rest:30},
+ {n:"Bizeps-Beton",d:"3 × 30 s Bizeps-Halten mit Handtuch, 30 s Pause.",p:2,ex:"curl",sec:30,sets:3,rest:30},
+ {n:"Zerreißprobe",d:"3 × 30 s Handtuch auseinanderziehen, 30 s Pause.",p:2,ex:"tpull",sec:30,sets:3,rest:30}
 ];
 const WEEKLY=[
- {n:"Plank jeden Tag",d:"Mo–Sa jeden Tag (So = Bonus) 2 Min. Plank am Stück – jeden Tag hier neu starten.",p:5,ex:"plank",sec:120,sets:1,rest:0},
- {n:"Liegestütz-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 3 × 20 s Liegestütz halten (Knie erlaubt) – jeden Tag hier neu starten.",p:5,ex:"push",sec:20,sets:3,rest:30},
- {n:"Bridge-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 2 × 60 s Glute Bridge – jeden Tag hier neu starten.",p:5,ex:"bridge",sec:60,sets:2,rest:30},
- {n:"Rücken-Woche",d:"Mo–Sa jeden Tag (So = Bonus) 3 × 30 s Y-Halten – jeden Tag hier neu starten.",p:5,ex:"yhold",sec:30,sets:3,rest:30}
+ {n:"Plank-Woche",d:"3 × 60 s Plank, 30 s Pause – jeden Tag hier neu starten.",p:5,ex:"plank",sec:60,sets:3,rest:30,g:"core"},
+ {n:"Wandsitz-Woche",d:"3 × 60 s Wandsitzen, 30 s Pause – jeden Tag hier neu starten.",p:5,ex:"wallsit",sec:60,sets:3,rest:30,g:"beine"},
+ {n:"Liegestütz-Woche",d:"3 × 30 s Liegestütz halten (Knie erlaubt), 30 s Pause – jeden Tag hier neu starten.",p:5,ex:"push",sec:30,sets:3,rest:30,g:"brust"},
+ {n:"Bridge-Woche",d:"3 × 60 s Glute Bridge halten, 30 s Pause – jeden Tag hier neu starten.",p:5,ex:"bridge",sec:60,sets:3,rest:30,g:"po"},
+ {n:"Rücken-Finale",d:"3 × 40 s Y-Halten, 30 s Pause – jeden Tag hier neu starten.",p:5,ex:"yhold",sec:40,sets:3,rest:30,g:"ruecken"}
 ];
+// Fester Dezember-Plan (29.11.2026): Woche und Tag trainieren nie dieselbe Muskelgruppe, über den Monat ausgewogen
+const WPLAN={"2026-11-30":0,"2026-12-07":1,"2026-12-14":2,"2026-12-21":3,"2026-12-28":4};
+const DPLAN={"2026-12-01":"Wandsitz-Wahnsinn","2026-12-02":"Rücken-Brenner","2026-12-03":"Liegestütz-Halten","2026-12-04":"Bridge-Brenner","2026-12-05":"Bizeps-Beton","2026-12-06":"Kniebeugen-Keller",
+ "2026-12-07":"Plank-Marathon","2026-12-08":"Ruder-Regatta","2026-12-09":"Burst-Feuerwerk","2026-12-10":"Seitstütz-Duell","2026-12-11":"Zerreißprobe","2026-12-12":"Liegestütz-Halten","2026-12-13":"Hollow-Hölle",
+ "2026-12-14":"Kniebeugen-Keller","2026-12-15":"Y-Halten für den Rücken","2026-12-16":"Seitstütz-Duell","2026-12-17":"Ausfallschritt-Ausdauer","2026-12-18":"Ruder-Regatta","2026-12-19":"Hollow-Hölle","2026-12-20":"Bridge-Brenner",
+ "2026-12-21":"Plank-Marathon","2026-12-22":"Bizeps-Beton","2026-12-23":"Rücken-Brenner","2026-12-24":"Liegestütz-Halten","2026-12-25":"Seitstütz-Duell","2026-12-26":"Zerreißprobe","2026-12-27":"Burst-Feuerwerk",
+ "2026-12-28":"Wandsitz-Wahnsinn","2026-12-29":"Plank-Marathon","2026-12-30":"Ausfallschritt-Ausdauer","2026-12-31":"Liegestütz-Halten"};
+function dailyFor(t){const n=DPLAN[t];return DAILY.find(x=>x.n===n)||DAILY[hash(t)%DAILY.length]}
+// Woche 1 zählt erst ab 1.12. (Di–Sa), die letzte Woche nur bis 31.12. (Mo–Do)
+function wkSkip(wk,k){return (k<CH_START&&addDays(wk,6)>=CH_START)||k>CH_END}
+function wkDays(wk){const a=[];for(let i=0;i<6;i++){const k=addDays(wk,i);if(!wkSkip(wk,k))a.push(k)}return a}
+function wkLabel(wk){const a=wkDays(wk),W=["So","Mo","Di","Mi","Do","Fr","Sa"],f=W[parse(a[0]).getDay()],l=W[parse(a[a.length-1]).getDay()];return f+"–"+l+(wkSkip(wk,addDays(wk,6))?"":", So = Bonus")}
 function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?10:c.rest)])});return s}
 function wdOk(k){const e=state.ch&&state.ch["wd:"+k];return !!(e&&!e.failed)}
 // Wochen-Challenge-Regeln ab 29.11.2026: Mo–Sa Pflicht (+4), Sonntag Bonus (+5). Jeder verpasste Tag ist am Folgetag nachholbar – auch Sonntag am Montag.
-function mkChal(){const t=todayK(),y=addDays(t,-1);if(y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wdOk(k))return null;
+function mkChal(){const t=todayK(),y=addDays(t,-1);if(y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return null;
   return {id:"m:"+y,type:"Wochen-Challenge · gestern nachholen",...weeklyFor(wk),wk}}
 function canMk(){return !!mkChal()}
-function weekOpen(){const t=todayK(),wk=weekKey(t),y=addDays(t,-1);for(let k=wk;k<y;k=addDays(k,1))if(!wdOk(k))return false;return true}
+function weekOpen(){const t=todayK(),wk=weekKey(t),y=addDays(t,-1);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return false;return true}
 function weekPts(wk){const e=state.ch&&state.ch["w:"+wk];return e&&!e.failed?(e.p||0):0}
-function weekAward(wk,n,t){for(let i=0;i<6;i++)if(!wdOk(addDays(wk,i)))return 0;const p=wdOk(addDays(wk,6))?5:4;if(weekPts(wk)>=p)return 0;state.ch["w:"+wk]={p,n,at:t};return p}
+function weekAward(wk,n,t){for(let i=0;i<6;i++){const k=addDays(wk,i);if(!wkSkip(wk,k)&&!wdOk(k))return 0}const p=(!wkSkip(wk,addDays(wk,6))&&wdOk(addDays(wk,6)))?5:4;if(weekPts(wk)>=p)return 0;state.ch["w:"+wk]={p,n,at:t};return p}
 function weekCount(wk){let n=0;for(let i=0;i<7;i++){const e=state.ch&&state.ch["wd:"+addDays(wk,i)];if(e&&!e.failed)n++}return n}
 const hash=s=>{let x=0;for(const c of s)x=(x*31+c.charCodeAt(0))>>>0;return x};
 function weekKey(k){const d=parse(k);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);return key(d)}
 // Wochen-Challenges in fester Reihenfolge (jede kommt dran): KW ab 23.11. Rücken, 30.11. Plank, 7.12. Liegestütz, 14.12. Bridge, 21.12. Rücken …
-function weeklyFor(w){const n=Math.round((parse(w)-parse("2026-11-23"))/6048e5);return WEEKLY[(((n+3)%4)+4)%4]}
+function weeklyFor(w){if(w in WPLAN)return WEEKLY[WPLAN[w]];const n=Math.round((parse(w)-parse("2026-11-23"))/6048e5);return WEEKLY[((n%5)+5)%5]}
 function todaysChal(){const t=todayK(),w=weekKey(t);
-  return [{id:"d:"+t,type:"Tages-Challenge",...DAILY[hash(t)%DAILY.length]},{id:"w:"+w,type:"Wochen-Challenge (Mo–Sa, So = Bonus)",...weeklyFor(w)}]}
+  const wc={id:"w:"+w,type:"Wochen-Challenge ("+wkLabel(w)+")",...weeklyFor(w)};
+  if(parse(t).getDay()===0){const m=soChalMiss();
+    if(m)return [{id:"d:"+m,type:"Tages-Challenge vom "+parse(m).toLocaleDateString("de-DE",{weekday:"long"})+" nachholen",...dailyFor(m),p:1,so:1},wc];
+    return [{id:"d:"+t,type:"Sonntags-Extra",...dailyFor(t),p:1},wc]}
+  return [{id:"d:"+t,type:"Tages-Challenge",...dailyFor(t)},wc]}
+// Sonntag: erste verpasste Tages-Challenge der Woche (wenn heute noch keine nachgeholt wurde)
+function soChalMiss(){const t=todayK();if(parse(t).getDay()!==0)return "";const ch=state.ch||{},ok=k=>ch[k]&&!ch[k].failed;
+  if(Object.keys(ch).some(x=>x.slice(0,2)==="d:"&&ok(x)&&ch[x].so&&ch[x].at===t))return "";
+  for(let i=6;i>=1;i--){const k=addDays(t,-i);if(k<MYS()||k<CH_START)continue;if(!ok("d:"+k))return k}return ""}
 // ---------- Easter Egg: Dauer-Challenge für Gestörte (keine Punkte, nur Abzeichen) ----------
 const EGG={n:"Dauer-Plank für Gestörte",d:"2 Min. Plank am Stück. Jeden Tag. Warum? Weil du es kannst. Weil du es willst. Weil du ein bisschen gestört bist.",p:0,ex:"plank",sec:120,sets:1,rest:0};
 const EGGB=[{n:1,ic:"🥚",t:"Ei gefunden"},{n:7,ic:"🤪",t:"Leicht gestört"},{n:30,ic:"🌀",t:"Komplett gestört"},{n:100,ic:"🧱",t:"Plank-Psycho"}];
@@ -691,7 +713,7 @@ function chalDone(){const c=curChal,t=todayK();state.ch=state.ch||{};let txt;
   if(c.id[0]==="e"){const n0=eggCount(state.ch);state.ch[c.id]={p:0,n:c.n,at:t};const n=eggCount(state.ch),b=EGGB.find(x=>x.n===n&&n>n0);
     txt="🤪 2 Min. Plank – einfach so. Tag <b>"+n+"</b>. Keine Punkte, aber Respekt."+(b?'<br><span style="font-size:20px">'+b.ic+'</span> <b>Neues Abzeichen: '+b.t+'</b>':'');
     return Object.assign(afterMark("chal"),{txt,egg:b})}
-  if(c.id[0]==="d"){state.ch[c.id]={p:c.p,n:c.n,at:t};txt="⚡ Challenge geschafft: <b>+"+c.p+" Punkte</b>"}
+  if(c.id[0]==="d"){state.ch[c.id]=c.so?{p:c.p,n:c.n,at:t,so:1}:{p:c.p,n:c.n,at:t};txt=c.so?"↺ Tages-Challenge nachgeholt: <b>+1 Punkt</b><br><small>Noch eine Challenge heute = +1 extra</small>":"⚡ Challenge geschafft: <b>+"+c.p+(c.p===1?" Punkt":" Punkte")+"</b>"}
   else{const isM=c.id[0]==="m",dk=isM?c.id.slice(2):t,wk=isM?weekKey(dk):c.id.slice(2);state.ch["wd:"+dk]=isM?{p:0,at:t,mk:1}:{p:0,at:t};
     const p=weekAward(wk,c.n,t),n=weekCount(wk);
     txt=p?"🏆 Wochen-Challenge: <b>+"+p+" Punkte</b>"+(p===4?"<br>Mach am Sonntag noch mit (oder hol ihn Montag nach) – dann werden es +5.":""):(isM?"↺ Gestern nachgeholt! ":"✅ ")+n+" von 7 Tagen der Wochen-Challenge geschafft."+(isM?"":" Morgen wieder starten!")}

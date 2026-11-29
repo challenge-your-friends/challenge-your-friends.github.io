@@ -21,9 +21,11 @@ function weekKey_(k) { return addDays_(k, -((dow_(k) + 6) % 7)); }
 function parseData_(o) { let d = {}; try { d = JSON.parse(o.data || '{}'); } catch (e) {} d.days = d.days || {}; d.ch = d.ch || {}; d.ms = d.ms || []; return d; }
 function xmas_(k) { return k >= '2026-12-24' && k <= '2026-12-26'; }
 function wdOk_(d, k) { const e = d.ch['wd:' + k]; return !!(e && !e.failed); }
+// Woche 1 zählt erst ab 1.12. (Di–Sa), die letzte Woche nur bis 31.12. (Mo–Do) – Sonntag ist Bonus, wenn er im Dezember liegt
+function wkSkip_(wk, k) { return (k < CH_START && addDays_(wk, 6) >= CH_START) || k > CH_END; }
 function weekAward_(d, wk, n, t) {
-  for (let i = 0; i < 6; i++) if (!wdOk_(d, addDays_(wk, i))) return 'weekday';
-  const p = wdOk_(d, addDays_(wk, 6)) ? CH_P.w : CH_P.w - 1, cur = d.ch['w:' + wk];
+  for (let i = 0; i < 6; i++) { const k = addDays_(wk, i); if (!wkSkip_(wk, k) && !wdOk_(d, k)) return 'weekday'; }
+  const p = (!wkSkip_(wk, addDays_(wk, 6)) && wdOk_(d, addDays_(wk, 6))) ? CH_P.w : CH_P.w - 1, cur = d.ch['w:' + wk];
   if (cur && !cur.failed && (cur.p || 0) >= p) return 'weekday';
   d.ch['w:' + wk] = { p: p, n: n || (cur && cur.n) || '', at: t }; return 'week';
 }
@@ -40,7 +42,15 @@ function finish_(d, start0, s, t, easy) {
     }
     if (id === 'd:' + t) {
       if (d.ch[id] && !d.ch[id].failed) return 'dup';
-      d.ch[id] = { p: CH_P.d, n: n, at: t }; return 'chal';
+      d.ch[id] = { p: dow_(t) === 0 ? 1 : CH_P.d, n: n, at: t }; return 'chal'; // Sonntag: Extra-Challenge +1
+    }
+    // Sonntag: eine verpasste Tages-Challenge der Woche nachholen (+1), nur eine pro Sonntag
+    if (id.slice(0, 2) === 'd:' && dow_(t) === 0) {
+      const k = id.slice(2);
+      if (!(k < t && k >= addDays_(t, -6) && k >= start)) return 'badchal';
+      if (d.ch[id] && !d.ch[id].failed) return 'dup';
+      if (Object.keys(d.ch).some(x => x.slice(0, 2) === 'd:' && d.ch[x] && !d.ch[x].failed && d.ch[x].so && d.ch[x].at === t)) return 'dup';
+      d.ch[id] = { p: 1, n: n, at: t, so: 1 }; return 'chal';
     }
     // Wochen-Challenge (Regeln ab 29.11.2026): Mo–Sa Pflicht, jeden verpassten Tag am Folgetag nachholbar (dann zweimal machen).
     // Mo–Sa komplett = +4, mit Sonntag = +5. Den Sonntag kann man am Montag nachholen (Challenge der Vorwoche).
@@ -339,7 +349,7 @@ function extraTxt_(me, t) {
 }
 
 // Ab 2.12.: Wer seit dem 1.12. kein einziges Workout gemacht hat, ist nicht dabei und bekommt keine Mails mehr (am 1.12. noch alle).
-function outM_(me, t) { return t > CH_START && !!me.G.never; }
+function outM_(me, t) { return t > CH_START && !!me.G.never && (me.row.o.start || '') < CH_START; } // neu ab 1.12. Angemeldete bekommen weiter Mails
 function dailyReminder() {
   const t = today_();
   const dow = dow_(t);
