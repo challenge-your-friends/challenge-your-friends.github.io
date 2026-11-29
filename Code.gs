@@ -172,6 +172,12 @@ function doPost(e) {
       if (cd.rec && typeof cd.rec === 'object') { const o = {}; Object.keys(cd.rec).slice(0, 80).forEach(k => { const v = cd.rec[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !v) return;
         o[k] = { b: n_(v.b), bd: d_(v.bd), f: n_(v.f), fd: d_(v.fd), n: n_(v.n), t: n_(v.t), h: (Array.isArray(v.h) ? v.h : []).slice(-8).map(x => [d_(x && x[0]), n_(x && x[1])]) }; }); cur.ch.rec = o; }
       if (cd.tst && typeof cd.tst === 'object') { const o = {}; ['t0', 't1'].forEach(p => { const v = cd.tst[p]; if (!v) return; const w = { d: d_(v.d), k: v.k ? 1 : 0 }; ['pu', 'plank', 'wallsit', 'hollow'].forEach(e => { if (v[e] !== undefined) w[e] = n_(v[e]); }); o[p] = w; }); cur.ch.tst = o; }
+      // Ausdauer (Joggen/Rad/Schwimmen/Schritte/eigene) – selbst eingetragen, keine Punkte
+      if (cd.aus && typeof cd.aus === 'object') { const A = cd.aus, k_ = x => String(x || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), f_ = x => Math.max(0, Math.min(1e6, Math.round((+x || 0) * 1000) / 1000)), mo_ = x => /^\d{4}-\d\d$/.test(String(x || '')) ? String(x) : '';
+        const m = {}; Object.keys(A.m || {}).filter(x => /^[a-z0-9]{1,12}\|\d{4}-\d\d$/i.test(x)).slice(-150).forEach(x => m[x] = f_(A.m[x]));
+        const bb = {}; Object.keys(A.b || {}).slice(0, 20).forEach(x => { const v = A.b[x] || {}; if (k_(x)) bb[k_(x)] = { d: f_(v.d), dd: d_(v.dd), p: f_(v.p), pd: d_(v.pd), mo: f_(v.mo), mk: mo_(v.mk), n: n_(v.n) }; });
+        cur.ch.aus = { o: (Array.isArray(A.o) ? A.o : []).slice(0, 10).map(o => [k_(o && o[0]), String((o && o[1]) || '').slice(0, 20), String((o && o[2]) || '').slice(0, 4), o && o[3] === 'n' ? 'n' : 'km']),
+          l: (Array.isArray(A.l) ? A.l : []).slice(-150).map(e => [k_(e && e[0]), d_(e && e[1]), k_(e && e[2]), f_(e && e[3]), n_(e && e[4])]), m: m, b: bb }; }
       const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}));
       if (clean.length > 45000) return out_({ ok: false, err: 'zu groß' });
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(clean);
