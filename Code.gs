@@ -338,6 +338,8 @@ function extraTxt_(me, t) {
   return s;
 }
 
+// Ab 2.12.: Wer seit dem 1.12. kein einziges Workout gemacht hat, ist nicht dabei und bekommt keine Mails mehr (am 1.12. noch alle).
+function outM_(me, t) { return t > CH_START && !!me.G.never; }
 function dailyReminder() {
   const t = today_();
   const dow = dow_(t);
@@ -348,7 +350,7 @@ function dailyReminder() {
   const medal = ['🥇', '🥈', '🥉'];
   rank.forEach(me => {
     const o = me.row.o;
-    if (!o.email || me.mp < 1 || !o.start || t < o.start || me.done || me.G.pz) return;
+    if (!o.email || me.mp < 1 || !o.start || t < o.start || me.done || me.G.pz || outM_(me, t)) return;
     const missedY = dow_(y) !== 0 && y >= o.start && !(me.days[y] && me.days[y].done) && !(t >= CH_START && y < CH_START);
     let body = 'Hey ' + o.name + ',\n\n' +
       'dein ' + planName_(t) + ' ist noch offen' + (t < CH_START ? ' (Testphase).' : ' – sonst morgen −3.') + ' 😢\n';
@@ -371,7 +373,7 @@ function weeklySummary() {
   act.forEach((r, j) => { table += (medal[j] || (j + 1) + '.') + ' ' + r.name + ' – ' + r.pts + ' Punkte (' + (r.streak >= 3 ? '🔥 ' + r.streak + ', ' : '') + r.total + (r.total === 1 ? ' Workout' : ' Workouts') + (r.G.pz ? ', ⏸ Pause' : '') + ')\n'; });
   rank.forEach(me => {
     const o = me.row.o;
-    if (!o.email || me.mp === 0) return;
+    if (!o.email || me.mp === 0 || outM_(me, t)) return;
     let week = 0; for (let k = mon; k <= t; k = addDays_(k, 1)) if (me.days[k] && me.days[k].done) week++;
     const i = act.indexOf(me);
     let miss = '', used = false;
@@ -395,7 +397,7 @@ function morningReminder() {
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
   rank.forEach(me => {
     const o = me.row.o;
-    if (!o.email || me.mp < 2 || !o.start || t < o.start || me.G.pz) return;
+    if (!o.email || me.mp < 2 || !o.start || t < o.start || me.G.pz || outM_(me, t)) return;
     const body = 'Guten Morgen ' + o.name + '! ☀️\n\nHeute: ' + planName_(t) + ' (max. 15 Min.).\n' +
       placeTxt_(me, act) + extraTxt_(me, t) + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
     MailApp.sendEmail({ to: o.email, subject: '☀️ Denk an dein Workout heute, ' + o.name + '!', body: body, name: 'Workout-Coach' });
