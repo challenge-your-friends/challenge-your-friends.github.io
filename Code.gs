@@ -756,6 +756,50 @@ function planStartMail() {
   ScriptApp.newTrigger('startMail').timeBased().at(new Date('2026-11-30T12:00:00+01:00')).create();
 }
 
+// ---------- Siegerehrung 1.1.2027 + Sicherung 30.11. (29.11.2026) ----------
+function bestRun_(days) { let b = 0, c = 0; for (let k = CH_START; k <= CH_END; k = addDays_(k, 1)) { if (dow_(k) === 0) continue; if (days[k] && days[k].done) { c++; if (c > b) b = c; } else c = 0; } return b; }
+function finalStats_() {
+  const t = addDays_(CH_END, 1), { rows } = rows_(), rank = ranking_(rows, t).filter(r => !r.G.never);
+  const s = sheet_().getParent().getSheetByName('Duelle'), D = s ? duRows_(s) : [], du = {};
+  const add = (n, k) => { n = String(n || ''); if (!n) return; du[n] = du[n] || { dw: 0, dn: 0, sw: 0, sn: 0 }; du[n][k]++; };
+  D.forEach(x => { const z = dstr_(x.zeit); if (z < CH_START || z > CH_END || !/^(done|coindone|sspdone|sspcoin)$/.test(x.status)) return;
+    const fun = x.ex === 'ssp'; [x.vonName, x.anName].forEach(n => add(n, fun ? 'sn' : 'dn')); if (x.sieger) add(x.sieger, fun ? 'sw' : 'dw'); });
+  rank.forEach(r => { r.du = du[r.name] || { dw: 0, dn: 0, sw: 0, sn: 0 }; r.best = bestRun_(r.days);
+    r.chN = Object.keys(r.ch).filter(k => /^(d|w|m):/.test(k) && r.ch[k] && !r.ch[k].failed && (r.ch[k].p || 0) > 0 && (r.ch[k].at || '') >= CH_START && (r.ch[k].at || '') <= CH_END).length; });
+  return { rank, gp: groupPts_(rank, t) };
+}
+function finalText_(me, F) {
+  const r = F.rank, medal = ['🥇', '🥈', '🥉'], top = (k, lab) => { const m = Math.max(0, ...r.map(x => k(x))); return m ? lab + ': ' + r.filter(x => k(x) === m).map(x => x.name).join(', ') + ' (' + m + ')\n' : ''; };
+  let table = ''; r.forEach((x, j) => { table += (medal[j] || (j + 1) + '.') + ' ' + x.name + ' – ' + x.pts + ' Punkte\n'; });
+  const i = r.indexOf(me), d = me.du;
+  return 'Hey ' + me.name + ',\n\ndie CYF Challenge ist vorbei – danke fürs Durchziehen! 💪\n\n🏆 Endstand\n' + table +
+    '\n📊 Dein Dezember\nPlatz ' + (i + 1) + ' von ' + r.length + ' · ' + me.pts + ' Punkte\n' + me.total + ' Workouts · längste Serie 🔥 ' + me.best + '\n' +
+    me.chN + ' Challenges geschafft\n⚔️ Duelle: ' + d.dw + ' von ' + d.dn + ' gewonnen' + (d.sn ? ' · ✂️ Schere-Stein-Papier: ' + d.sw + ' von ' + d.sn : '') + '\n' +
+    '\n🎖️ Sonderwertung\n' + top(x => x.total, '💪 Meiste Workouts') + top(x => x.best, '🔥 Längste Serie') + top(x => x.chN, '⚡ Challenge-König') +
+    top(x => x.du.dw, '⚔️ Duell-König') + top(x => x.du.sw, '✂️ SSP-König') + (F.gp ? '👥 Gruppenpunkte gemeinsam: ' + F.gp + '\n' : '') +
+    '\n🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack – die Übergabe klären wir persönlich.\n\nFrohes neues Jahr!\nMax';
+}
+function finalMail() {
+  const F = finalStats_();
+  F.rank.forEach(me => { const o = me.row.o; if (!o.email || me.mp === 0) return;
+    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF Challenge: Endstand & Siegerehrung', body: finalText_(me, F), name: 'CYF Challenge' }); });
+  // Max bekommt immer die Gesamtübersicht
+  MailApp.sendEmail({ to: OWNER, subject: '🏆 CYF Endstand (Übersicht)', body: F.rank.map((x, j) => (j + 1) + '. ' + x.name + ' – ' + x.pts + ' P · ' + x.total + ' WO · Serie ' + x.best + ' · ' + x.chN + ' Ch · Duelle ' + x.du.dw + '/' + x.du.dn + ' · SSP ' + x.du.sw + '/' + x.du.sn).join('\n'), name: 'CYF Challenge' });
+  archiveCopies_();
+}
+function finalVorschau() { const F = finalStats_(); Logger.log(F.rank.length ? finalText_(F.rank[0], F) : 'niemand im Ranking'); }
+// Sicherung: kopiert alle Blätter als "Sicherung …" in dieselbe Tabelle
+function sicherung() {
+  const ss = sheet_().getParent(), z = Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM. HH:mm');
+  ss.getSheets().filter(x => !/^Sicherung/.test(x.getName())).forEach(x => x.copyTo(ss).setName('Sicherung ' + z + ' ' + x.getName()).hideSheet());
+}
+// einmal im Editor ausführen: Sicherung 30.11. 23:30, Siegerehrung 1.1.2027 10:00
+function planFinal() {
+  ScriptApp.getProjectTriggers().filter(x => /^(finalMail|sicherung)$/.test(x.getHandlerFunction())).forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('sicherung').timeBased().at(new Date('2026-11-30T23:30:00+01:00')).create();
+  ScriptApp.newTrigger('finalMail').timeBased().at(new Date('2027-01-01T10:00:00+01:00')).create();
+}
+
 // Test: zeigt die Mail im Ausführungsprotokoll, ohne etwas zu senden
 function testMailVorschau() {
   const t = today_();
