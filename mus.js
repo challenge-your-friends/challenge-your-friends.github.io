@@ -15,7 +15,8 @@ const MZ_T={
  atem:{n:"Atem",bpm:60,g:1.9}
 };
 // Pools: Halteübungen im Workout · Challenges · Dehnen
-const MZ_W=["anthem","neon","keller","tunnel","beton","stahl"],MZ_C=["beton","adrenalin","stahl","gipfel","tunnel"],MZ_S=["lofi","atem"];
+// 29.11.2026: Kellerloch und Sonntagsdehnen rausgeworfen (Max)
+const MZ_W=["anthem","neon","tunnel","beton","stahl"],MZ_C=["beton","adrenalin","stahl","gipfel","tunnel"],MZ_S=["atem"];
 function mzFx(){if(MZ.fx&&MZ.fx.ac===ac)return MZ.fx;
   const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
   const L=Math.floor(ac.sampleRate*2.4),ir=ac.createBuffer(2,L,ac.sampleRate);
