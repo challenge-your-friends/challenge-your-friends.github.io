@@ -176,7 +176,22 @@ let doneCtx=null;
     else if(n&&!n.fin&&/nachholen/.test(n.lab)){nb.style.display="block";nb.className="wbtn today";$("bNextT").textContent="Weiter: "+n.lab;$("bNextS").textContent=n.sub;nb.onclick=()=>{$("done").style.display="none";goNext(n)}}
     else nb.style.display="none"}}}
 if($("bShare"))$("bShare").onclick=()=>{if(doneCtx)openShare(doneCtx.head,doneCtx.sub)};
-const invite=()=>{shareText("Ich mache bei der CYF Challenge mit – jeden Tag ein kurzes Workout. Bist du auch dabei? 💪\n"+SITE)};
+const INV_TXT="Ich mache bei der CYF Challenge mit 💪 Jeden Tag ein kurzes Workout (5–10 Min., ohne Geräte), Punkte sammeln, Duelle, Ranking unter Freunden. Mach mit!\n👉 Link öffnen, mit Name + PIN registrieren – fertig:\n"+SITE;
+const invite=()=>{shareText(INV_TXT)};
+// Zum Start einmal: Freund/in einladen (30.11.2026)
+function invPop(){
+  ask('👥 <b>Du hast einen Freund oder eine Freundin, der/die mitmachen will?</b><br>Jetzt einladen – je mehr mitmachen, desto härter das Ranking!<br><br><small>Tippe auf „Jetzt einladen“ und wähle WhatsApp, Instagram, Facebook, SMS oder Mail. Wer den Link öffnet und sich registriert, ist direkt mit dir im Ranking.</small><br><br><span style="display:block;background:#0f1115;border-radius:10px;padding:8px 10px;font-size:13px;word-break:break-all">'+SITE+' <a href="#" id="invCopy" style="color:var(--acc);white-space:nowrap">📋 Kopieren</a></span>',invite,null,"Jetzt einladen","Später");
+  const c=document.getElementById("invCopy");if(c)c.onclick=ev=>{ev.preventDefault();try{navigator.clipboard.writeText(INV_TXT).then(()=>toast("📋 Text mit Link kopiert"))}catch(e){}};
+}
+// erst nach dem ersten Workout und den Challenges (bzw. am Folgetag, falls die Challenges ausgelassen wurden)
+function invReady(){const t=todayK(),D=state.days||{},ch=state.ch||{},ok=k=>ch[k]&&!ch[k].failed;
+  const wo=Object.keys(D).filter(k=>k>="2026-12-01"&&D[k]&&D[k].done).sort();if(!wo.length)return false;
+  if(wo[0]<t)return true;
+  return !!(D[t]&&D[t].done)&&ok("d:"+t)&&ok("w:"+weekKey(t))}
+setInterval(()=>{try{if(!token||ls("invPop1",0)||todayK()<"2026-12-01"||!invReady())return;
+  const vis=id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none"};
+  if(vis("modal")||vis("help")||vis("login")||vis("run")||vis("acc")||vis("legal"))return;
+  lsSet("invPop1",1);invPop()}catch(e){}},4000);
 for(const id of ["bInvM","bInvR"])if($(id))$(id).onclick=invite;
 if($("bShareRk"))$("bShareRk").onclick=()=>{if(!state.name){showLogin();return}openShare("Mein Stand 🏆","")};
 if(typeof rrResult==="function"){const _r=rrResult;rrResult=function(){const X=typeof RR!=="undefined"&&RR?RR.x:null,v=typeof RR!=="undefined"&&RR?RR.v:0;
