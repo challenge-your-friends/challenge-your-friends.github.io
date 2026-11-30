@@ -196,6 +196,9 @@ function doPost(e) {
         const bb = {}; Object.keys(A.b || {}).slice(0, 20).forEach(x => { const v = A.b[x] || {}; if (k_(x)) bb[k_(x)] = { d: f_(v.d), dd: d_(v.dd), p: f_(v.p), pd: d_(v.pd), mo: f_(v.mo), mk: mo_(v.mk), n: n_(v.n) }; });
         cur.ch.aus = { o: (Array.isArray(A.o) ? A.o : []).slice(0, 10).map(o => [k_(o && o[0]), String((o && o[1]) || '').slice(0, 20), String((o && o[2]) || '').slice(0, 4), o && o[3] === 'n' ? 'n' : 'km']),
           l: (Array.isArray(A.l) ? A.l : []).slice(-150).map(e => [k_(e && e[0]), d_(e && e[1]), k_(e && e[2]), f_(e && e[3]), n_(e && e[4])]), m: m, b: bb }; }
+      // Tageszähler (Wiederholungen pro Tag, keine Punkte): {übung:{datum:anzahl}}
+      if (cd.zl && typeof cd.zl === 'object') { const z = {}; Object.keys(cd.zl).slice(0, 25).forEach(k => { const e = cd.zl[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !e || typeof e !== 'object') return;
+        const o = {}; Object.keys(e).filter(x => okD(x)).sort().slice(-120).forEach(x => { const v = Math.max(0, Math.min(5000, Math.round(+e[x] || 0))); if (v) o[x] = v; }); z[k] = o; }); cur.ch.zl = z; }
       const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}));
       if (clean.length > 45000) return out_({ ok: false, err: 'zu groß' });
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(clean);
@@ -765,6 +768,7 @@ function finalStats_() {
   D.forEach(x => { const z = dstr_(x.zeit); if (z < CH_START || z > CH_END || !/^(done|coindone|sspdone|sspcoin)$/.test(x.status)) return;
     const fun = x.ex === 'ssp'; [x.vonName, x.anName].forEach(n => add(n, fun ? 'sn' : 'dn')); if (x.sieger) add(x.sieger, fun ? 'sw' : 'dw'); });
   rank.forEach(r => { r.du = du[r.name] || { dw: 0, dn: 0, sw: 0, sn: 0 }; r.best = bestRun_(r.days);
+    r.pu = Object.keys((r.ch.zl && r.ch.zl.pu) || {}).filter(k => k >= CH_START && k <= CH_END).reduce((a, k) => a + (+r.ch.zl.pu[k] || 0), 0);
     r.chN = Object.keys(r.ch).filter(k => /^(d|w|m):/.test(k) && r.ch[k] && !r.ch[k].failed && (r.ch[k].p || 0) > 0 && (r.ch[k].at || '') >= CH_START && (r.ch[k].at || '') <= CH_END).length; });
   return { rank, gp: groupPts_(rank, t) };
 }
@@ -774,9 +778,9 @@ function finalText_(me, F) {
   const i = r.indexOf(me), d = me.du;
   return 'Hey ' + me.name + ',\n\ndie CYF Challenge ist vorbei – danke fürs Durchziehen! 💪\n\n🏆 Endstand\n' + table +
     '\n📊 Dein Dezember\nPlatz ' + (i + 1) + ' von ' + r.length + ' · ' + me.pts + ' Punkte\n' + me.total + ' Workouts · längste Serie 🔥 ' + me.best + '\n' +
-    me.chN + ' Challenges geschafft\n⚔️ Duelle: ' + d.dw + ' von ' + d.dn + ' gewonnen' + (d.sn ? ' · ✂️ Schere-Stein-Papier: ' + d.sw + ' von ' + d.sn : '') + '\n' +
+    me.chN + ' Challenges geschafft\n⚔️ Duelle: ' + d.dw + ' von ' + d.dn + ' gewonnen' + (d.sn ? ' · ✂️ Schere-Stein-Papier: ' + d.sw + ' von ' + d.sn : '') + '\n' + (me.pu ? '🔢 Liegestütze gezählt: ' + me.pu + '\n' : '') +
     '\n🎖️ Sonderwertung\n' + top(x => x.total, '💪 Meiste Workouts') + top(x => x.best, '🔥 Längste Serie') + top(x => x.chN, '⚡ Challenge-König') +
-    top(x => x.du.dw, '⚔️ Duell-König') + top(x => x.du.sw, '✂️ SSP-König') + (F.gp ? '👥 Gruppenpunkte gemeinsam: ' + F.gp + '\n' : '') +
+    top(x => x.du.dw, '⚔️ Duell-König') + top(x => x.du.sw, '✂️ SSP-König') + top(x => x.pu, '🔢 Liegestütz-König') + (r.some(x => x.pu) ? '🔢 Liegestütze der Gruppe zusammen: ' + r.reduce((a, x) => a + x.pu, 0) + '\n' : '') + (F.gp ? '👥 Gruppenpunkte gemeinsam: ' + F.gp + '\n' : '') +
     '\n🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack – die Übergabe klären wir persönlich.\n\nFrohes neues Jahr!\nMax';
 }
 function finalMail() {
