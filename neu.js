@@ -1,7 +1,7 @@
-// CYF Vorschau „aufgeräumt“ (30.11.2026) – nur aktiv mit ?neu (bleibt gespeichert), zurück mit ?alt.
+// CYF aufgeräumtes Design (30.11.2026) – Standard; altes Design mit ?alt, wieder neu mit ?neu.
 // Ändert nichts an Daten oder Punkten – blendet nur aus, fasst zusammen und klappt Erklärtexte ein.
 (function(){
-if(localStorage.getItem("cyfNeu")!=="1")return;
+let off="0";try{off=localStorage.getItem("cyfNeu")}catch(e){}if(off==="0")return; // 30.11.2026: Standard für alle, altes Design nur mit ?alt
 document.body.classList.add("neu");
 const css=`
 .neu .nh{display:none!important}
@@ -30,7 +30,6 @@ const S={leg:false,boss:false,duel:false,ms:false,set:false,stat:"rkTut"};
 let busy=false;
 function apply(){if(busy)return;busy=true;try{
   // Hinweis Vorschau
-  const menu=$("menu");if(menu&&!$("nPv")){const b=$("banners");if(b)b.insertAdjacentHTML("beforebegin",'<div id="nPv"><span>🧪 <b>Vorschau:</b> aufgeräumtes Design</span><a href="?alt">zurück zum alten ›</a></div>')}
   // Training: Legende einklappen
   const lg=document.querySelector("#tab-train .legend");if(lg&&!lg.dataset.n){lg.dataset.n=1;lg.insertAdjacentHTML("beforebegin",'<a class="nl" id="nLeg">ⓘ Legende</a>');$("nLeg").onclick=()=>{S.leg=!S.leg;lg.classList.toggle("op",S.leg)}}
   // Challenges: Kopf kürzen
@@ -38,7 +37,7 @@ function apply(){if(busy)return;busy=true;try{
     if(/^WOCHEN-CHALLENGE ·|^WOCHEN-CHALLENGE \(/.test(x))t.textContent="WOCHEN-CHALLENGE · +4 / +5";
     else if(/^TAGES-CHALLENGE ·/.test(x))t.textContent="TAGES-CHALLENGE · +2"});
   // Ranking: Preise in einer Zeile
-  const pr=document.querySelector("#tab-rank .card .note");if(pr&&/Preise/.test(pr.textContent)&&!pr.dataset.n){pr.dataset.n=1;pr.innerHTML="🥇 Pokal + 20 € · 🥈 Kiste · 🥉 Sixpack"}
+  const pr=document.querySelector("#tab-rank .card .note");if(pr&&/Preise/.test(pr.textContent)&&!pr.dataset.n){pr.dataset.n=1;pr.innerHTML="🥇 Wanderpokal + 20 € · 🥈 Kiste · 🥉 Sixpack"}
   // Ansage: Kommentare zuklappen
   const bs=document.querySelector("#bossBox .boss");if(bs&&!bs.querySelector(".nl")){const n=bs.querySelectorAll(".rxc>div").length;
     if(n||bs.querySelector(".rxi")){bs.insertAdjacentHTML("beforeend",'<a class="nl">💬 '+(n?n+" Kommentar"+(n>1?"e":""):"Kommentieren")+'</a>');bs.classList.toggle("op",S.boss);bs.querySelector(".nl").onclick=()=>{S.boss=!S.boss;bs.classList.toggle("op",S.boss)}}}
