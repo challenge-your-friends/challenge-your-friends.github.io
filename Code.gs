@@ -119,10 +119,16 @@ function today_() { return Utilities.formatDate(new Date(), 'Europe/Berlin', 'yy
 function validEmail_(e) { return !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
 function doGet() { return out_({ ok: true, app: 'workout-coach' }); }
+// Im Editor ausführen: wie oft hat sich eine alte App-Version gemeldet?
+function alteVersion() { const p = PropertiesService.getScriptProperties(); Logger.log('Anfragen alter Versionen: ' + (p.getProperty('oldHits') || 0) + ' · zuletzt: ' + (p.getProperty('oldLast') || '–')); }
+function alteVersionReset() { const p = PropertiesService.getScriptProperties(); p.deleteProperty('oldHits'); p.deleteProperty('oldLast'); }
 
 function doPost(e) {
   // Ranking nur lesen – braucht keine Sperre (sonst hängt das Ranking, wenn gerade ein anderer Vorgang läuft)
   let q0 = {}; try { q0 = JSON.parse(e.postData.contents || '{}'); } catch (x) {}
+  // Alte App-Versionen (ohne av) ab 1.12.2026 0 Uhr sperren – vorher nur mitzählen
+  if (!q0.av) { try { const pp = PropertiesService.getScriptProperties(); pp.setProperty('oldHits', String((+pp.getProperty('oldHits') || 0) + 1)); pp.setProperty('oldLast', new Date().toISOString() + ' ' + (q0.a || '')); } catch (x) {}
+    if (new Date() >= new Date('2026-12-01T00:00:00+01:00')) return out_({ ok: false, err: 'update', msg: 'Diese App-Version ist veraltet. Bitte neu laden oder die neue App öffnen: ' + APP_LINK }); }
   // Schnellweg für Online-Status & Anfeuern (ohne die ganze Tabelle zu lesen)
   if (q0.a === 'ping' || q0.a === 'cheer') {
     const c0 = CacheService.getScriptCache(), m0 = q0.token ? c0.get('tk_' + q0.token) : null;
