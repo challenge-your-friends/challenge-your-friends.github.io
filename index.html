@@ -390,6 +390,10 @@ let state={days:{},ms:[],ch:{},name:"",start:""};
 // Umzug: Anmeldung von der alten Adresse mitnehmen (#t=… im Link), danach aus der Adresszeile entfernen
 const NEW_URL="https://challenge-your-friends.github.io/",OLD_SITE=location.host==="bobby983983.github.io";
 try{const m=location.hash.match(/^#t=([\w-]+)(?:&p=([^&]+))?$/);if(m){lsSet("token",m[1]);if(m[2]){const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[2])))));Object.keys(o).forEach(k=>{if(/^pv_/.test(k)&&!ls(k,null))lsSet(k,o[k])})}history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
+// 1.12.2026 0 Uhr: alle einmal abmelden – nur wer sich ab dann anmeldet, ist dabei
+const LO_T=Date.parse("2026-12-01T00:00:00+01:00");
+try{if(/^#t=/.test(location.hash))lsSet("tokAt",Date.now());if(Date.now()>=LO_T&&ls("tokAt",0)<LO_T&&ls("token","")){lsSet("token","");lsSet("state",{})}}catch(e){}
+setInterval(()=>{if(Date.now()>=LO_T&&ls("tokAt",0)<LO_T&&ls("token",""))location.reload()},60000);
 let token=ls("token",""),email="",mp=2,others=[],online=false;
 state=Object.assign(state,ls("state",{}));
 async function api(a,body){
@@ -415,14 +419,18 @@ function applyServer(r){
   if(r.v)setTimeout(runPend,500);
   state={days,ch,ms:Array.from(new Set([...(d.ms||[]),...((loc.name===r.name&&loc.ms)||[])])),name:r.name,start:r.start||START,g:d.g||""};setTimeout(askG,1200);
   email=r.email||"";mp=(d.mp===0||d.mp===1)?d.mp:2;lsSet("state",state);renderMenu();
-  if(JSON.stringify(days)!==JSON.stringify(d.days||{})||JSON.stringify(ch)!==JSON.stringify(d.ch||{}))save();
+  // Meine Werte (30.11.2026): liegen jetzt auch auf dem Server (nur für dich) – Handy und Server zusammenführen
+  let pvDiffer=false;try{const sp=d.pv||null,lp=pvGet(r.name);if(sp||lp){const m=Object.assign({},sp||{});["sex","h","w0","wz","b0","p0","d0"].forEach(k=>{if(lp[k]!=null&&lp[k]!=="")m[k]=lp[k]});
+    const seen={},log=[];[...((sp&&sp.log)||[]),...(lp.log||[])].forEach(e=>{if(!e||!e.d)return;const k=e.d+"|"+e.w+"|"+e.b+"|"+e.p;if(!seen[k]){seen[k]=1;log.push(e)}});log.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);m.log=log;
+    lsSet(pvKey(r.name),m);pvDiffer=JSON.stringify(m)!==JSON.stringify(sp||{})&&(m.log.length||m.w0||m.b0||m.h||m.wz||m.p0||m.sex)}}catch(e){}
+  if(pvDiffer||JSON.stringify(days)!==JSON.stringify(d.days||{})||JSON.stringify(ch)!==JSON.stringify(d.ch||{}))save();
 }
 let saveT=null;
 function save(){
   lsSet("state",state);
   if(!API_URL||!token)return;
   clearTimeout(saveT);saveT=setTimeout(async()=>{
-    try{const r=await api("save",{token,data:{days:state.days,ms:state.ms,ch:state.ch,bx:bonus,g:state.g||undefined}});setSync(r.ok?"☁️ synchronisiert":"⚠️ Speichern fehlgeschlagen");loadRank()}
+    try{const pv=pvGet(),hasPv=pv&&(pv.log&&pv.log.length||pv.w0||pv.b0||pv.h||pv.wz||pv.p0||pv.sex);const r=await api("save",{token,data:{days:state.days,ms:state.ms,ch:state.ch,bx:bonus,g:state.g||undefined,pv:hasPv?pv:undefined}});setSync(r.ok?"☁️ synchronisiert":"⚠️ Speichern fehlgeschlagen");loadRank()}
     catch(e){setSync("⚠️ offline – wird später synchronisiert")}
   },400);
 }
@@ -444,7 +452,7 @@ $("lgGo").onclick=async()=>{
     if(!r.ok){$("lgErr").textContent=(!regMode&&/falsch/.test(r.err||""))?"Name oder PIN falsch. Noch nicht registriert? Oben auf „Registrieren“ tippen.":(r.err||"Fehler");return}
     lsSet("hadLogin",1);
     if(regMode)pvFromForm("rg",name);
-    token=r.token;lsSet("token",token);$("login").style.display="none";if(regMode||!ls("helpSeen",0))showHelp();applyServer(r);online=true;setSync("☁️ synchronisiert");loadRank();
+    token=r.token;lsSet("token",token);lsSet("tokAt",Date.now());$("login").style.display="none";if(regMode||!ls("helpSeen",0))showHelp();applyServer(r);online=true;setSync("☁️ synchronisiert");loadRank();
   }catch(e){$("lgErr").textContent="Keine Verbindung zum Server"}
 };
 $("bAcc").onclick=()=>{if(!token){showLogin();return}$("accName").textContent="Angemeldet als "+state.name;$("acc").style.display="flex"};
@@ -1315,7 +1323,7 @@ $("remSave").onclick=async()=>{const m=$("remMail").value.trim();if(mpSel&&!m){$
 // ---------- Meine Werte (nur lokal auf dem Handy) ----------
 function pvKey(n){return "pv_"+String(n||state.name||"").trim().toLowerCase()}
 function pvGet(n){return ls(pvKey(n),null)||{log:[]}}
-function pvSet(o,n){lsSet(pvKey(n),o)}
+function pvSet(o,n){lsSet(pvKey(n),o);if(!n||String(n).trim().toLowerCase()===String(state.name||"").trim().toLowerCase())save()}
 function num(v){v=String(v||"").replace(",",".").trim();const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:null}
 function pvFromForm(px,n){const o=pvGet(n);o.sex=$(px+"Sex").value;["H","W0","Wz","B0"].forEach(k=>{o[k.toLowerCase()]=num($(px+k).value)});
   if($(px+"P0"))o.p0=num($(px+"P0").value);if(!o.d0&&(o.w0||o.b0||o.h||o.p0))o.d0=todayK();o.log=o.log||[];pvSet(o,n);return o}

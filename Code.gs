@@ -199,7 +199,13 @@ function doPost(e) {
       // Tageszähler (Wiederholungen pro Tag, keine Punkte): {übung:{datum:anzahl}}
       if (cd.zl && typeof cd.zl === 'object') { const z = {}; Object.keys(cd.zl).slice(0, 25).forEach(k => { const e = cd.zl[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !e || typeof e !== 'object') return;
         const o = {}; Object.keys(e).filter(x => okD(x)).sort().slice(-120).forEach(x => { const v = Math.max(0, Math.min(5000, Math.round(+e[x] || 0))); if (v) o[x] = v; }); z[k] = o; }); cur.ch.zl = z; }
-      const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}));
+      // Meine Werte (Gewicht, Bauch …): nur für den Nutzer selbst, wird in 'list' nie an andere geschickt
+      if (d.pv && typeof d.pv === 'object') { const P = d.pv, nm = v => { v = +v; return isFinite(v) && v > 0 && v < 1000 ? Math.round(v * 10) / 10 : null; }, o = {};
+        if (P.sex === 'm' || P.sex === 'w' || P.sex === 'd') o.sex = P.sex; ['h', 'w0', 'wz', 'b0', 'p0'].forEach(k => { const v = nm(P[k]); if (v != null) o[k] = v; });
+        if (/^\d{4}-\d{2}-\d{2}$/.test(String(P.d0 || ''))) o.d0 = P.d0;
+        o.log = (Array.isArray(P.log) ? P.log : []).filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(String(e.d || ''))).slice(-200).map(e => { const x = { d: e.d }; ['w', 'b', 'p'].forEach(k => { const v = nm(e[k]); if (v != null) x[k] = v; }); return x; });
+        cur.pv = o; }
+      const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}, cur.pv ? { pv: cur.pv } : {}));
       if (clean.length > 45000) return out_({ ok: false, err: 'zu groß' });
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(clean);
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
