@@ -269,7 +269,7 @@ select.txt{appearance:auto}
 <div class="pvg2"><div><label>Gewicht (kg)</label><input class="txt" id="pvNW" inputmode="decimal" maxlength="5"></div><div><label>Bauchumfang (cm)</label><input class="txt" id="pvNB" inputmode="decimal" maxlength="5"></div></div>
 <button class="wbtn" id="pvAdd" style="text-align:center;background:var(--acc);color:#000;margin:0"><b>Messwert speichern</b></button><div id="pvMsg" class="note" style="min-height:18px"></div></div>
 <div class="card"><h3>🗓️ Verlauf</h3><div id="pvLog"></div></div>
-<p class="note">Tipp: Halteübungen bauen vor allem Kraft auf – das Gewicht ändert sich oft nur wenig. Bauchumfang und Plank-Zeit (aus Test &amp; Rekorden) zeigen den Fortschritt meist besser.<br>Achtung: Bei Handywechsel oder gelöschten Browserdaten sind die Werte weg.</p>
+<p class="note">Tipp: Halteübungen bauen vor allem Kraft auf – das Gewicht ändert sich oft nur wenig. Bauchumfang und Plank-Zeit (aus Test &amp; Rekorden) zeigen den Fortschritt meist besser.<br>Deine Werte werden gesichert und sind nach jeder Anmeldung wieder da.</p>
 </div></div>
 <div id="pick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>🎯 Einzelne Übung</h1><button class="chip" id="pickX">Schließen ✕</button></div><p class="sub">Antippen = starten. ℹ️ = Erklärung. Zählt nicht für Punkte.</p><div class="exl" id="pickList"></div></div></div>
 <div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min. dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="exl" id="spList"></div></div>
@@ -372,7 +372,8 @@ const CH_START="2026-12-01",CH_END="2026-12-31";
 let todayW="K",curChal=null,easy=0,noPts=false;
 const XMAS=k=>k>="2026-12-24"&&k<="2026-12-26";
 const DESC={A:"🪑 Stuhl + Handtuch (ca. 1 m) · Oberkörper und Beine im Wechsel: Liegestütz · Wandsitzen · Ausfallschritt · Hände pressen · Bridge · Dips · Handtuch ziehen · Pike · Reverse Plank · Plank · ca. 12 Min.",B:"Handtuch (ca. 1 m) · Bursts · Ellbogen-Drücken · Handtuch-Rudern · Y/W-Halten · Bizeps · Hollow · Dead Bug · Seitstütz · Bird-Dog · Plank · ca. 13 Min.",K:"Plank · Kniebeuge · Waden · Hüftbeuger- und Brustdehnung · ca. 6 Min."};
-const MYS=()=>state.start||START;
+// Ab 1.12. starten alle bei 0: nichts vor dem 1.12. zählt oder muss nachgeholt werden
+const MYS=()=>{const s0=state.start||START;return (todayK()>=CH_START&&s0<CH_START)?CH_START:s0};
 const rnd=n=>Math.floor(Math.random()*n);
 const $=id=>document.getElementById(id);
 
@@ -704,7 +705,8 @@ function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.c
 function renderChal(){const t=todayK(),mk=mkChal(),LIST=todaysChal().concat(mk?[mk]:[]);
   $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
     if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;
-      info='<p><b>Fortschritt: '+n+'/7 Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>Mo–Sa = +4 · mit Sonntag +5'+(wp===4?' · Mo–Sa geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche gibt es keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
+      const wl=wkDays(wk),so=!wkSkip(wk,addDays(wk,6)),WN=["So","Mo","Di","Mi","Do","Fr","Sa"],rg=WN[parse(wl[0]).getDay()]+"–"+WN[parse(wl[wl.length-1]).getDay()];
+      info='<p><b>Fortschritt: '+n+'/'+(wl.length+(so?1:0))+' Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>'+rg+' = +4'+(so?' · mit Sonntag +5':'')+(wp===4?' · '+rg+' geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche gibt es keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
     if(c.id[0]==="m"){done=false;info='<p>Gestern verpasst – heute zusätzlich machen, dann zählt der Tag noch.</p>'}
     const lab=done===true?"✅ Geschafft (+"+pt+")":done==="today"?"✅ Heute erledigt – morgen wieder":c.id[0]==="m"?"↺ Gestern nachholen":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
     const undo=(done===true&&E(c.id)&&E(c.id).at===t)||done==="today";
