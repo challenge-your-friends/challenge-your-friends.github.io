@@ -293,7 +293,7 @@ function paintOnline(){const rows=$("rankList")&&$("rankList").querySelectorAll(
   rows.forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".onb,.cheer").forEach(x=>x.remove());const st=ONL[r.name];if(!st)return;
     const b=el.querySelector(".nm b");if(b)b.insertAdjacentHTML("afterend",st==="run"?'<span class="onb" style="color:var(--warn)">🏋️ trainiert gerade</span>':'<span class="onb" style="color:var(--acc)">🟢 online</span>');
     if(st==="run"&&!r.me){const btn=document.createElement("button");btn.className="cheer";btn.textContent="📣 Anfeuern";el.querySelector(".nm").appendChild(btn);
-      btn.onclick=async()=>{if(!token){showLogin();return}btn.disabled=true;try{const x=await api("cheer",{token,to:r.name});toast(x.ok?"📣 "+r.name+" wird angefeuert!":(x.err==="unbekannte Aktion"?"Kommt gleich – bitte in ein paar Minuten nochmal":x.err||"Fehler"));if(x.ok){btn.textContent="✅ Angefeuert";confetti()}else btn.disabled=false}catch(e){toast("Keine Verbindung");btn.disabled=false}}}});
+      btn.onclick=async()=>{if(!token){showLogin();return}btn.disabled=true;try{const x=await api("cheer",{token,to:r.name});toast(x.ok?"📣 "+r.name+" wird angefeuert!":(x.err==="unbekannte Aktion"?"Kommt gleich – bitte in ein paar Minuten nochmal":x.err||"Fehler"));if(x.ok){btn.textContent="✅ Angefeuert";confetti();setTimeout(()=>{btn.disabled=false;btn.textContent="📣 Anfeuern"},120000)}else btn.disabled=false}catch(e){toast("Keine Verbindung");btn.disabled=false}}}});
   const w=$("whoBox"),now=Object.keys(ONL).filter(n=>ONL[n]==="run"&&n!==state.name);
   if(w){w.querySelectorAll(".onl").forEach(x=>x.remove());if(now.length){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="onl" style="margin-top:8px;cursor:pointer;color:var(--warn)">🏋️ Trainiert gerade: <b></b> – im Ranking anfeuern 📣</p>');
     const p=c.querySelector(".onl");p.querySelector("b").textContent=now.join(", ");p.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}}
@@ -332,11 +332,39 @@ const duUntil=d=>new Date((d.acc||d.z)+864e5).toLocaleString("de-DE",{weekday:"s
 function duGo(d,x){DUEL={mode:"res",d,x};rrStart(x)}
 function duAccept(d){const x=duX(d.ex);if(!x){toast("Diese Übung kennt deine App noch nicht – bitte App neu laden");return}
   const opp=d.von===state.name?d.an:d.von;
-  if(d.st==="req")return ask('⚔️ <b>'+E(d.von)+'</b> fordert dich heraus: <b>'+E(x.n)+'</b>'+(d.tie?'<br><span style="color:var(--warn)">Es geht um +1 Extrapunkt.</span>':'')+'<br><span style="font-size:14px">Nimmst du an, macht ihr beide die Übung innerhalb von 24 Std. – keiner sieht das Ergebnis des anderen, bis beide fertig sind.</span>',
-    ()=>duAct({do:"answer",id:d.id},()=>ask("✅ Angenommen! Jetzt gleich deinen Versuch machen?<br><small>Sonst später im Ranking unter ⚔️ Duelle.</small>",()=>duGo(d,x),null,"Jetzt machen","Später")),()=>duDecline(d),"Annehmen","Ablehnen");
-  if(d.st==="go")return ask('⚔️ Duell gegen <b>'+E(opp)+'</b>: <b>'+E(x.n)+'</b><br>'+((d.von===state.name?d.d2:d.d1)?E(opp)+' ist schon fertig – das Ergebnis bleibt geheim, bis du deinen Versuch gemacht hast.':'Keiner sieht das Ergebnis des anderen, bis beide fertig sind.')+'<br><span style="font-size:13px;color:var(--mut)">Zeit bis '+duUntil(d)+'</span>',()=>duGo(d,x),null,"Jetzt machen","Später");
+  if(d.st==="req"||d.st==="go")return duCard(d,x,opp);
   ask('⚔️ <b>'+E(d.von)+'</b> fordert dich heraus!<br><b>'+E(x.n)+'</b> – vorgelegt: <b>'+E(duV(d.ex,d.v1))+'</b>. Schlag das!'+(d.tie?'<br><span style="color:var(--warn)">Es geht um +1 Extrapunkt.</span>':'')+'<br><span style="font-size:13px;color:var(--mut)">Zeit bis '+new Date(d.z+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+' Uhr</span>',
     ()=>{DUEL={mode:"answer",d,x};rrStart(x)},null,"Annehmen & loslegen","Später")}
+// Duell-Pop-up mit Erklärung: was, warum, wie, welche Möglichkeiten (1.12.2026)
+css.textContent+="#duM{display:none;position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px}#duM .card{max-width:400px;width:100%;max-height:90vh;overflow-y:auto}#duM h2{margin:0 0 6px;font-size:20px}#duM .dx{font-size:22px;font-weight:800;color:var(--acc);margin:4px 0 10px}#duM .ds{font-size:14px;line-height:1.45;margin:8px 0}#duM .ds b.t{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}#duM .db{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:#2a2e37;color:#fff;text-align:left}#duM .db small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}#duM .db.p{background:var(--acc);color:#000}#duM .db.p small{color:#000a}";
+function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div");el.id="duM";document.body.appendChild(el)}
+  const me=state.name,hold=x.m==="h",oppDone=d.st==="go"&&(d.von===me?d.d2:d.d1),req=d.st==="req";
+  const until=req?new Date(d.z+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr":duUntil(d);
+  const why='🏅 Der Sieger bekommt ein Abzeichen.'+(d.tie?'<br><b style="color:var(--warn)">⭐ Ihr seid punktgleich – der Sieger bekommt zusätzlich +1 Extrapunkt.</b>':'')+'<br>Verlieren kostet <b>keine</b> Punkte.';
+  const how=hold?'Halten – wer <b>länger</b> durchhält, gewinnt.':'Wiederholungen am Stück – wer <b>mehr</b> schafft, gewinnt.';
+  let h='<div class="card">';
+  if(req)h+='<h2>⚔️ '+E(d.von)+' fordert dich heraus!</h2><div class="dx">'+E(x.n)+'</div>'
+    +'<div class="ds"><b class="t">Worum geht\'s</b>'+how+'<br>'+why+'</div>'
+    +'<div class="ds"><b class="t">So läuft\'s</b>1. Du nimmst an.<br>2. Ihr macht beide die Übung innerhalb von 24 Std. – <b>blind</b>: keiner sieht das Ergebnis des anderen.<br>3. Sind beide fertig, seht ihr das Ergebnis.<br>Wer nicht mitmacht, verliert das Duell.</div>'
+    +'<div class="ds"><b class="t">Deine Möglichkeiten</b></div>'
+    +'<button class="db p" data-o="now">✅ Annehmen & jetzt machen<small>Du startest sofort deinen Versuch</small></button>'
+    +'<button class="db" data-o="acc">✅ Annehmen – später machen<small>Danach 24 Std. Zeit (Ranking → ⚔️ Duelle)</small></button>'
+    +'<button class="db" data-o="dec">🙅 Ablehnen<small>'+(d.tie?'Kein Punktabzug. Du kannst stattdessen Münzwurf oder Schere-Stein-Papier um den Extrapunkt vorschlagen':'Kein Punktabzug, '+E(d.von)+' bekommt nur eine kurze Info')+'</small></button>'
+    +'<button class="db" data-o="x">⏰ Später entscheiden<small>Anfrage gilt bis '+E(until)+'</small></button>';
+  else h+='<h2>⚔️ Duell gegen '+E(opp)+' – du bist dran</h2><div class="dx">'+E(x.n)+'</div>'
+    +'<div class="ds"><b class="t">Stand</b>'+(oppDone?E(opp)+' ist <b>schon fertig</b>. Das Ergebnis bleibt geheim, bis du deinen Versuch gemacht hast.':'Noch keiner hat seinen Versuch gemacht. Keiner sieht das Ergebnis des anderen, bis beide fertig sind.')+'</div>'
+    +'<div class="ds"><b class="t">Worum geht\'s</b>'+how+'<br>'+why+'</div>'
+    +'<div class="ds"><b class="t">Zeit</b>bis '+E(until)+'. '+(oppDone?'Machst du bis dahin nicht mit, gewinnt <b>'+E(opp)+'</b> automatisch.':'Macht nur einer mit, gewinnt er automatisch.')+'</div>'
+    +'<button class="db p" data-o="go">💪 Jetzt machen<small>Ein Versuch – gib alles</small></button>'
+    +'<button class="db" data-o="x">⏰ Später<small>Ranking → ⚔️ Duelle</small></button>';
+  el.innerHTML=h+'</div>';el.style.display="flex";
+  const close=()=>{el.style.display="none";setTimeout(()=>{try{renderRank()}catch(e){}},500)};
+  el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=b.dataset.o;el.style.display="none";
+    if(o==="now")duAct({do:"answer",id:d.id},()=>duGo(d,x));
+    else if(o==="acc")duAct({do:"answer",id:d.id},()=>toast("✅ Angenommen – du hast 24 Std. Zeit"));
+    else if(o==="dec")duDecline(d);
+    else if(o==="go")duGo(d,x);
+    else close()})}
 async function duAct(body,ok){try{const r=await api("duel",Object.assign({token},body));if(r.ok){if(ok)ok(r)}else toast(r.err==="unbekannte Aktion"?"Duelle werden gerade freigeschaltet – gleich nochmal":r.err||"Fehler");await loadRank();return r}catch(e){toast("Keine Verbindung");return null}}
 const SSPI={s:"✂️",t:"🪨",p:"📄"},SSPN={s:"Schere",t:"Stein",p:"Papier"};
 const sspBtns=attr=>'<div class="row" style="gap:8px;margin-top:6px">'+Object.keys(SSPI).map(k=>'<button class="chip" style="font-size:22px;padding:8px 14px" '+attr+'="'+k+'" title="'+SSPN[k]+'">'+SSPI[k]+'</button>').join("")+'</div>';
@@ -393,7 +421,8 @@ function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,
   duPop(mine,coin,ssp)}
 // Mehrere neue Duell-Meldungen auf einmal: EIN Pop-up mit allem, dann zur Duell-Liste – dort der Reihe nach antworten (29.11.2026)
 const duResL=()=>{const me=state.name;return (window.DU||[]).filter(x=>["done","coindone","sspdone","sspcoin","declined"].includes(x.st)&&(x.von===me||(x.an===me&&x.st!=="done"&&x.st!=="declined"))&&!ls("duR_"+x.id,0))};
-function duPop(mine,coin,ssp){const me=state.name;if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
+function duPop(mine,coin,ssp){const me=state.name;if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block")||($("duM")&&$("duM").style.display==="flex"))return;
+  return duPop1(mine,coin,ssp);
   const nM=mine.filter(x=>!duSeen[x.id]),nC=coin.filter(x=>!duSeen["c"+x.id]),nS=ssp.filter(x=>!duSeen["s"+x.id+"_"+x.rd]),R=duResL();
   const tot=nM.length+nC.length+nS.length+R.length;if(!tot)return;
   const rk=$("tab-rank"),onRank=rk&&rk.style.display!=="none"&&$("menu").style.display!=="none";
@@ -413,7 +442,7 @@ function duPop(mine,coin,ssp){const me=state.name;if(!me||running||RR||getComput
     ()=>{const b=document.querySelector('#menu .tabs button[data-t="rank"]');if(b)b.click();setTimeout(()=>{const c=$("duelCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},300)},null,open?"Zu den Duellen ("+open+" offen)":"Zu den Duellen","Später")}
 // Beim App-Start (und wenn neu dazukommt): offene Duelle als Pop-up, je Sitzung einmal; Ergebnisse einmalig
 window.duPopT=duPop;
-function duPop1(mine,coin,ssp){const me=state.name,L=window.DU||[];if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
+function duPop1(mine,coin,ssp){const me=state.name,L=window.DU||[];if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block")||($("duM")&&$("duM").style.display==="flex"))return;
   const goRank=()=>{const b=document.querySelector('#menu .tabs button[data-t="rank"]');if(b)b.click();setTimeout(()=>{const c=$("duelCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},300)};
   let d=mine.find(x=>!duSeen[x.id]);if(d){duSeen[d.id]=1;duAccept(d);return}
   d=coin.find(x=>!duSeen["c"+x.id]);if(d){duSeen["c"+d.id]=1;ask("🪙 <b>"+E(d.an)+"</b> schlägt einen Münzwurf um den Extrapunkt vor ("+E((duX(d.ex)||{}).n||d.exn)+"). Einverstanden?",()=>duCoin(d,true),null,"Einverstanden – werfen","Später");return}

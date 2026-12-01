@@ -486,8 +486,8 @@ function live_(me, q) {
   if (to === me.k) return { ok: false, err: 'Selbst anfeuern zählt nicht 😉' };
   let o = null; try { o = JSON.parse(c.get('on_' + to) || 'null'); } catch (e) {}
   if (!o || o.s !== 'run' || now - o.t > 75000) return { ok: false, err: 'Trainiert gerade nicht mehr' };
-  const lk = 'cl_' + me.k + '_' + to; if (c.get(lk)) return { ok: false, err: 'Schon angefeuert – in ein paar Minuten wieder' };
-  c.put(lk, '1', 600);
+  const lk = 'cl_' + me.k + '_' + to; if (c.get(lk)) return { ok: false, err: 'Schon angefeuert – alle 2 Minuten möglich' };
+  c.put(lk, '1', 120);
   let ch = []; try { ch = JSON.parse(c.get('ch_' + to) || '[]'); } catch (e) {}
   ch.push({ von: me.n, t: now }); c.put('ch_' + to, JSON.stringify(ch.slice(-20)), 3600);
   return { ok: true };
