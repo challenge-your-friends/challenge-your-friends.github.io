@@ -116,6 +116,9 @@ function rows_() {
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function today_() { return Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd'); }
+// Server-Auslastung pro Tag zählen: busy = Anfrage abgelehnt, slow = über 8 s gewartet (1.12.2026)
+function stat_(k, a) { try { const p = PropertiesService.getScriptProperties(), key = k + '_' + today_(), o = JSON.parse(p.getProperty(key) || '{"n":0,"t":[]}');
+  o.n++; o.t = o.t.concat(Utilities.formatDate(new Date(), 'Europe/Berlin', 'HH:mm') + ' ' + (a || '')).slice(-15); p.setProperty(key, JSON.stringify(o)); } catch (e) {} }
 function validEmail_(e) { return !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
 function doGet() { return out_({ ok: true, app: 'workout-coach' }); }
@@ -132,10 +135,12 @@ function doPost(e) {
   // Schnellweg für Online-Status & Anfeuern (ohne die ganze Tabelle zu lesen)
   if (q0.a === 'ping' || q0.a === 'cheer') {
     const c0 = CacheService.getScriptCache(), m0 = q0.token ? c0.get('tk_' + q0.token) : null;
-    if (m0 && c0.get('allk')) { const l0 = LockService.getScriptLock(); if (!l0.tryLock(8000)) return out_({ ok: false, err: 'beschäftigt' }); try { return out_(live_(JSON.parse(m0), q0)); } finally { l0.releaseLock(); } }
+    // 1.12.2026: ohne globale Sperre – Ping/Anfeuern nutzen nur den Cache und blockieren so keine Workouts mehr
+    if (m0 && c0.get('allk')) return out_(live_(JSON.parse(m0), q0));
   }
-  const lock = LockService.getScriptLock();
-  if (q0.a !== 'list' && !(q0.a === 'chat' && q0.do === 'sync') && !lock.tryLock(25000)) return out_({ ok: false, err: 'Server gerade beschäftigt – bitte gleich nochmal versuchen' });
+  const lock = LockService.getScriptLock(), lw0 = Date.now();
+  if (q0.a !== 'list' && !(q0.a === 'chat' && q0.do === 'sync') && !lock.tryLock(25000)) { stat_('busy', q0.a); return out_({ ok: false, err: 'Server gerade beschäftigt – bitte gleich nochmal versuchen' }); }
+  if (Date.now() - lw0 > 8000) stat_('slow', q0.a);
   try {
     const q = JSON.parse(e.postData.contents || '{}');
     const { sh, rows } = rows_();
@@ -469,6 +474,7 @@ function live_(me, q) {
   const c = CacheService.getScriptCache(), now = Date.now();
   if (q.a === 'ping') {
     c.put('on_' + me.k, JSON.stringify({ s: q.st === 'run' ? 'run' : 'app', t: now, n: me.n }), 120);
+    const td = today_(); if (c.get('sd_' + me.k) !== td) { c.put('sd_' + me.k, td, 21600); try { PropertiesService.getScriptProperties().setProperty('seen_' + me.k, td + ' ' + Utilities.formatDate(new Date(), 'Europe/Berlin', 'HH:mm')); } catch (e) {} }
     let ch = []; const raw = c.get('ch_' + me.k);
     if (raw) { try { ch = JSON.parse(raw); } catch (e) {} c.remove('ch_' + me.k); }
     let keys = []; try { keys = JSON.parse(c.get('allk') || '[]'); } catch (e) {}
@@ -793,6 +799,33 @@ function startMail() {
 function planStartMail() {
   ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'startMail').forEach(x => ScriptApp.deleteTrigger(x));
   ScriptApp.newTrigger('startMail').timeBased().at(new Date('2026-11-30T12:00:00+01:00')).create();
+}
+
+// ---------- Tagesbericht für Max, täglich 23:30 (1.12.2026) ----------
+function tagesberichtText_(t) {
+  t = t || today_(); const { rows } = rows_(), P = PropertiesService.getScriptProperties(), props = P.getProperties();
+  const L = rows.map(r => { const d = parseData_(r.o), seen = String(props['seen_' + r.o.nameKey] || ''), upd = r.o.updated instanceof Date ? Utilities.formatDate(r.o.updated, 'Europe/Berlin', 'yyyy-MM-dd') : '';
+    const cre = r.o.created instanceof Date ? Utilities.formatDate(r.o.created, 'Europe/Berlin', 'yyyy-MM-dd') : '';
+    const tst = d.ch && d.ch.tst && d.ch.tst.t0 || {}, tn = ['pu', 'plank', 'wallsit', 'hollow'].filter(k => tst[k] !== undefined).length;
+    const dec = Object.keys(d.days || {}).filter(k => k >= CH_START && d.days[k] && d.days[k].done).length;
+    return { n: r.o.name, wo: !!(d.days && d.days[t] && d.days[t].done), app: seen.slice(0, 10) === t || upd === t, neu: cre === t, tn: tn, dec: dec, any: dec > 0 || upd >= CH_START || seen.slice(0, 10) >= CH_START }; });
+  const A = L.filter(x => x.wo), B = L.filter(x => !x.wo && x.app), C = L.filter(x => !x.wo && !x.app && x.any), D = L.filter(x => !x.any), N = L.filter(x => x.neu);
+  const j = a => a.map(x => x.n).join(', ') || '–', st = k => { try { return JSON.parse(P.getProperty(k + '_' + t) || '{"n":0,"t":[]}'); } catch (e) { return { n: 0, t: [] }; } };
+  const bu = st('busy'), sl = st('slow');
+  return 'CYF Tagesbericht ' + t.split('-').reverse().join('.') + '\n\n' +
+    '✅ Trainiert (' + A.length + '): ' + j(A) + '\n\n' +
+    '👀 In der App, aber kein Workout (' + B.length + '): ' + (B.map(x => x.n + (x.tn < 4 ? ' (Starttest ' + x.tn + '/4)' : '')).join(', ') || '–') + '\n\n' +
+    '😴 Im Dezember dabei, heute nicht da (' + C.length + '): ' + j(C) + '\n\n' +
+    '💤 Seit 1.12. gar nicht da (' + D.length + '): ' + j(D) + '\n\n' +
+    '🆕 Neu registriert heute: ' + j(N) + '\n\n' +
+    '🖥️ Server: ' + (bu.n ? bu.n + '× „beschäftigt“ abgelehnt (' + bu.t.join(', ') + ')' : 'keine Ablehnungen') + ' · ' + (sl.n ? sl.n + '× über 8 s Wartezeit' : 'keine langen Wartezeiten') + '\n';
+}
+function tagesbericht() { MailApp.sendEmail({ to: OWNER, subject: '📊 CYF Tagesbericht ' + today_().split('-').reverse().join('.'), body: tagesberichtText_(), name: 'CYF Challenge' }); }
+function tagesberichtVorschau() { Logger.log(tagesberichtText_()); }
+// einmal im Editor ausführen: täglich ca. 23:30 bis Ende Dezember
+function planTagesbericht() {
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'tagesbericht').forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('tagesbericht').timeBased().atHour(23).nearMinute(30).everyDays(1).inTimezone('Europe/Berlin').create();
 }
 
 // ---------- Siegerehrung 1.1.2027 + Sicherung 30.11. (29.11.2026) ----------
