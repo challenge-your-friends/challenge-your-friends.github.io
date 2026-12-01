@@ -766,15 +766,15 @@ function renderRank(){
   ALLU=others.filter(u=>u.name!==state.name).concat(state.name?[{name:state.name,start:state.start,days:state.days,ch:state.ch,me:true}]:[]);
   ALLU.forEach(u=>{u.G=grpInfo(u,t)});MYG=(ALLU.find(u=>u.me)||{}).G||{in:true,idle:0,pz:false,cnt:true};GP=groupPts(ALLU,t);
   const list=ALLU.filter(u=>u.G.in);
-  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
+  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
     // 1.12.2026: Platz nur nach Punkten (gleiche Punkte = gleicher Platz). Reihenfolge innerhalb: Steigerung (+s), schwer statt leicht, Serie, Workouts
-    .sort((a,b)=>b.pts-a.pts||b.bx-a.bx||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
-  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts?q.pl:i+1});
+    .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});
   {const me=rows.find(r=>r.me);$("sRank").textContent=me&&others.length?me.pl+".":"–"}
   RK=rows;
   const med=["🥇","🥈","🥉"];
   renderBoss(rows);
-  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.bx?' · +'+r.bx+' s':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'</div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
+  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'</div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
   $("rankList").querySelectorAll(".rk b").forEach((b,i)=>b.textContent=rows[i].name);
 }
 document.querySelectorAll("#menu .tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#menu .tabs button").forEach(x=>x.classList.toggle("on",x===b));
@@ -1112,6 +1112,7 @@ function build(k){
     const fam=x[0]==="wy"?"yhold":x[0].replace(/1?[LR]$/,"");cnt[fam]=(cnt[fam]||0)+1;s.push({type:"work",sec,base:x[1],ex:x[0],set:cnt[fam]});
     if(x[2]>0&&i<w.length-1)s.push({type:"rest",sec:x[2],ex:w[i+1][0]});});
   if(easy&&isPlan(k))easify(s,0);
+  else if(k!=="C"&&bonus>0)s.forEach(st=>{if(st.type==="work"&&EX[st.ex]&&EX[st.ex].hold)st.xb=bonus});
   return fitSpeech(s,0);
 }
 const isPlan=k=>k==="A"||k==="B"||k==="K";
@@ -1129,12 +1130,15 @@ let sidP=null;
 async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k==="S"?"K":k,c:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;return ""}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
 function pendL(){return ls("pend",[])}
 function warnSync(t){setSync(t);const d=$("doneTxt");if(d&&$("done").style.display==="block")d.insertAdjacentHTML("beforeend",'<br><span style="color:var(--warn)">'+t+'</span>')}
-function finSid(it){const pp=String(it).split("|"),sid=pp[0];return api("finish",{token,sid,easy:pp[1]==="1"}).then(res=>{lsSet("pend",pendL().filter(x=>x!==it));
+function finSid(it){const pp=String(it).split("|"),sid=pp[0];return api("finish",{token,sid,easy:pp[1]==="1",xs:+pp[2]||0}).then(res=>{lsSet("pend",pendL().filter(x=>x!==it));
   if(res.ok){state.days=res.data.days||{};state.ch=res.data.ch||{};lsSet("state",state);renderMenu();setSync("☁️ synchronisiert")}
   else{warnSync(res.err==="zu schnell"?"⚠️ Server: Workout war zu kurz und zählt nicht.":res.err==="abgelaufen"?"⚠️ Server: Workout-Sitzung abgelaufen, zählt nicht.":"⚠️ Server: "+res.err);api("me",{token}).then(m=>{if(m.ok)applyServer(m)}).catch(()=>{})}})
   .catch(()=>{const l=pendL();if(!l.includes(it)){l.push(it);lsSet("pend",l)}setSync("⚠️ offline – Workout wird nachgereicht")})}
 function runPend(){if(!token)return;pendL().forEach(finSid)}
-function syncFinish(ez){const pr=sidP;sidP=null;if(!pr||curW==="X")return;pr.then(sid=>{if(sid===null)return;if(!sid){warnSync("⚠️ Beim Start keine Verbindung – dieses Workout konnte nicht gezählt werden.");return}finSid(sid+(ez?"|1":""))})}
+// Extra-Sekunden dieses Workouts (Workout-Plus + gemerkte Übungs-Plus + Plus in der Pause) – zählt bei Punktgleichheit, nur auf "Normal"
+const xsOf=ez=>ez?0:(steps||[]).reduce((a,st)=>a+(st.type==="work"?Math.max(0,(st.xb||0)+(st.adj||0)+(st.xa||0)):0),0);
+const xsSum=(ch,st0)=>{const x=(ch&&ch.xs)||{},a=st0&&st0>CH_START?st0:CH_START;return Object.keys(x).filter(k=>k>=a&&k<=CH_END).reduce((s,k)=>s+(+x[k]||0),0)};
+function syncFinish(ez){const pr=sidP;sidP=null;if(!pr||curW==="X")return;const xs=xsOf(ez);pr.then(sid=>{if(sid===null)return;if(!sid){warnSync("⚠️ Beim Start keine Verbindung – dieses Workout konnte nicht gezählt werden.");return}finSid(sid+"|"+(ez?1:0)+"|"+xs)})}
 const OFFTXT="📡 <b>Keine Verbindung.</b><br>Ohne Internet zählt das Workout nicht. Verbindung prüfen und nochmal versuchen – oder ohne Punkte trainieren.";
 function offMid(k){if(!running)return;paused=true;musOn(false);say([],true);$("bPause").textContent="Weiter ▶";
   ask(OFFTXT,()=>{running=false;clearInterval(timer);musStop();start(k)},()=>{noPts=true;sidP=null;sidV=undefined;paused=false;lastTick=Date.now();$("bPause").textContent="Pause";musOn(steps[idx]&&steps[idx].type==="work")},"Nochmal versuchen","Ohne Punkte trainieren")}
@@ -1414,7 +1418,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="zl.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
 <script src="neu.js?v=2"></script>
-<script src="adj.js?v=1"></script>
+<script src="adj.js?v=2"></script>
 <script src="soc.js?v=17"></script>
 </body>
 </html>

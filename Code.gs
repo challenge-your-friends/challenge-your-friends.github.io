@@ -241,6 +241,9 @@ function doPost(e) {
       if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) return out_({ ok: false, err: 'zu schnell' });
       cache.remove('s_' + q.sid);
       const d = parseData_(r.o), kind = finish_(d, dstr_(r.o.start), s, today_(), !!q.easy);
+      // Extra-Sekunden (Plus-Zeit) – entscheiden bei Punktgleichheit; nur wenn das Workout auch entsprechend länger gedauert hat
+      const xs = q.easy ? 0 : Math.max(0, Math.min(900, Math.round(+q.xs || 0)));
+      if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = today_(); d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
       return out_({ ok: true, kind: kind, data: d });
@@ -300,6 +303,7 @@ function addDays_(k, n) {
 function dow_(k) { return new Date(k + 'T12:00:00Z').getUTCDay(); }
 
 // gleiche Punkte-Logik wie in der App
+function xsSum_(ch, start) { const x = (ch && ch.xs) || {}, a = start && start > CH_START ? start : CH_START; return Object.keys(x).filter(k => k >= a && k <= CH_END).reduce((s, k) => s + (+x[k] || 0), 0); }
 function compute_(o, tt) {
   const t = tt > CH_END ? CH_END : tt;
   let data = {}; try { data = JSON.parse(o.data || '{}'); } catch (e) {}
@@ -316,7 +320,7 @@ function compute_(o, tt) {
     if (dow_(k) === 6) { if (weekRun >= 6 && st !== 'open') pts += 3; weekRun = 0; }
   }
   Object.keys(ch).forEach(x => { const c = ch[x]; if (c && (c.at || '') >= start && (c.at || '') <= CH_END) pts += (c.p || 0) * (x.slice(0, 2) === 'd:' && xmas_(c.at) ? 2 : 1); });
-  return { pts, streak, total, bx: +data.bx || 0, mp: (data.mp === 0 || data.mp === 1) ? data.mp : 2, done: !!(days[tt] && days[tt].done), days, ch, cbOn: owed, cbN: Math.min(streak, 3) };
+  return { pts, streak, total, bx: +data.bx || 0, xs: xsSum_(ch, start), mp: (data.mp === 0 || data.mp === 1) ? data.mp : 2, done: !!(days[tt] && days[tt].done), days, ch, cbOn: owed, cbN: Math.min(streak, 3) };
 }
 
 // ---------- Aktive Gruppe (ab 1.12.) – gleiche Regeln wie in der App ----------
@@ -345,7 +349,7 @@ function groupPts_(rank, t) {
 }
 function ranking_(rows, t) {
   return rows.filter(r => r.o.name).map(r => { const c = compute_(r.o, t); return Object.assign({ row: r }, c, { name: r.o.name, G: grp_(c.days, c.ch, t) }); })
-    .sort((a, b) => b.pts - a.pts || b.bx - a.bx || b.streak - a.streak);
+    .sort((a, b) => b.pts - a.pts || b.xs - a.xs || b.streak - a.streak);
 }
 // Zusatzzeilen für alle Mails: Platz, Wer fehlt, Comeback, Warnung
 function list_(a, max) { return a.slice(0, max).join(', ') + (a.length > max ? ' +' + (a.length - max) : ''); }
@@ -353,7 +357,7 @@ function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
   // gleiche Punkte = gleicher Platz (wie in der App)
-  const pl = 1 + act.filter(x => x.pts > me.pts).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
+  const pl = 1 + act.filter(x => x.pts > me.pts || (x.pts === me.pts && (x.xs || 0) > (me.xs || 0))).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
   return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
     (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
 }
@@ -843,8 +847,8 @@ function finalStats_() {
 }
 function finalText_(me, F) {
   const r = F.rank, medal = ['🥇', '🥈', '🥉'], top = (k, lab) => { const m = Math.max(0, ...r.map(x => k(x))); return m ? lab + ': ' + r.filter(x => k(x) === m).map(x => x.name).join(', ') + ' (' + m + ')\n' : ''; };
-  const plc = x => 1 + r.filter(y => y.pts > x.pts).length;
-  let table = ''; r.forEach(x => { const p = plc(x); table += (medal[p - 1] || p + '.') + ' ' + x.name + ' – ' + x.pts + ' Punkte\n'; });
+  const ahead = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.xs || 0) > (x.xs || 0)), plc = x => 1 + r.filter(y => ahead(y, x)).length;
+  let table = ''; r.forEach(x => { const p = plc(x); table += (medal[p - 1] || p + '.') + ' ' + x.name + ' – ' + x.pts + ' Punkte' + (r.some(y => y !== x && y.pts === x.pts) && x.xs ? ' (⏱ +' + Math.round(x.xs / 60) + ' Min extra)' : '') + '\n'; });
   const i = plc(me) - 1, d = me.du;
   return 'Hey ' + me.name + ',\n\ndie CYF Challenge ist vorbei – danke fürs Durchziehen! 💪\n\n🏆 Endstand\n' + table +
     '\n📊 Dein Dezember\nPlatz ' + (i + 1) + ' von ' + r.length + ' · ' + me.pts + ' Punkte\n' + me.total + ' Workouts · längste Serie 🔥 ' + me.best + '\n' +

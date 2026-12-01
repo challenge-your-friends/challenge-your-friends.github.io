@@ -13,8 +13,8 @@ if(typeof build==="function"){const _b=build;build=function(k){const s=_b(k);if(
 let cur=null; // {f, d, i}
 function apply(f,d){let changed=0,short=0;
   for(let i=idx+1;i<steps.length;i++){const s=steps[i];if(s.type!=="work"||famOf(s.ex)!==f)continue;
-    if(d>0){s.sec+=d;changed++}
-    else{const min=Math.max(10,Math.round((s.base||s.sec)*.7/5)*5),n=Math.max(min,s.sec+d),cut=s.sec-n;if(cut<=0)continue;s.sec=n;changed++;short=1;
+    if(d>0){s.sec+=d;s.xa=(s.xa||0)+d;changed++}
+    else{const min=Math.max(10,Math.round((s.base||s.sec)*.7/5)*5),n=Math.max(min,s.sec+d),cut=s.sec-n;if(cut<=0)continue;s.sec=n;s.xa=(s.xa||0)-cut;changed++;short=1;
       const r=steps[i+1]&&steps[i+1].type==="rest"?steps[i+1]:steps[i-1]&&steps[i-1].type==="rest"?steps[i-1]:null;if(r)r.sec+=cut}} // gesparte Zeit wandert in die Pause (Schummel-Schutz bleibt gültig)
   if(short&&!easy){easy=1;const b=$("bEasy");if(b)b.style.display="none"}
   try{render();saveRun()}catch(e){}
