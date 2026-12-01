@@ -769,7 +769,7 @@ function renderRank(){
   const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
     // 1.12.2026: Platz nur nach Punkten (gleiche Punkte = gleicher Platz). Reihenfolge innerhalb: Steigerung (+s), schwer statt leicht, Serie, Workouts
     .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
-  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts?q.pl:i+1});
   {const me=rows.find(r=>r.me);$("sRank").textContent=me&&others.length?me.pl+".":"–"}
   RK=rows;
   const med=["🥇","🥈","🥉"];

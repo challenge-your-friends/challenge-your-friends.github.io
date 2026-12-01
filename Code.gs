@@ -357,7 +357,7 @@ function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
   // gleiche Punkte = gleicher Platz (wie in der App)
-  const pl = 1 + act.filter(x => x.pts > me.pts || (x.pts === me.pts && (x.xs || 0) > (me.xs || 0))).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
+  const pl = 1 + act.filter(x => x.pts > me.pts).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
   return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
     (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
 }
