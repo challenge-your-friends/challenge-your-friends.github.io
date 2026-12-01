@@ -347,8 +347,10 @@ function list_(a, max) { return a.slice(0, max).join(', ') + (a.length > max ? '
 function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
-  return 'Du: Platz ' + (i + 1) + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
-    (i > 0 ? 'Bis Platz ' + i + ' fehlen dir ' + (act[i - 1].pts - me.pts + 1) + ' Punkte.\n' : '');
+  // gleiche Punkte = gleicher Platz (wie in der App)
+  const pl = 1 + act.filter(x => x.pts > me.pts).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
+  return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
+    (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
 }
 function whoTxt_(me, rank, t) {
   if (dow_(t) === 0) return '';
@@ -808,8 +810,9 @@ function finalStats_() {
 }
 function finalText_(me, F) {
   const r = F.rank, medal = ['🥇', '🥈', '🥉'], top = (k, lab) => { const m = Math.max(0, ...r.map(x => k(x))); return m ? lab + ': ' + r.filter(x => k(x) === m).map(x => x.name).join(', ') + ' (' + m + ')\n' : ''; };
-  let table = ''; r.forEach((x, j) => { table += (medal[j] || (j + 1) + '.') + ' ' + x.name + ' – ' + x.pts + ' Punkte\n'; });
-  const i = r.indexOf(me), d = me.du;
+  const plc = x => 1 + r.filter(y => y.pts > x.pts).length;
+  let table = ''; r.forEach(x => { const p = plc(x); table += (medal[p - 1] || p + '.') + ' ' + x.name + ' – ' + x.pts + ' Punkte\n'; });
+  const i = plc(me) - 1, d = me.du;
   return 'Hey ' + me.name + ',\n\ndie CYF Challenge ist vorbei – danke fürs Durchziehen! 💪\n\n🏆 Endstand\n' + table +
     '\n📊 Dein Dezember\nPlatz ' + (i + 1) + ' von ' + r.length + ' · ' + me.pts + ' Punkte\n' + me.total + ' Workouts · längste Serie 🔥 ' + me.best + '\n' +
     me.chN + ' Challenges geschafft\n⚔️ Duelle: ' + d.dw + ' von ' + d.dn + ' gewonnen' + (d.sn ? ' · ✂️ Schere-Stein-Papier: ' + d.sw + ' von ' + d.sn : '') + '\n' + (me.pu ? '🔢 Liegestütze gezählt: ' + me.pu + '\n' : '') +
