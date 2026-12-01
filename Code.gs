@@ -502,6 +502,10 @@ function duRows_(s) {
     const o = { row: i + 2 }; DU_H.forEach((h, j) => o[h] = r[j]);
     o.ms = o.zeit instanceof Date ? o.zeit.getTime() : (Date.parse(o.zeit) || 0);
     if (o.status === 'open' && now - o.ms > 864e5) o.status = 'expired';
+    // Neuer Ablauf (1.12.2026): Anfrage 'req' (24 Std. zum Annehmen), dann 'go' – beide machen die Übung blind, 24 Std. ab Annahme
+    if (o.status === 'req' && now - o.ms > 864e5) o.status = 'expired';
+    if (o.status === 'go') { const acc = o.fertig instanceof Date ? o.fertig.getTime() : (Date.parse(o.fertig) || o.ms);
+      if (now - acc > 864e5) { const a = o.v1 !== '', b = o.v2 !== ''; if (!a && !b) o.status = 'expired'; else if (a !== b) { o.status = 'done'; o.sieger = a ? o.vonName : o.anName; o.noshow = 1; } } }
     if (o.status === 'coin' && now - o.ms > 2 * 864e5) o.status = 'declined';
     if (o.status === 'ssp' && now - o.ms > 3 * 864e5) o.status = 'declined';
     return o;
@@ -522,23 +526,41 @@ function duel_(r, rows, sh, q) {
     if (!o || to === mk) return { ok: false, err: 'Gegner nicht gefunden' };
     if (q.ex === 'ssp') {
       if (!SSP_[q.h]) return { ok: false, err: 'Schere, Stein oder Papier wählen' };
-      if (D.some(x => (x.status === 'open' || x.status === 'ssp') && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
+      if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
       const sid = Utilities.getUuid().slice(0, 8);
       s.appendRow([sid, new Date(), mk, me.name, to, o.o.name, 'ssp', 'Schere-Stein-Papier', 'ssp', 0, '', 'ssp', '', 0, 'w' + weekKey_(t), '', '', q.h, 1]);
       return { ok: true, id: sid, tie: false };
     }
-    const ex = String(q.ex || '').slice(0, 20), exn = String(q.exn || '').slice(0, 40), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h', v = Math.round(+q.v || 0);
-    if (!/^[a-z0-9]+$/.test(ex) || !(v > 0 && v < 100000)) return { ok: false, err: 'Ungültiger Wert' };
-    if (D.some(x => (x.status === 'open' || x.status === 'ssp') && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
-    if (D.filter(x => x.status === 'open' && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
+    const ex = String(q.ex || '').slice(0, 20), exn = String(q.exn || '').slice(0, 40), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h';
+    if (!/^[a-z0-9]+$/.test(ex)) return { ok: false, err: 'Ungültige Übung' };
+    if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
+    if (D.filter(x => /^(open|req|go)$/.test(x.status) && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
     const wk = 'w' + weekKey_(t), pa = compute_(me, t).pts, pb = compute_(o.o, t).pts;
     const tie = pa === pb && !D.some(x => +x.extra && x.woche === wk && x.status !== 'expired' && pair(x, mk, to));
     const id = Utilities.getUuid().slice(0, 8);
-    s.appendRow([id, new Date(), mk, me.name, to, o.o.name, ex, exn, art, v, '', 'open', '', tie ? 1 : 0, wk, '']);
+    s.appendRow([id, new Date(), mk, me.name, to, o.o.name, ex, exn, art, '', '', 'req', '', tie ? 1 : 0, wk, '']);
     return { ok: true, id: id, tie: tie };
   }
   const d = D.find(x => String(x.id) === String(q.id || ''));
   if (!d) return { ok: false, err: 'Duell nicht gefunden' };
+  if (q.do === 'answer' && d.status === 'req') {
+    if (d.an !== mk) return { ok: false, err: 'Das Duell ist nicht für dich' };
+    duSet_(s, d, { status: 'go', fertig: new Date() });
+    return { ok: true, go: true };
+  }
+  if (q.do === 'res') {
+    const isV = d.von === mk, isA = d.an === mk;
+    if (!isV && !isA) return { ok: false, err: 'Das Duell ist nicht für dich' };
+    if (d.status !== 'go') return { ok: false, err: d.status === 'req' ? 'Die Herausforderung ist noch nicht angenommen' : d.status === 'expired' ? 'Zu spät – das Duell ist abgelaufen' : 'Das Duell ist schon entschieden' };
+    if ((isV && d.v1 !== '') || (isA && d.v2 !== '')) return { ok: false, err: 'Du hast schon deinen Versuch gemacht' };
+    const v = Math.round(+q.v || 0); if (!(v >= 0 && v < 100000)) return { ok: false, err: 'Ungültiger Wert' };
+    const other = isV ? d.v2 : d.v1;
+    if (other === '') { duSet_(s, d, isV ? { v1: v } : { v2: v }); return { ok: true, wait: true }; }
+    const v1 = isV ? v : +d.v1, v2 = isA ? v : +d.v2, w = v1 > v2 ? d.von : v2 > v1 ? d.an : '', wn = w === d.von ? d.vonName : w === d.an ? d.anName : '';
+    duSet_(s, d, { v1: v1, v2: v2, status: 'done', sieger: wn, fertig: new Date() });
+    if (w && +d.extra) duPoint_(sh, rows, w, d.id, t, 'Duell-Extrapunkt (' + d.exName + ')');
+    return { ok: true, sieger: wn, v1: v1, v2: v2, extra: !!(+d.extra) };
+  }
   if (q.do === 'answer') {
     if (d.an !== mk) return { ok: false, err: 'Das Duell ist nicht für dich' };
     if (d.status !== 'open') return { ok: false, err: d.status === 'expired' ? 'Zu spät – das Duell ist abgelaufen' : 'Das Duell ist schon entschieden' };
@@ -549,7 +571,7 @@ function duel_(r, rows, sh, q) {
     return { ok: true, sieger: wn, v1: +d.v1, v2: v, extra: !!(+d.extra) };
   }
   if (q.do === 'decline') {
-    if (d.an !== mk || d.status !== 'open') return { ok: false, err: 'Geht nicht mehr' };
+    if (d.an !== mk || (d.status !== 'open' && d.status !== 'req')) return { ok: false, err: 'Geht nicht mehr' };
     const coin = !!q.coin && !!(+d.extra), ssp = !coin && !!(+d.extra) && !!SSP_[q.ssp];
     duSet_(s, d, ssp ? { status: 'ssp', sspAn: q.ssp, sspVon: '', runde: 1, fertig: new Date() } : { status: coin ? 'coin' : 'declined', fertig: new Date() });
     return { ok: true, coin: coin, ssp: ssp };
@@ -586,7 +608,7 @@ function duel_(r, rows, sh, q) {
 }
 function duelList_() {
   const s = sheet_().getParent().getSheetByName('Duelle'); if (!s) return [];
-  return duRows_(s).slice(-120).map(x => ({ id: String(x.id), z: x.ms, von: String(x.vonName), an: String(x.anName), ex: String(x.ex), exn: String(x.exName), art: String(x.art), v1: +x.v1, v2: x.v2 === '' ? null : +x.v2, st: String(x.status), w: String(x.sieger || ''), tie: !!(+x.extra), sa: /^ssp(done|coin)$/.test(x.status) ? String(x.sspAn) : !!x.sspAn, sv: /^ssp(done|coin)$/.test(x.status) ? String(x.sspVon) : !!x.sspVon, rd: +x.runde || 0 }));
+  return duRows_(s).slice(-120).map(x => ({ id: String(x.id), z: x.ms, von: String(x.vonName), an: String(x.anName), ex: String(x.ex), exn: String(x.exName), art: String(x.art), v1: x.status === 'go' || x.status === 'req' || x.v1 === '' ? null : +x.v1, v2: x.status === 'go' || x.v2 === '' ? null : +x.v2, d1: x.v1 !== '', d2: x.v2 !== '', ns: !!x.noshow, acc: x.status === 'go' ? (x.fertig instanceof Date ? x.fertig.getTime() : Date.parse(x.fertig) || x.ms) : 0, st: String(x.status), w: String(x.sieger || ''), tie: !!(+x.extra), sa: /^ssp(done|coin)$/.test(x.status) ? String(x.sspAn) : !!x.sspAn, sv: /^ssp(done|coin)$/.test(x.status) ? String(x.sspVon) : !!x.sspVon, rd: +x.runde || 0 }));
 }
 
 // ---------- Freunde & Chat (Blätter "Freunde" und "Nachrichten") ----------
