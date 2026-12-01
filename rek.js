@@ -312,8 +312,12 @@ function rrStop(){const x=RR.x,el=(Date.now()-RR.s0)/1000;RR.ph="end";RR.el=el;c
     $("rrT").textContent="";$("rrI").textContent=x.u==="st"?"Höchste komplett geschaffte Stufe:":"Wie viele saubere Wiederholungen?";
     const st0=RR.best||0;$("rrB").innerHTML='<div class="cnt"><button id="rrM">−</button><input id="rrV" inputmode="numeric" maxlength="4" value="'+(x.u==="st"?Math.max(1,st0):0)+'"><button id="rrPl">+</button></div><button class="rrb" id="rrOk">Eintragen</button><button class="rrb sec" id="rrQ">Verwerfen</button>';
     const v=$("rrV");$("rrM").onclick=()=>{v.value=Math.max(0,RX(v.value)-1)};$("rrPl").onclick=()=>{v.value=RX(v.value)+1};
-    $("rrOk").onclick=()=>{RR.v=RX(v.value);if(!RR.v){rrQuit();return}rrResult()};$("rrQ").onclick=rrQuit}}
+    $("rrOk").onclick=()=>{RR.v=RX(v.value);if(!RR.v&&!RR.test){rrQuit();return}rrResult()};$("rrQ").onclick=rrQuit}}
 function rrResult(){const x=RR.x,v=RR.v,rec=myRec(),old=rec[x.id],t=todayK();
+  // Starttest: 0 ist erlaubt (1.12.2026) – bei Liegestützen erst fragen, ob es auf den Knien klappt
+  if(!v&&RR.test){const ph=RR.test,zero=()=>{tstSet(ph,x.id,0);rekSave();if(typeof save==="function")save();$("rrT").textContent="0";$("rrI").innerHTML="✅ Eingetragen: 0 – völlig okay!<br>Beim Abschlusstest siehst du, was du dazugewonnen hast. 💪";$("rrB").innerHTML='<button class="rrb" id="rrQ">Weiter</button>';$("rrQ").onclick=rrQuit};
+    if(x.id==="pu")return ask("💪 <b>Kannst du wirklich keine Liegestütze?</b><br>Das ist völlig okay! Probier es gerne nochmal auf den Knien – das zählt genauso.",()=>{rrQuit();setTimeout(()=>rrStart(LIBK.puk,ph),300)},zero,"Auf den Knien probieren","0 eintragen");
+    return ask("<b>Wirklich 0?</b><br>Das ist völlig okay – dann tragen wir 0 ein.",zero,()=>{rrQuit()},"0 eintragen","Nochmal versuchen")}
   if(!v){$("rrT").textContent="0";$("rrB").innerHTML='<button class="rrb sec" id="rrQ">Schließen</button>';$("rrQ").onclick=rrQuit;return}
   const isRec=!old||v>old.b,isFirst=!old,t0=tier(x,old&&old.b),t1=tier(x,v),sec=x.m==="h"?v:x.m==="r60"?60:Math.min(RX(RR.el),600);
   rec[x.id]={b:isRec?v:old.b,bd:isRec?t:old.bd,f:old?old.f:v,fd:old?old.fd:t,n:(old?old.n:0)+1,t:(old?old.t||0:0)+sec,h:[...((old&&old.h)||[]),[t,v]].slice(-8)};
