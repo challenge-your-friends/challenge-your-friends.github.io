@@ -127,6 +127,7 @@ select.txt{appearance:auto}
   <div id="tab-train">
   <div id="whoBox"></div>
   <button class="wbtn today" id="bToday"><b id="bTodayT">▶ Heutiges Workout starten</b><span id="bTodayS"></span></button>
+  <button class="wbtn today ch" id="bNach" style="display:none;padding:14px 18px"><b id="bNachT" style="font-size:18px">↺ Gestern nachholen</b><span id="bNachS"></span></button>
   <div class="lvl" id="lvl"></div>
   <div class="note" id="lvlNote" style="margin:0 0 14px">Leicht = kürzere Haltezeiten, 1 Punkt weniger · auch mitten im Workout umschaltbar</div>
   <div id="bossBox2"></div>
@@ -545,7 +546,7 @@ function renderMenu(){
   if($("svBan"))$("svBan").onclick=svOpen;
   {NEXT=nextUp();const bt=$("bToday");bt.className="wbtn today"+(NEXT.k==="c"?" ch":NEXT.fin?" fin":"");
   if(NEXT.k==="w")todayW=NEXT.w;$("bTodayT").textContent=NEXT.lab;$("bTodayS").textContent=NEXT.sub;
-  $("lvl").style.display=$("lvlNote").style.display=NEXT.k==="w"&&!NEXT.fin?"":"none";}
+  $("lvl").style.display=$("lvlNote").style.display=NEXT.k==="w"&&!NEXT.fin?"":"none";nhPaint();}
   {const el=$("lvl");el.innerHTML="";[0,1].forEach(v=>{const c=document.createElement("button");c.className="chip"+(v===easy?" on":"");c.textContent=v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)";c.onclick=()=>{easy=v;renderMenu()};el.appendChild(c)})}
   $("wkPlan").textContent="Diese Woche: Mo "+planFor(weekKey(t))+" · Mi "+planFor(addDays(weekKey(t),2))+" · Fr "+planFor(addDays(weekKey(t),4))+" (A und B wechseln jede Woche) · Di, Do, Sa = Kurztag";
   // Kalender
@@ -579,15 +580,33 @@ let NEXT=null;
 function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
   const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · Handtuch":"")+" · antippen für die Übersicht"},extra||{});
   const cs=todaysChal(),dc=cs[0],wc=cs[1],E=k=>state.ch&&state.ch[k],ok=k=>!!(E(k)&&!E(k).failed);
-  const cDay=!ok(dc.id)?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
-  const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:mk?{k:"c",c:mk,lab:"↺ Wochen-Challenge: gestern nachholen",sub:mk.n+" – heute nochmal machen"}:null;
+  const cDay=!ok(dc.id)&&!dc.so?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
+  const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:null;
   if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min.");
-  if(tDone&&yMiss)return wo(planFor(y)||"K","↺ Gestern nachholen · {m} Min. (+4 zurück)");
   if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"Wunsch-Workout, mind. 6 Min. · danach noch eins = +1"};
   if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"Bis zu 10 Übungen frei wählen · freiwillig – die 🔥-Serie reißt nicht"};
   if(cDay)return cDay;if(cWeek)return cWeek;
   if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch eine Runde nach Wahl? Zählt nicht doppelt, macht aber stärker."};
   return wo(tw||"K","✅ Alles erledigt für heute",{fin:1,sub:"Stark! Extra-Runde? Zählt nicht doppelt, macht aber stärker."})}
+// ---------- Nachholen: eigener gelber Knopf unter dem Workout, jeder Punkt einzeln wählbar oder weglassbar (2.12.2026) ----------
+function nhList(){const t=todayK(),y=addDays(t,-1),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),tw=planFor(t),L=[];
+  const yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
+  if(yMiss&&tw&&!ls("skipw:"+t,0))L.push({id:"w",lab:"🏋️ Workout von gestern · +4 zurück",sub:tDone?"aus −3 wird +1":"erst das heutige Workout machen – danach zählt das nächste für gestern",ok:tDone,go:()=>overview(planFor(y)||"K")});
+  const dc=todaysChal()[0],ok=k=>state.ch&&state.ch[k]&&!state.ch[k].failed;
+  if(dc.so&&!ok(dc.id))L.push({id:"d",lab:"⚡ Tages-Challenge vom "+parse(dc.id.slice(2)).toLocaleDateString("de-DE",{weekday:"long"})+" · +1",sub:dc.n,ok:true,go:()=>{curChal=dc;W.C={t:dc.n,s:chalSteps(dc)};start("C")}});
+  const mk=mkChal();if(mk&&!ls("skipm:"+t,0))L.push({id:"m",lab:"⚡ Wochen-Challenge von gestern",sub:mk.n+" – damit die Woche noch zählt",ok:true,go:()=>{curChal=mk;W.C={t:mk.n,s:chalSteps(mk)};start("C")}});
+  return L}
+function nhPaint(){const b=$("bNach");if(!b)return;const L=nhList();b.style.display=L.length?"":"none";if(!L.length)return;
+  $("bNachT").textContent="↺ Verpasstes nachholen ("+L.length+")";$("bNachS").textContent=L.map(x=>x.lab.split(" · ")[0].replace(/^\S+ /,"")).join(" · ")+" · freiwillig";b.onclick=nhOpen}
+function nhOpen(){let el=$("nhM");if(!el){el=document.createElement("div");el.id="nhM";el.style.cssText="display:none;position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px";document.body.appendChild(el)}
+  const L=nhList();if(!L.length){el.style.display="none";return}
+  el.innerHTML='<div class="card" style="max-width:400px;width:100%;max-height:90vh;overflow-y:auto"><h2 style="margin:0 0 4px;font-size:20px">↺ Verpasstes nachholen</h2><div class="note" style="margin-bottom:6px">Alles freiwillig – such dir aus, was du machen willst. Weglassen kostet nichts extra.</div>'
+    +L.map(x=>'<div style="background:#2a2e37;border-radius:12px;padding:12px;margin-top:8px"><b>'+x.lab+'</b><div style="font-size:13px;color:var(--mut);margin:3px 0 8px">'+x.sub+'</div>'
+      +'<button data-g="'+x.id+'" '+(x.ok?'':'disabled')+' style="width:auto;padding:8px 14px;margin-right:6px">▶ Machen</button><a class="undo" style="display:inline" data-s="'+x.id+'">Weglassen</a></div>').join("")
+    +'<button id="nhX" style="margin-top:12px;background:#2a2e37;color:#fff">Schließen</button></div>';
+  el.style.display="flex";$("nhX").onclick=()=>{el.style.display="none"};
+  el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.g);el.style.display="none";x.go()});
+  el.querySelectorAll("[data-s]").forEach(a=>a.onclick=()=>{const id=a.dataset.s,t=todayK();lsSet(id==="w"?"skipw:"+t:id==="m"?"skipm:"+t:"skipd:"+t,1);toast("Weggelassen 👍");renderMenu();nhOpen()})}
 function wMin(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s;let t=25;l.forEach((x,i)=>{t+=x[1]+(i<l.length-1?x[2]:0)});return Math.max(1,Math.round(t/60))}
 function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
   if(W[w].chair)need.push("🪑 stabiler Stuhl oder Hocker");if(W[w].towel)need.push("🧺 normales Handtuch (ca. 50 × 100 cm, Große: Duschtuch)");
@@ -680,7 +699,7 @@ function weeklyFor(w){if(w in WPLAN)return WEEKLY[WPLAN[w]];const n=Math.round((
 function todaysChal(){const t=todayK(),w=weekKey(t);
   const wc={id:"w:"+w,type:"Wochen-Challenge ("+wkLabel(w)+")",...weeklyFor(w)};
   if(parse(t).getDay()===0){const m=soChalMiss();
-    if(m)return [{id:"d:"+m,type:"Tages-Challenge vom "+parse(m).toLocaleDateString("de-DE",{weekday:"long"})+" nachholen",...dailyFor(m),p:1,so:1},wc];
+    if(m&&!ls("skipd:"+t,0))return [{id:"d:"+m,type:"Tages-Challenge vom "+parse(m).toLocaleDateString("de-DE",{weekday:"long"})+" nachholen",...dailyFor(m),p:1,so:1},wc];
     return [{id:"d:"+t,type:"Sonntags-Extra",...dailyFor(t),p:1},wc]}
   return [{id:"d:"+t,type:"Tages-Challenge",...dailyFor(t)},wc]}
 // Sonntag: erste verpasste Tages-Challenge der Woche (wenn heute noch keine nachgeholt wurde)
@@ -702,7 +721,7 @@ function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.c
    +'<div class="note" style="margin-top:8px">'+EGGB.map(x=>(n>=x.n?x.ic:"🔒")+" "+x.n).join(" · ")+'</div></div>';
   const g=$("eggGo");if(g)g.onclick=()=>{curChal=eggChal();W.C={t:curChal.n,s:chalSteps(curChal)};start("C")};
   const u=$("eggU");if(u)u.onclick=()=>undoChal(eggChal())}
-function renderChal(){const t=todayK(),mk=mkChal(),LIST=todaysChal().concat(mk?[mk]:[]);
+function renderChal(){const t=todayK(),mk0=mkChal(),mk=mk0&&!ls("skipm:"+t,0)?mk0:null,LIST=todaysChal().concat(mk?[mk]:[]);
   $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
     if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;
       const wl=wkDays(wk),so=!wkSkip(wk,addDays(wk,6)),WN=["So","Mo","Di","Mi","Do","Fr","Sa"],rg=WN[parse(wl[0]).getDay()]+"–"+WN[parse(wl[wl.length-1]).getDay()];
@@ -710,7 +729,8 @@ function renderChal(){const t=todayK(),mk=mkChal(),LIST=todaysChal().concat(mk?[
     if(c.id[0]==="m"){done=false;info='<p>Gestern verpasst – heute zusätzlich machen, dann zählt der Tag noch.</p>'}
     const lab=done===true?"✅ Geschafft (+"+pt+")":done==="today"?"✅ Heute erledigt – morgen wieder":c.id[0]==="m"?"↺ Gestern nachholen":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
     const undo=(done===true&&E(c.id)&&E(c.id).at===t)||done==="today";
-    return '<div class="chal"><div class="t">'+c.type.toUpperCase()+' · +'+(c.id[0]==="d"?c.p:"4/5")+' PUNKTE</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done?"disabled":"")+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>':'')+'</div>'}).join("");
+    return '<div class="chal"><div class="t">'+c.type.toUpperCase()+' · +'+(c.id[0]==="d"?c.p:"4/5")+' PUNKTE</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done?"disabled":"")+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>':'')+((c.id[0]==="m"||c.so)&&!done?'<a class="undo" data-sk="'+c.id+'">Überspringen – freiwillig, kein Punktabzug</a>':'')+'</div>'}).join("");
+  $("chalBox").querySelectorAll("a[data-sk]").forEach(a=>a.onclick=()=>{lsSet((a.dataset.sk[0]==="m"?"skipm:":"skipd:")+t,1);toast("Übersprungen 👍");renderMenu()});
   $("chalBox").querySelectorAll("a[data-u]").forEach(a=>a.onclick=()=>undoChal(LIST.find(x=>x.id===a.dataset.u)));
   $("chalBox").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const c=LIST.find(x=>x.id===b.dataset.c);curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")});
   renderEgg();
