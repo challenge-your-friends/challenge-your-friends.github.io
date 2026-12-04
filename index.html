@@ -264,6 +264,7 @@ select.txt{appearance:auto}
 <p class="sub">2 Minuten, die über den Januar entscheiden. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
 <div class="card"><label><b>Wärst du im Januar wieder dabei?</b></label><div class="row" id="jsvJan" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card" id="jsvWhyC"><label id="jsvWhyL">Was müsste passieren, damit du im Januar (wieder) dabei bist?</label><textarea id="jsvWhy" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="z. B. weniger Übungen, andere Zeiten, mehr Abwechslung …"></textarea></div>
+<div class="card"><label><b>🏋️ Im Januar planen wir eine Kettlebell-Challenge.</b> Hättest du Bock drauf?</label><p class="note" style="margin:4px 0 8px">Du brauchst eine Kettlebell mit 8–16 kg, je nach Fitnessstand (gibt's ab ca. 20 €). Die Workouts bauen wir passend dazu.</p><div class="row" id="jsvKb" style="flex-wrap:wrap"></div></div>
 <div class="card"><label>Täglich trainieren oder lieber seltener?</label><div class="row" id="jsvRh" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label>Wie ist das tägliche Workout vom Umfang?</label><div class="row" id="jsvAmt" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label>Tages- und Wochen-Challenges?</label><div class="row" id="jsvCh" style="margin-top:8px;flex-wrap:wrap"></div></div>
@@ -1439,17 +1440,17 @@ $("svSend").onclick=async()=>{if(!sv.note&&!sv.geschafft&&!sv.umfang&&!sv.schwer
 const JSV_FROM="2026-12-28",JSV_TO="2027-01-10";
 const jsvOn=()=>!!token&&todayK()>=JSV_FROM&&todayK()<=JSV_TO&&!ls("jsvDone",0);
 const JSV={jan:["✅ Ja","🤔 Vielleicht","❌ Nein"],rh:["Täglich passt gut","Lieber nur Mo · Mi · Fr, dafür 5 Min. länger und alle Muskelgruppen","Egal"],amt:["zu wenig","passt","zu viel"],ch:["genau richtig","zu viele","gerne mehr","mache ich eh nicht"],
-  best:["Ranking & Punkte","Duelle","Challenges","Sprachcoach","Kurze Workouts","Gemeinsam mit Freunden","Rekorde & Zähler"],fr:["Ja","Vielleicht","Nein"],pay:["Ja, ein paar Euro im Monat","Vielleicht","Nein, nur kostenlos"]};
+  best:["Ranking & Punkte","Duelle","Challenges","Sprachcoach","Kurze Workouts","Gemeinsam mit Freunden","Rekorde & Zähler"],fr:["Ja","Vielleicht","Nein"],kb:["Ja, habe schon eine","Ja, ich besorge mir eine","Vielleicht","Nein, lieber ohne Geräte"],pay:["Ja, ein paar Euro im Monat","Vielleicht","Nein, nur kostenlos"]};
 let jsv={};
-function jsvOpen(){if(!token){showLogin();return}jsv={jan:"",rh:"",amt:"",ch:"",note:0,best:[],fr:"",pay:""};
+function jsvOpen(){if(!token){showLogin();return}jsv={jan:"",kb:"",rh:"",amt:"",ch:"",note:0,best:[],fr:"",pay:""};
   const why=()=>{$("jsvWhyL").textContent=jsv.jan==="✅ Ja"?"Was müsste besser werden, damit es im Januar noch mehr Spaß macht?":"Was müsste passieren, damit du im Januar (wieder) dabei bist?"};
-  chips("jsvJan",JSV.jan,"",v=>v,v=>{jsv.jan=v;why()});chips("jsvRh",JSV.rh,"",v=>v,v=>{jsv.rh=v});chips("jsvAmt",JSV.amt,"",v=>v,v=>{jsv.amt=v});chips("jsvCh",JSV.ch,"",v=>v,v=>{jsv.ch=v});
+  chips("jsvJan",JSV.jan,"",v=>v,v=>{jsv.jan=v;why()});chips("jsvKb",JSV.kb,"",v=>v,v=>{jsv.kb=v});chips("jsvRh",JSV.rh,"",v=>v,v=>{jsv.rh=v});chips("jsvAmt",JSV.amt,"",v=>v,v=>{jsv.amt=v});chips("jsvCh",JSV.ch,"",v=>v,v=>{jsv.ch=v});
   chips("jsvNote",[1,2,3,4,5],0,v=>"⭐".repeat(v),v=>{jsv.note=v});multi("jsvBest",JSV.best,jsv.best);chips("jsvFr",JSV.fr,"",v=>v,v=>{jsv.fr=v});chips("jsvPay",JSV.pay,"",v=>v,v=>{jsv.pay=v});
   why();$("jsvWhy").value=ls("jsvW","");$("jsvTxt").value=ls("jsvT","");$("jsvMsg").textContent="";$("jsv").style.display="block";$("jsv").scrollTop=0}
 $("jsvWhy").oninput=()=>lsSet("jsvW",$("jsvWhy").value);$("jsvTxt").oninput=()=>lsSet("jsvT",$("jsvTxt").value);
 $("jsvX").onclick=()=>$("jsv").style.display="none";
 $("jsvSend").onclick=async()=>{if(!jsv.jan){$("jsvMsg").textContent="Bitte zumindest sagen, ob du im Januar dabei wärst.";return}
-  const t="Im Januar dabei: "+jsv.jan+"\nWas müsste passieren / besser werden: "+($("jsvWhy").value.trim()||"–")+"\nRhythmus: "+(jsv.rh||"–")+"\nUmfang täglich: "+(jsv.amt||"–")+"\nChallenges: "+(jsv.ch||"–")+"\nNote: "+(jsv.note?"⭐".repeat(jsv.note)+" ("+jsv.note+"/5)":"–")+"\nAm besten: "+(jsv.best.join(", ")||"–")+"\nFreunde mitbringen: "+(jsv.fr||"–")+"\nFür Extras zahlen: "+(jsv.pay||"–")+"\nÄndern / aufgefallen: "+($("jsvTxt").value.trim()||"–");
+  const t="Im Januar dabei: "+jsv.jan+"\nWas müsste passieren / besser werden: "+($("jsvWhy").value.trim()||"–")+"\nKettlebell-Challenge Januar: "+(jsv.kb||"–")+"\nRhythmus: "+(jsv.rh||"–")+"\nUmfang täglich: "+(jsv.amt||"–")+"\nChallenges: "+(jsv.ch||"–")+"\nNote: "+(jsv.note?"⭐".repeat(jsv.note)+" ("+jsv.note+"/5)":"–")+"\nAm besten: "+(jsv.best.join(", ")||"–")+"\nFreunde mitbringen: "+(jsv.fr||"–")+"\nFür Extras zahlen: "+(jsv.pay||"–")+"\nÄndern / aufgefallen: "+($("jsvTxt").value.trim()||"–");
   if(await fbPost({kind:"januar",text:t},"jsvMsg","jsvSend")){lsSet("jsvDone",1);lsSet("jsvW","");lsSet("jsvT","");$("jsv").style.display="none";renderMenu();
     ask(jsv.jan==="✅ Ja"?"<b>✅ Danke! Du bist im Januar dabei 💪</b><br>Max meldet sich mit allen Infos.":"<b>✅ Danke für dein ehrliches Feedback!</b><br>Max schaut sich alles an.",()=>{},null,"Super","Schließen")}};
 function jsvPop(){const t=todayK();if(!jsvOn()||ls("jsvAsk:"+t,0)||running||(typeof RR!=="undefined"&&RR))return;if(getComputedStyle($("modal")).display!=="none")return;lsSet("jsvAsk:"+t,1);let tries=0;
