@@ -240,10 +240,12 @@ function doPost(e) {
       if (s.u !== r.o.nameKey) return out_({ ok: false, err: 'auth' });
       if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) return out_({ ok: false, err: 'zu schnell' });
       cache.remove('s_' + q.sid);
-      const d = parseData_(r.o), kind = finish_(d, dstr_(r.o.start), s, today_(), !!q.easy);
+      // Es zählt der Tag, an dem gestartet wurde (Start 23:55, fertig 0:10 → zählt für gestern), wenn innerhalb von 3 Std. fertig
+      const tS = Utilities.formatDate(new Date(s.t), 'Europe/Berlin', 'yyyy-MM-dd'), tF = (Date.now() - s.t) < 108e5 ? tS : today_();
+      const d = parseData_(r.o), kind = finish_(d, dstr_(r.o.start), s, tF, !!q.easy);
       // Extra-Sekunden (Plus-Zeit) – entscheiden bei Punktgleichheit; nur wenn das Workout auch entsprechend länger gedauert hat
       const xs = q.easy ? 0 : Math.max(0, Math.min(900, Math.round(+q.xs || 0)));
-      if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = today_(); d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
+      if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = tF; d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
       return out_({ ok: true, kind: kind, data: d });

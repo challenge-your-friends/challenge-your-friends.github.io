@@ -619,7 +619,7 @@ function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly|
 function dayTap(k){return;
   const t=todayK(),y=addDays(t,-1);
   if(k<MYS())return;
-  if(k===t&&!(state.days[t]&&state.days[t].done))ask("Heute ohne Coach trainiert und <b>ehrlich</b> erledigt? Dann abhaken (+1).",()=>markDay("manual"));
+  if(k===t&&!(state.days[t]&&state.days[t].done))ask("Heute ohne Coach trainiert und <b>ehrlich</b> erledigt? Dann abhaken (+1).",()=>{RUN_D=null;markDay("manual")});
   else if(k===y&&compute().log[y]==="miss")ask("Gestern hast du verpasst. Hast du es heute <b>wirklich nachgeholt</b>? (+4 zurück, aus −3 wird +1)",()=>{state.days[y]={done:true,at:t,w:"manual"};afterMark("nach")});
 }
 // Workout abschließen: zuerst heute, dann gestern nachholen
@@ -627,8 +627,11 @@ let soDay="";
 // offener Nachhol-Tag am Sonntag (Datum) oder ""
 function soMiss(){const t=todayK();if(parse(t).getDay()!==0||t<MYS())return "";if(Object.keys(state.days).some(k=>k!==t&&state.days[k]&&state.days[k].done&&state.days[k].at===t))return "";const L=compute().log;for(let i=1;i<=6;i++){const k=addDays(t,-i);if(k<MYS())break;if(L[k]==="miss")return k}return ""}
 const wdName=k=>parse(k).toLocaleDateString("de-DE",{weekday:"long"});
+// Es zählt der Tag, an dem das Workout gestartet wurde (z. B. Start 23:55, fertig 0:10 → zählt für gestern), max. 3 Std.
+let RUN_D=null,RUN_T=0;
+const runDay=()=>RUN_D&&RUN_D<todayK()&&Date.now()-RUN_T<108e5?RUN_D:todayK();
 function markDay(w){
-  const t=todayK(),y=addDays(t,-1);
+  const t=runDay(),y=addDays(t,-1);
   if(t<MYS()){afterMark(null);return}
   const D=()=>easy?{done:true,at:t,w,e:1}:{done:true,at:t,w};
   // Sonntag = Nachhol-Tag: das erste Workout holt einen verpassten Tag der Woche nach (aus −3 wird +1), nur einer pro Sonntag
@@ -742,7 +745,7 @@ function undoGo(c,retry){{const t=todayK();state.ch=state.ch||{};
   else{state.ch["wd:"+t]={p:0,at:t,failed:true};if(state.ch[c.id]&&state.ch[c.id].at===t&&parse(t).getDay()!==0)state.ch[c.id]={p:0,n:c.n,at:t,failed:true}}
   save();renderMenu();$("done").style.display="none";$("menu").style.display="block";
   if(retry){setTimeout(()=>{curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")},300)}}}
-function chalDone(){const c=curChal,t=todayK();state.ch=state.ch||{};let txt;
+function chalDone(){const c=curChal,t=runDay();state.ch=state.ch||{};let txt;
   if(c.id[0]==="e"){const n0=eggCount(state.ch);state.ch[c.id]={p:0,n:c.n,at:t};const n=eggCount(state.ch),b=EGGB.find(x=>x.n===n&&n>n0);
     txt="🤪 2 Min. Plank – einfach so. Tag <b>"+n+"</b>. Keine Punkte, aber Respekt."+(b?'<br><span style="font-size:20px">'+b.ic+'</span> <b>Neues Abzeichen: '+b.t+'</b>':'');
     return Object.assign(afterMark("chal"),{txt,egg:b})}
@@ -1165,7 +1168,7 @@ function offMid(k){if(!running)return;paused=true;musOn(false);say([],true);$("b
 async function start(k,np){
   const needNet=!!(API_URL&&token&&k!=="X");
   if(needNet&&!np&&navigator.onLine===false){ask(OFFTXT,()=>start(k),()=>start(k,true),"Nochmal versuchen","Ohne Punkte trainieren");return}
-  curW=k;noPts=!!np;
+  curW=k;noPts=!!np;RUN_D=todayK();RUN_T=Date.now();
   const p=unlockAudio();
   steps=build(k);idx=0;usedL={};sidV=undefined;sidP=(needNet&&!np)?beginSess(k):null;if(sidP){const my=sidP;my.then(sid=>{if(sidP===my){sidV=sid;saveRun()}if(sidP===my&&running&&sid==="")offMid(k)})}
   $("bEasy").style.display=isPlan(k)&&!easy?"block":"none";$("bPause").textContent="Pause";$("bStop").textContent=k==="C"?"❌ Nicht geschafft":"Stopp";running=true;paused=false;
