@@ -728,7 +728,7 @@ function rxList_(rows) {
 }
 
 // Feedback-Button & Umfrage: landet in der Tabelle (Blatt "Feedback") und als Mail bei Max (Antworten gehen direkt an die Person)
-const FB_KIND = { frage: '❓ Frage', idee: '💡 Idee', problem: '🐞 Problem', lob: '👍 Lob', umfrage: '📝 Umfrage Testphase' };
+const FB_KIND = { frage: '❓ Frage', idee: '💡 Idee', problem: '🐞 Problem', lob: '👍 Lob', umfrage: '📝 Umfrage Testphase', januar: '🗓️ Feedback Dezember / Januar' };
 function feedback_(o, q) {
   const kind = FB_KIND[q.kind] ? q.kind : 'idee';
   const text = String(q.text || '').trim().slice(0, 2000);

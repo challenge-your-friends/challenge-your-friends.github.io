@@ -259,6 +259,22 @@ select.txt{appearance:auto}
 <div id="svMsg" style="font-size:14px;min-height:20px;margin-bottom:8px;color:var(--mut)"></div>
 <button class="wbtn" id="svSend" style="text-align:center;background:var(--acc);color:#000"><b>Umfrage absenden</b></button>
 </div></div>
+<div id="jsv" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:9"><div style="max-width:480px;margin:0 auto">
+<div class="row" style="justify-content:space-between"><h1>🗓️ Feedback Dezember</h1><button class="chip" id="jsvX">Später ✕</button></div>
+<p class="sub">2 Minuten, die über den Januar entscheiden. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
+<div class="card"><label><b>Wärst du im Januar wieder dabei?</b></label><div class="row" id="jsvJan" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card" id="jsvWhyC"><label id="jsvWhyL">Was müsste passieren, damit du im Januar (wieder) dabei bist?</label><textarea id="jsvWhy" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="z. B. weniger Übungen, andere Zeiten, mehr Abwechslung …"></textarea></div>
+<div class="card"><label>Täglich trainieren oder lieber seltener?</label><div class="row" id="jsvRh" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Wie ist das tägliche Workout vom Umfang?</label><div class="row" id="jsvAmt" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Tages- und Wochen-Challenges?</label><div class="row" id="jsvCh" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Wie gefällt dir die App insgesamt?</label><div class="row" id="jsvNote" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Was fandest du am besten?</label><div class="row" id="jsvBest" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Würdest du Freunde oder Familie mitbringen?</label><div class="row" id="jsvFr" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Würdest du für Extras zahlen? (z. B. persönlicher Trainingsplan, der sich jede Woche an dich anpasst)</label><div class="row" id="jsvPay" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Was würdest du an der App ändern? Was ist dir sonst aufgefallen?</label><textarea id="jsvTxt" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="Was nervt, was fehlt, was war super …"></textarea></div>
+<div id="jsvMsg" style="font-size:14px;min-height:20px;margin-bottom:8px;color:var(--mut)"></div>
+<button class="wbtn" id="jsvSend" style="text-align:center;background:var(--acc);color:#000"><b>Feedback absenden</b></button>
+</div></div>
 <div id="pv" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto">
 <div class="row" style="justify-content:space-between"><h1>🔒 Meine Werte</h1><button class="chip" id="pvX">Schließen ✕</button></div>
 <p class="sub">Privat – andere Teilnehmer sehen das nie. Wird gesichert und kommt bei jeder Anmeldung zurück. Alles freiwillig.</p>
@@ -542,7 +558,8 @@ function renderMenu(){
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
   let svb=(t>="2026-11-30"&&t<="2026-12-07"&&!ls("svDone",0))?'<div class="banner info" id="svBan" style="cursor:pointer">📝 <b>Kurze Umfrage zur Testphase</b> (2 Min.) – welche Übungen sind zu schwer, zu leicht? Hier antippen.</div>':"";
   const showB=t<CH_START||cls==="bad"||XMAS(t)||OLD_SITE;
-  $("banners").innerHTML=(showB?'<div class="banner '+cls+'">'+b+'</div>':'')+svb;
+  const jsvb=jsvOn()?'<button class="wbtn today ch" id="jsvBan" style="padding:14px 18px"><b style="font-size:18px">🗓️ Feedback geben – bist du im Januar dabei?</b><span>2 Minuten · hilft enorm, Danke!</span></button>':"";
+  $("banners").innerHTML=jsvb+(showB?'<div class="banner '+cls+'">'+b+'</div>':'')+svb;if($("jsvBan"))$("jsvBan").onclick=jsvOpen;jsvPop();
   if($("svBan"))$("svBan").onclick=svOpen;
   {NEXT=nextUp();const bt=$("bToday");bt.className="wbtn today"+(NEXT.k==="c"?" ch":NEXT.fin?" fin":"");
   if(NEXT.k==="w")todayW=NEXT.w;$("bTodayT").textContent=NEXT.lab;$("bTodayS").textContent=NEXT.sub;
@@ -1417,6 +1434,26 @@ $("fbSv").onclick=svOpen;
 $("svX").onclick=()=>$("sv").style.display="none";
 $("svSend").onclick=async()=>{if(!sv.note&&!sv.geschafft&&!sv.umfang&&!sv.schwer.length&&!sv.leicht.length&&!$("svTxt").value.trim()){$("svMsg").textContent="Bitte mindestens eine Frage beantworten.";return}
   if(await fbPost({kind:"umfrage",survey:Object.assign({},sv,{app:$("svTxt").value.trim()})},"svMsg","svSend")){lsSet("svDone",1);$("sv").style.display="none";renderMenu();ask("<b>✅ Danke fürs Mitmachen!</b><br>Deine Antworten sind bei Max. Am 1.12. geht's los – zieh durch! 💪",()=>{},null,"Super","Schließen")}};
+
+// ---------- Abschluss-Feedback Dezember / Januar-Frage: ab 28.12. Banner + einmal täglich Pop-up, bis ausgefüllt ----------
+const JSV_FROM="2026-12-28",JSV_TO="2027-01-10";
+const jsvOn=()=>!!token&&todayK()>=JSV_FROM&&todayK()<=JSV_TO&&!ls("jsvDone",0);
+const JSV={jan:["✅ Ja","🤔 Vielleicht","❌ Nein"],rh:["Täglich passt gut","Lieber nur Mo · Mi · Fr, dafür 5 Min. länger und alle Muskelgruppen","Egal"],amt:["zu wenig","passt","zu viel"],ch:["genau richtig","zu viele","gerne mehr","mache ich eh nicht"],
+  best:["Ranking & Punkte","Duelle","Challenges","Sprachcoach","Kurze Workouts","Gemeinsam mit Freunden","Rekorde & Zähler"],fr:["Ja","Vielleicht","Nein"],pay:["Ja, ein paar Euro im Monat","Vielleicht","Nein, nur kostenlos"]};
+let jsv={};
+function jsvOpen(){if(!token){showLogin();return}jsv={jan:"",rh:"",amt:"",ch:"",note:0,best:[],fr:"",pay:""};
+  const why=()=>{$("jsvWhyL").textContent=jsv.jan==="✅ Ja"?"Was müsste besser werden, damit es im Januar noch mehr Spaß macht?":"Was müsste passieren, damit du im Januar (wieder) dabei bist?"};
+  chips("jsvJan",JSV.jan,"",v=>v,v=>{jsv.jan=v;why()});chips("jsvRh",JSV.rh,"",v=>v,v=>{jsv.rh=v});chips("jsvAmt",JSV.amt,"",v=>v,v=>{jsv.amt=v});chips("jsvCh",JSV.ch,"",v=>v,v=>{jsv.ch=v});
+  chips("jsvNote",[1,2,3,4,5],0,v=>"⭐".repeat(v),v=>{jsv.note=v});multi("jsvBest",JSV.best,jsv.best);chips("jsvFr",JSV.fr,"",v=>v,v=>{jsv.fr=v});chips("jsvPay",JSV.pay,"",v=>v,v=>{jsv.pay=v});
+  why();$("jsvWhy").value=ls("jsvW","");$("jsvTxt").value=ls("jsvT","");$("jsvMsg").textContent="";$("jsv").style.display="block";$("jsv").scrollTop=0}
+$("jsvWhy").oninput=()=>lsSet("jsvW",$("jsvWhy").value);$("jsvTxt").oninput=()=>lsSet("jsvT",$("jsvTxt").value);
+$("jsvX").onclick=()=>$("jsv").style.display="none";
+$("jsvSend").onclick=async()=>{if(!jsv.jan){$("jsvMsg").textContent="Bitte zumindest sagen, ob du im Januar dabei wärst.";return}
+  const t="Im Januar dabei: "+jsv.jan+"\nWas müsste passieren / besser werden: "+($("jsvWhy").value.trim()||"–")+"\nRhythmus: "+(jsv.rh||"–")+"\nUmfang täglich: "+(jsv.amt||"–")+"\nChallenges: "+(jsv.ch||"–")+"\nNote: "+(jsv.note?"⭐".repeat(jsv.note)+" ("+jsv.note+"/5)":"–")+"\nAm besten: "+(jsv.best.join(", ")||"–")+"\nFreunde mitbringen: "+(jsv.fr||"–")+"\nFür Extras zahlen: "+(jsv.pay||"–")+"\nÄndern / aufgefallen: "+($("jsvTxt").value.trim()||"–");
+  if(await fbPost({kind:"januar",text:t},"jsvMsg","jsvSend")){lsSet("jsvDone",1);lsSet("jsvW","");lsSet("jsvT","");$("jsv").style.display="none";renderMenu();
+    ask(jsv.jan==="✅ Ja"?"<b>✅ Danke! Du bist im Januar dabei 💪</b><br>Max meldet sich mit allen Infos.":"<b>✅ Danke für dein ehrliches Feedback!</b><br>Max schaut sich alles an.",()=>{},null,"Super","Schließen")}};
+function jsvPop(){const t=todayK();if(!jsvOn()||ls("jsvAsk:"+t,0)||running||(typeof RR!=="undefined"&&RR))return;if(getComputedStyle($("modal")).display!=="none")return;lsSet("jsvAsk:"+t,1);let tries=0;
+  const go=()=>{if(running||getComputedStyle($("modal")).display!=="none"){if(++tries<40)setTimeout(go,3000);return}ask("🗓️ <b>Der Dezember ist fast geschafft!</b><br>Wärst du im Januar wieder dabei? Und was sollen wir besser machen?<br><span style=\"font-size:14px\">2 Minuten – hilft enorm. Danke!</span>",jsvOpen,null,"Feedback geben","Später")};setTimeout(go,1500)}
 $("remG").onclick=()=>remGo("g");$("remI").onclick=()=>remGo("i");
 function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,2),mm=v.slice(3,5);let d=new Date();if(d.getDay()===0)d.setDate(d.getDate()+1);
   const ds=key(d).replace(/-/g,""),e=new Date(2000,0,1,+hh,+mm+15),et=String(e.getHours()).padStart(2,"0")+String(e.getMinutes()).padStart(2,"0");
