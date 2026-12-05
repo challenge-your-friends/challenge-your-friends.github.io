@@ -241,10 +241,10 @@ function doPost(e) {
       const r = byToken(q.token);
       if (!r) return out_({ ok: false, err: 'auth' });
       const cache = CacheService.getScriptCache(), raw = cache.get('s_' + q.sid);
-      if (!raw) return out_({ ok: false, err: 'abgelaufen' });
+      if (!raw) { stat_('fin', r.o.name + ' abgelaufen ' + String(q.sid || '-').slice(0, 4)); return out_({ ok: false, err: 'abgelaufen' }); }
       const s = JSON.parse(raw);
       if (s.u !== r.o.nameKey) return out_({ ok: false, err: 'auth' });
-      if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) return out_({ ok: false, err: 'zu schnell' });
+      if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) { stat_('fin', r.o.name + ' zu schnell ' + s.w + ' ' + Math.round((Date.now() - s.t) / 1000) + 's'); return out_({ ok: false, err: 'zu schnell' }); }
       cache.remove('s_' + q.sid);
       // Es zählt der Tag, an dem gestartet wurde (Start 23:55, fertig 0:10 → zählt für gestern), wenn innerhalb von 3 Std. fertig
       const tS = Utilities.formatDate(new Date(s.t), 'Europe/Berlin', 'yyyy-MM-dd'), tF = (Date.now() - s.t) < 108e5 ? tS : today_();

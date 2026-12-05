@@ -171,7 +171,8 @@ const RX=v=>Math.max(0,Math.min(99999,Math.round(+v||0)));
 function recMerge(a,b){const o=Object.assign({},a||{});Object.keys(b||{}).forEach(k=>{const x=o[k],y=b[k];if(!x){o[k]=y;return}if(!y)return;
   const f=(x.fd||"9")<=(y.fd||"9")?x:y,bb=(x.b||0)>=(y.b||0)?x:y,hm={};[...(x.h||[]),...(y.h||[])].forEach(h=>hm[h[0]+"|"+h[1]]=h);
   o[k]={b:bb.b,bd:bb.bd,f:f.f,fd:f.fd,n:Math.max(x.n||0,y.n||0),t:Math.max(x.t||0,y.t||0),h:Object.values(hm).sort((p,q)=>p[0]<q[0]?-1:1).slice(-8)}});return o}
-function tstMerge(a,b){const o=Object.assign({},a||{});Object.keys(b||{}).forEach(k=>{o[k]=Object.assign({},b[k]||{},o[k]||{})});return o}
+// 5.12.2026: Server-Stand gewinnt (Server verliert seit v33 nichts mehr); lokal nur, was der Server noch nicht hat
+function tstMerge(a,b){const o=Object.assign({},a||{});Object.keys(b||{}).forEach(k=>{o[k]=Object.assign({},o[k]||{},b[k]||{})});return o}
 function myRec(){state.ch=state.ch||{};const m=recMerge(ls("rek",{}),state.ch.rec);state.ch.rec=m;return m}
 function myTst(){state.ch=state.ch||{};const m=tstMerge(ls("rekT",{}),state.ch.tst);state.ch.tst=m;return m}
 function rekSave(){lsSet("rek",state.ch.rec||{});lsSet("rekT",state.ch.tst||{});save()}
