@@ -199,8 +199,13 @@ function doPost(e) {
       // Rekorde & Fitness-Test (freiwillig, keine Punkte) – nur Zahlen übernehmen
       const n_ = x => Math.max(0, Math.min(99999, Math.round(+x || 0))), d_ = x => String(x || '').slice(0, 10);
       if (cd.rec && typeof cd.rec === 'object') { const o = {}; Object.keys(cd.rec).slice(0, 80).forEach(k => { const v = cd.rec[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !v) return;
-        o[k] = { b: n_(v.b), bd: d_(v.bd), f: n_(v.f), fd: d_(v.fd), n: n_(v.n), t: n_(v.t), h: (Array.isArray(v.h) ? v.h : []).slice(-8).map(x => [d_(x && x[0]), n_(x && x[1])]) }; }); cur.ch.rec = o; }
-      if (cd.tst && typeof cd.tst === 'object') { const o = {}; ['t0', 't1'].forEach(p => { const v = cd.tst[p]; if (!v) return; const w = { d: d_(v.d), k: v.k ? 1 : 0 }; ['pu', 'plank', 'wallsit', 'hollow'].forEach(e => { if (v[e] !== undefined) w[e] = n_(v[e]); }); o[p] = w; }); cur.ch.tst = o; }
+        o[k] = { b: n_(v.b), bd: d_(v.bd), f: n_(v.f), fd: d_(v.fd), n: n_(v.n), t: n_(v.t), h: (Array.isArray(v.h) ? v.h : []).slice(-8).map(x => [d_(x && x[0]), n_(x && x[1])]) }; });
+        // nie Rekorde verlieren: was der Server hat und das Handy nicht (z. B. Handy-Speicher gelöscht), bleibt; Bestwert = Maximum
+        const R = cur.ch.rec || {}; Object.keys(R).forEach(k => { if (!o[k]) o[k] = R[k]; else if ((+R[k].b || 0) > o[k].b) { o[k].b = +R[k].b; o[k].bd = R[k].bd; } }); cur.ch.rec = o; }
+      if (cd.tst && typeof cd.tst === 'object') { const o = {}; ['t0', 't1'].forEach(p => { const v = cd.tst[p]; if (!v) return; const w = { d: d_(v.d), k: v.k ? 1 : 0 }; ['pu', 'plank', 'wallsit', 'hollow'].forEach(e => { if (v[e] !== undefined) w[e] = n_(v[e]); }); o[p] = w; });
+        // Tests nie löschen; ein vollständiger Starttest (t0) auf dem Server bleibt fest
+        const T0 = cur.ch.tst || {}, full = x => x && ['pu', 'plank', 'wallsit', 'hollow'].every(e => x[e] !== undefined);
+        ['t0', 't1'].forEach(p => { if (T0[p] && (!o[p] || (p === 't0' && full(T0[p])))) o[p] = T0[p]; }); cur.ch.tst = o; }
       // Ausdauer (Joggen/Rad/Schwimmen/Schritte/eigene) – selbst eingetragen, keine Punkte
       if (cd.aus && typeof cd.aus === 'object') { const A = cd.aus, k_ = x => String(x || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), f_ = x => Math.max(0, Math.min(1e6, Math.round((+x || 0) * 1000) / 1000)), mo_ = x => /^\d{4}-\d\d$/.test(String(x || '')) ? String(x) : '';
         const m = {}; Object.keys(A.m || {}).filter(x => /^[a-z0-9]{1,12}\|\d{4}-\d\d$/i.test(x)).slice(-150).forEach(x => m[x] = f_(A.m[x]));
@@ -209,7 +214,8 @@ function doPost(e) {
           l: (Array.isArray(A.l) ? A.l : []).slice(-150).map(e => [k_(e && e[0]), d_(e && e[1]), k_(e && e[2]), f_(e && e[3]), n_(e && e[4])]), m: m, b: bb }; }
       // Tageszähler (Wiederholungen pro Tag, keine Punkte): {übung:{datum:anzahl}}
       if (cd.zl && typeof cd.zl === 'object') { const z = {}; Object.keys(cd.zl).slice(0, 25).forEach(k => { const e = cd.zl[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !e || typeof e !== 'object') return;
-        const o = {}; Object.keys(e).filter(x => okD(x)).sort().slice(-120).forEach(x => { const v = Math.max(0, Math.min(5000, Math.round(+e[x] || 0))); if (v) o[x] = v; }); z[k] = o; }); cur.ch.zl = z; }
+        const o = {}; Object.keys(e).filter(x => okD(x)).sort().slice(-120).forEach(x => { const v = Math.max(0, Math.min(5000, Math.round(+e[x] || 0))); if (v) o[x] = v; }); z[k] = o; });
+        const Z = cur.ch.zl || {}; Object.keys(Z).forEach(k => { if (!z[k] && Z[k] && Object.keys(Z[k]).length) z[k] = Z[k]; }); cur.ch.zl = z; }
       // Meine Werte (Gewicht, Bauch …): nur für den Nutzer selbst, wird in 'list' nie an andere geschickt
       if (d.pv && typeof d.pv === 'object') { const P = d.pv, nm = v => { v = +v; return isFinite(v) && v > 0 && v < 1000 ? Math.round(v * 10) / 10 : null; }, o = {};
         if (P.sex === 'm' || P.sex === 'w' || P.sex === 'd') o.sex = P.sex; ['h', 'w0', 'wz', 'b0', 'p0'].forEach(k => { const v = nm(P[k]); if (v != null) o[k] = v; });

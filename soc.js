@@ -389,7 +389,7 @@ function duCoin(d,ok){duAct({do:"coin",id:d.id,ok:ok?1:0},r=>{if(ok){confetti();
   else duAct({do:"answer",id:D0.d.id,v},r=>{if(r.sieger===state.name){confetti();put("🏆 Du hast das Duell gewonnen"+(r.extra?" – +1 Extrapunkt!":"!"))}else if(r.sieger)put("😤 "+r.sieger+" bleibt vorne ("+duV(D0.d.ex,r.v1)+"). Revanche im Ranking!");else put("🤝 Unentschieden – genau gleich!")})}}
 {const _q=rrQuit;rrQuit=function(){DUEL=null;return _q.apply(this,arguments)}}
 function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,L=window.DU||[];
-  rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r||r.me)return;el.onclick=e=>{if(e.target.closest("button"))return;openProfile(r.name)}});
+  rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r)return;el.style.cursor="pointer";el.onclick=e=>{if(e.target.closest("button"))return;r.me?openPtsHist(r.name):openProfile(r.name)}});
   const W=duWins();rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".dutag").forEach(x=>x.remove());const w=W[r.name];if(!w)return;
     const sm=el.querySelector(".nm small");if(sm)Object.keys(w).forEach(k=>{const t=document.createElement("span");t.className="dutag";t.textContent=(k==="ssp"?"✂️ Schere-Stein-Papier":"⚔️ "+((duX(k)||{}).n||k))+" #"+w[k];sm.after(t)})});
   let card=$("duelCard");if(!card){card=document.createElement("div");card.className="card";card.id="duelCard";const rc=rl.closest(".card");if(rc)rc.after(card);else return}
@@ -475,8 +475,12 @@ function chPop(){const me=state.name;if(!me)return;chBadge();
   const f=CHAT.inc.find(x=>!chAsked[x]);if(f){chAsked[f]=1;ask("👋 <b>"+E(f)+"</b> möchte mit dir befreundet sein – dann könnt ihr euch Nachrichten schreiben.",()=>chAct({do:"acc",who:f},()=>toast("🤝 Ihr seid jetzt Freunde")),null,"Annehmen","Später");return}
   if(chFirst){chFirst=false;const n=chUnreadAll();if(n)toast("💬 "+n+" neue Nachricht"+(n>1?"en":"")+" im Chat")}}
 function chOpenTab(c){const b=document.querySelector('#menu .tabs button[data-t="chat"]');if(c!==undefined)chConv=c;if(b)b.click()}
+function openPtsHist(n){const S=userByName(n);if(!S)return;const el=duOverlay();
+  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1></h1><button class="chip" id="duX">✕</button></div><p class="sub" style="margin:2px 0 10px">Punkte-Verlauf – woher jeder Punkt kommt</p>'+ptsHistHtml(S)+'</div>';
+  el.querySelector("h1").textContent=n;$("duX").onclick=duClose;el.style.display="block";el.scrollTop=0}
 function openProfile(name){if(!token){showLogin();return}const el=duOverlay(),fr=CHAT.fr.includes(name),inc=CHAT.inc.includes(name),out=CHAT.out.includes(name),bl=CHAT.bl.includes(name),on=ONL[name];
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="pfN"></h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:4px 0 14px" id="pfS"></p>'
+   +'<button class="wbtn" id="pfP" style="text-align:center"><b style="margin:0">📊 Punkte-Verlauf</b><span>Woher die Punkte kommen – Tag für Tag</span></button>'
    +'<button class="wbtn" id="pfD" style="text-align:center"><b style="margin:0">⚔️ Herausfordern</b><span>Übung wählen und vorlegen</span></button>'
    +(fr?'<button class="wbtn" id="pfC" style="text-align:center"><b style="margin:0">💬 Nachricht schreiben</b><span>Einzelchat – nur ihr beide</span></button>'
      :bl?'<button class="wbtn" id="pfU" style="text-align:center"><b style="margin:0">🔓 Blockierung aufheben</b><span>Du hast diese Person blockiert</span></button>'
@@ -485,7 +489,7 @@ function openProfile(name){if(!token){showLogin();return}const el=duOverlay(),fr
      :'<button class="wbtn" id="pfF" style="text-align:center"><b style="margin:0">➕ Freund hinzufügen</b><span>Danach könnt ihr euch schreiben</span></button>')
    +'<button class="chip" id="pfG" style="margin-top:10px">💬 Zum Gruppenchat „Alle“</button>'+(fr?' <button class="chip" id="pfR" style="margin-top:10px">Freundschaft beenden</button>':'')+(!bl?' <button class="chip" id="pfB" style="margin-top:10px">🚫 Blockieren</button>':'')+'</div>';
   $("pfN").textContent=name;const r=RK.find(x=>x.name===name);$("pfS").textContent=(r?r.pl+". Platz · "+r.pts+" Punkte":"")+(on?(r?" · ":"")+(on==="run"?"🏋️ trainiert gerade":"🟢 online"):"")+(fr?" · 🤝 Freunde":"");
-  $("duX").onclick=duClose;$("pfD").onclick=()=>{duClose();openDuel(name)};$("pfG").onclick=()=>{duClose();chOpenTab("*")};
+  $("duX").onclick=duClose;$("pfD").onclick=()=>{duClose();openDuel(name)};$("pfP").onclick=()=>openPtsHist(name);$("pfG").onclick=()=>{duClose();chOpenTab("*")};
   const b=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   b("pfC",()=>{duClose();chOpenTab(name)});b("pfF",()=>{duClose();chAct({do:"req",who:name},r=>toast(r.st==="ok"?"🤝 Ihr seid jetzt Freunde":"➕ Anfrage an "+name+" gesendet"))});
   b("pfA",()=>{duClose();chAct({do:"acc",who:name},()=>toast("🤝 Ihr seid jetzt Freunde"))});b("pfU",()=>{duClose();chAct({do:"unblock",who:name},()=>toast("Blockierung aufgehoben"))});

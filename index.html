@@ -519,6 +519,40 @@ function compute(S){
   return {pts,streak,best,total,bonus,log,chp,lost,hard,cb:{on:owed,n:Math.min(streak,3),c:cbC,last:cbLast}};
 }
 
+// ---------- Punkte-Verlauf (gleiche Logik wie compute) – beim Antippen eines Namens im Ranking ----------
+function ptsHist(S){
+  const tt=todayK(),t=tt>CH_END?CH_END:tt;let st0=S.start||START;if(tt>=CH_START&&st0<CH_START)st0=CH_START;
+  const ev=[],add=(k,p,l,c)=>{if(p)ev.push({k,p,l,c})},WN={A:"Workout Tag A",B:"Workout Tag B",K:"Kurztag-Workout",C:"Workout"};
+  let streak=0,weekRun=0,owed=false,cbWk="";
+  for(let k=st0;k<=t;k=addDays(k,1)){
+    const d=(S.days||{})[k],rest=isRest(k),past=k<t;let open=false;
+    if(d&&d.done){const ez=d.e&&S.g!=="w"?1:0,wn=(WN[d.w]||"Workout")+(ez?" (leicht)":"");
+      if(rest)add(k,1,"Sonntags-Workout","w");
+      else if(d.at===k)add(k,(3-ez)*(XMAS(k)?2:1),wn+(XMAS(k)?" · 🎄 doppelt":""),"w");
+      else add(k,1-ez,wn+" – nachgeholt","w");
+      if(!rest){streak++;weekRun++;if(owed&&streak>=3){owed=false;const wk=weekKey(k);if(wk!==cbWk){cbWk=wk;add(k,3,"Comeback (3 Tage in Folge)","b")}}}}
+    else if(!rest){if(past){add(k,-3,"Training verpasst","m");streak=0;weekRun=0;owed=true}else open=true}
+    if(parse(k).getDay()===6){if(weekRun>=6&&!open)add(k,3,"Volle Woche Mo–Sa","b");weekRun=0}
+  }
+  const CN={"d:":"Tages-Challenge","w:":"Wochen-Challenge","e:":"Easter Egg","du":"Duell","g:":"Gruppen-Challenge"};
+  Object.keys(S.ch||{}).forEach(x=>{const c=S.ch[x];if(!c||!c.p||!c.at||c.at<st0||c.at>CH_END)return;
+    const m=x.slice(0,2)==="d:"&&XMAS(c.at)?2:1,ty=CN[x.slice(0,2)]||"Challenge";
+    add(c.at,c.p*m,ty+(c.n&&!/^Duell/.test(c.n)?": "+c.n:c.n?" – "+c.n.replace(/^Duell-Extrapunkt\s*/,""):"")+(m>1?" · 🎄 doppelt":""),x.slice(0,2)==="du"?"d":"c")});
+  return ev.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
+}
+function ptsHistHtml(S){
+  const ev=ptsHist(S),sum=c=>ev.filter(e=>c.includes(e.c)).reduce((s,e)=>s+e.p,0),tot=ev.reduce((s,e)=>s+e.p,0),esc=x=>String(x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const WT=["So","Mo","Di","Mi","Do","Fr","Sa"],f=k=>{const d=parse(k);return WT[d.getDay()]+" "+k.slice(8,10)+"."+k.slice(5,7)+"."};
+  const pp=p=>'<b style="color:'+(p<0?"#ff6b6b":"var(--acc)")+'">'+(p>0?"+":"")+p+'</b>';
+  let h='<div class="note" style="margin:0 0 8px">'+[["w","💪 Workouts"],["c","⚡ Challenges"],["d","⚔️ Duelle"],["b","🎁 Boni"],["m","❌ Verpasst"]].filter(x=>x[0]==="w"||sum(x[0])).map(x=>x[1]+' '+pp(sum(x[0]))).join(' · ')+' = <b>'+tot+' Punkte</b></div>';
+  const days=[...new Set(ev.map(e=>e.k))];
+  h+=days.map(k=>{const es=ev.filter(e=>e.k===k),ds=es.reduce((s,e)=>s+e.p,0);
+    return '<div style="padding:7px 0;border-bottom:1px solid #2a2e37"><div class="row" style="justify-content:space-between"><b>'+f(k)+'</b>'+pp(ds)+'</div>'
+     +es.map(e=>'<div class="row" style="justify-content:space-between;font-size:13px;color:var(--mut)"><span>'+esc(e.l)+'</span><span>'+(e.p>0?"+":"")+e.p+'</span></div>').join("")+'</div>'}).join("")||'<p class="sub">Noch keine Punkte.</p>';
+  return h;
+}
+function userByName(n){const u=(typeof ALLU!=="undefined"?ALLU:[]).find(x=>x.name===n);if(!u)return null;return {days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g}}
+
 // ---------- Meilensteine ----------
 const MS=[
  {id:"w1",ic:"🎬",n:"Erster Schritt",d:"1. Workout",t:s=>s.total>=1,r:"Lob: Der schwerste Teil ist geschafft!"},
@@ -1480,6 +1514,6 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
 <script src="neu.js?v=2"></script>
 <script src="adj.js?v=2"></script>
-<script src="soc.js?v=17"></script>
+<script src="soc.js?v=18"></script>
 </body>
 </html>
