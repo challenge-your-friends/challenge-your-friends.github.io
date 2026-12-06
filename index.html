@@ -189,6 +189,8 @@ select.txt{appearance:auto}
     
     <button id="bStop">Stopp</button>
   </div>
+  <div style="text-align:center;margin-top:10px"><button class="chip" id="bMus">🎵 Eigene Musik</button>
+  </div>
   <button id="bSkip" class="easyb" style="display:none;color:var(--fg)">⏭ Intro überspringen</button>
   <button id="bEasy" class="easyb">Zu schwer? Leichter weitermachen (−1 Punkt)</button>
 </div>
@@ -938,7 +940,7 @@ function musFor(st){const e=EX[st.ex]||{},h=hash(todayK()+(curW||""));if(W[curW]
   let n=0,last="";for(let i=0;i<=idx&&i<steps.length;i++){const x=steps[i];if(x.type!=="work")continue;const f=x.ex.replace(/1?[LR]$/,"");if(f!==last){n++;last=f}}
   return MZ_W[(h+n)%MZ_W.length]}
 function musStart(id){
-  id=id||musWant;if(!ac||!musVol||!MZ_P[id])return;if(mus&&mus.id===id)return;if(mus)musStop();
+  id=id||musWant;if(!ac||!musVol||!MZ_P[id]||ls("extmus",""))return;if(mus&&mus.id===id)return;if(mus)musStop();
   const tr=MZ_T[id],g=ac.createGain();g.gain.value=0;const ch=mzChannel(g),q=60/tr.bpm;let t=ac.currentTime+.08,b=0;
   const me={g,id,tg:(tr.g||1)*.55};
   const sched=()=>{if(mus!==me)return;MZ.d=ch.d;MZ.r=ch.r;while(t<ac.currentTime+1.2){try{MZ_P[id](t,b,q)}catch(e){}t+=4*q;b++}};
@@ -946,7 +948,7 @@ function musStart(id){
 }
 function musOn(on){musTarget=on?1:0;if(on)musStart(musWant);musApply()}
 function musStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.cancelScheduledValues(ac.currentTime);m.g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>m.g.disconnect(),1800)}catch(e){}}
-function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(ls("extmus","")?.6:.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 // ---------- Skizzen ----------
 const G='<line class="g" x1="5" y1="100" x2="195" y2="100"/>';
@@ -1250,7 +1252,8 @@ function enter(){
 }
 function fmtT(x){x=Math.max(0,Math.ceil(x));return Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}
 function render(){$("time").textContent=Math.ceil(remain);$("barf").style.width=(100*(1-remain/total))+"%";
-  let r=Math.max(0,remain);for(let i=idx+1;i<steps.length;i++)r+=steps[i].sec;$("tot").textContent="⏱ Gesamt noch "+fmtT(r)}
+  let r=Math.max(0,remain);for(let i=idx+1;i<steps.length;i++)r+=steps[i].sec;const RW=W[curW]&&W[curW].rounds;let rn="";if(RW){const n=steps.slice(0,idx+1).filter(x=>x.type==="work").length;rn=" · Runde "+Math.min(RW,Math.max(1,Math.ceil((steps[idx].type==="work"?n:n+1)/W[curW].per)))+"/"+RW}
+  $("tot").textContent="⏱ Gesamt noch "+fmtT(r)+rn}
 function once(k,f){if(!said[k]){said[k]=1;f()}}
 // ---------- Schutz: Workout überlebt Neuladen, Zurück-Taste und versehentliches Schließen ----------
 let sidV,lastSave=0;
@@ -1499,6 +1502,27 @@ function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,
   if(/iPad|iPhone|iPod/.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="cyf-erinnerung.ics";document.body.appendChild(a);a.click();a.remove()}
 $("bSkip").onclick=()=>{if(!running||!steps[idx]||steps[idx].type!=="prep")return;remain=Math.min(remain,5);$("bSkip").style.display="none";say(["n_"+steps[idx].ex],true);if(paused)unpause();render();saveRun()};
+
+
+// ---------- Eigene Musik (6.12.2026): Playlist in Spotify & Co. – App-Musik aus, Stimme optional, Piepen immer ----------
+const MAPPS=[["spotify","Spotify","https://open.spotify.com/"],["ytm","YouTube Music","https://music.youtube.com/"],["apple","Apple Music","https://music.apple.com/"],["amazon","Amazon Music","https://music.amazon.de/"],["own","Andere App","" ]];
+let extWait=false;
+function musBtnLbl(){const a=ls("extmus","");const x=MAPPS.find(m=>m[0]===a);$("bMus").textContent=a?"🎵 "+(x?x[1]:"Eigene Musik")+" · ändern":"🎵 Eigene Musik"}
+$("bMus").onclick=()=>{const a=ls("extmus","");
+  $("mTxt").innerHTML='<b>🎵 Eigene Musik</b><br><span style="font-size:14px">Spiel deine Playlist in deiner Musik-App. Die App-Musik geht dann aus, das Piepen bei den letzten 3 Sekunden kommt immer laut über deine Musik.</span>'
+   +'<div style="display:grid;gap:6px;margin:10px 0">'+MAPPS.map(m=>'<button class="chip" data-ma="'+m[0]+'" style="padding:10px;'+(a===m[0]?'border-color:var(--acc);color:var(--acc)':'')+'">'+m[1]+'</button>').join("")+'</div>'
+   +'<div class="row" style="justify-content:center;gap:6px"><button class="chip" data-q="0" style="'+(!quiet?'border-color:var(--acc);color:var(--acc)':'')+'">🗣️ Stimme an</button><button class="chip" data-q="1" style="'+(quiet?'border-color:var(--acc);color:var(--acc)':'')+'">🔕 nur Piepen</button></div>'
+   +(a?'<button class="chip" data-ma="" style="margin-top:10px">🎶 Zurück zur App-Musik</button>':'');
+  $("mYes").textContent="Fertig";$("mNo").textContent="Schließen";$("modal").style.display="flex";const close=()=>{$("modal").style.display="none"};$("mYes").onclick=close;$("mNo").onclick=close;
+  $("mTxt").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{quiet=+b.dataset.q;lsSet("quiet",quiet);$("mTxt").querySelectorAll("[data-q]").forEach(x=>{const on=+x.dataset.q===quiet;x.style.borderColor=on?"var(--acc)":"";x.style.color=on?"var(--acc)":""})});
+  $("mTxt").querySelectorAll("[data-ma]").forEach(b=>b.onclick=()=>{const id=b.dataset.ma,m=MAPPS.find(x=>x[0]===id);lsSet("extmus",id);close();musBtnLbl();
+    if(!id){if(running&&steps[idx]){musWant=musFor(steps[idx]);musStart()}toast("🎶 App-Musik wieder an");return}
+    musStop();if(running&&!paused)pauseNow();extWait=running;
+    if(m&&m[2]){try{window.open(m[2],"_blank")}catch(e){location.href=m[2]}}
+    toast(running?"⏸ Pausiert – Playlist starten und zurück zu CYF kommen":"🎵 Starte deine Playlist – App-Musik ist aus")})};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||!extWait||!running)return;extWait=false;
+  setTimeout(()=>ask("🎵 Läuft deine Musik? Dann geht's weiter.",()=>{if(paused){unpause();saveRun()}},null,"▶ Weiter","Noch nicht"),400)});
+musBtnLbl();
 $("bPause").onclick=()=>{if(!paused){pauseNow();say(["paused"],true)}else{unpause();say(["weiter"],true);saveRun()}};
 $("bStop").onclick=()=>{if(running)confirmStop();else stop()};
 $("bBack").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();window.scrollTo(0,0)};
