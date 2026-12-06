@@ -884,7 +884,8 @@ let vmode=ls("vmode",""),vname=ls("vname",""),voices=[];
 const hasTTS=()=>"speechSynthesis" in window;
 function deVoices(){try{return speechSynthesis.getVoices().filter(v=>/^de/i.test(v.lang))}catch(e){return []}}
 function pickVoice(){return voices.find(v=>v.name===vname)||voices.find(v=>/google/i.test(v.name))||voices[0]||null}
-function useTTS(){return vmode==="tts"&&hasTTS()&&voices.length>0}
+// Eigene Musik: keine Handy-Stimme (die hält Spotify & Co. an), sondern die aufgenommene Stimme über die App – die läuft über die Musik
+function useTTS(){return vmode==="tts"&&hasTTS()&&voices.length>0&&!ls("extmus","")}
 function setupVoice(){
   const upd=()=>{voices=deVoices();vmode=voices.length?"tts":"rec";renderVoice()};
   if(hasTTS()){upd();try{speechSynthesis.onvoiceschanged=upd}catch(e){}}else{vmode="rec";renderVoice()}
@@ -1541,6 +1542,6 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
 <script src="neu.js?v=2"></script>
 <script src="adj.js?v=2"></script>
-<script src="soc.js?v=20"></script>
+<script src="soc.js?v=21"></script>
 </body>
 </html>

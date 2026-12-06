@@ -288,7 +288,7 @@ function chTick(){if(!chQ.length){clearInterval(chT);chT=null;chT0=0;return}
   const txt=(u.length>1?u.slice(0,-1).join(", ")+" und "+u[u.length-1]+" feuern":u[0]+" feuert")+" dich an! Gib alles!";
   if(typeof quiet!=="undefined"&&quiet){try{beep(1500,.15);setTimeout(()=>beep(1800,.2),180)}catch(e){}return}
   try{const v=typeof pickVoice==="function"?pickVoice():null,x=new SpeechSynthesisUtterance(txt);x.lang=v?v.lang:"de-DE";if(v)x.voice=v;x.rate=typeof rate==="number"?rate:1.1;
-    x.onstart=()=>{try{setDuck(true)}catch(e){}};x.onend=x.onerror=()=>{try{setDuck(false)}catch(e){}};speechSynthesis.speak(x)}catch(e){try{beep(1500,.2)}catch(e2){}}}
+    x.onstart=()=>{try{setDuck(true)}catch(e){}};x.onend=x.onerror=()=>{try{setDuck(false)}catch(e){}};if(ls("extmus",""))throw 0;speechSynthesis.speak(x)}catch(e){try{beep(1500,.2)}catch(e2){}}}
 function paintOnline(){const rows=$("rankList")&&$("rankList").querySelectorAll(".rk");if(!rows)return;
   rows.forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".onb,.cheer").forEach(x=>x.remove());const st=ONL[r.name];if(!st)return;
     const b=el.querySelector(".nm b");if(b)b.insertAdjacentHTML("afterend",st==="run"?'<span class="onb" style="color:var(--warn)">🏋️ trainiert gerade</span>':'<span class="onb" style="color:var(--acc)">🟢 online</span>');
