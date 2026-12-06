@@ -1125,11 +1125,11 @@ function exTimes(k){const fam=SKMAP[k],out=[];["A","B","K"].forEach(w=>{const s=
   out.push("<li><b>"+W[w].t+":</b> "+(n>1?n+" × ":"")+secs+" s"+(side?" pro Seite":"")+(rs.length?" · danach "+rs.join(" bzw. ")+" s Pause":" · letzte Übung, danach Schluss")+"</li>")});
   return out.length?'<h4>Dauer im Workout</h4><ul>'+out.join("")+'</ul><p class="note" style="font-size:13px">Leichte Variante: kürzer halten, länger Pause. Extra-Sekunden kommen obendrauf.</p>':""}
 function showDetail(k){const I=INFO[SKMAP[k]],e=EX[k];if(!I)return;
-  $("exdBody").innerHTML='<h2>'+e.n.replace(/ – .*/,"")+'</h2><svg class="sk" id="exdSk" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center">hell = vorderer Arm/Bein · dunkel = hinterer · Nase = Blickrichtung</div>'+
+  $("exdBody").innerHTML='<h2>'+e.n.replace(/ – .*/,"")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><svg class="sk" id="exdSk" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">schräg</div></div><div><svg class="sk" id="exdSk2" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">von der Seite</div></div></div><div class="note" style="text-align:center">grün = rechter Arm/rechtes Bein · blasser = hinten · Nase = Blickrichtung</div>'+
    '<div class="key">💡 '+I.key+'</div>'+exTimes(k)+'<h4>So geht\'s</h4><ol>'+li(I.so)+'</ol><h4>Darauf kommt es an</h4><ul>'+li(I.wi)+'</ul><h4>Typische Fehler</h4><ul>'+li(I.fe)+'</ul>'+(I.lv?'<h4>Varianten</h4><p class="note" style="font-size:14px">'+I.lv+'</p>':'');
   $("exd").style.display="block";$("exd").scrollTop=0;
   cancelAnimationFrame(exdLoop);const P=POSE[SKMAP[k]],t0=performance.now();
-  const f=now=>{if($("exd").style.display==="none")return;const x=loopX(now-t0);$("exdSk").innerHTML=skDraw(P,lerpP(P.s,P.e,x),x>.99);exdLoop=requestAnimationFrame(f)};exdLoop=requestAnimationFrame(f)}
+  const f=now=>{if($("exd").style.display==="none")return;const x=loopX(now-t0);$("exdSk").innerHTML=UBA[k]?ubFrame(k,now):skDraw(P,lerpP(P.s,P.e,x),x>.99);if($("exdSk2"))$("exdSk2").innerHTML=P?(window.skDrawOld||skDraw)(P,lerpP(P.s,P.e,x),x>.99):"";exdLoop=requestAnimationFrame(f)};exdLoop=requestAnimationFrame(f)}
 $("exdX").onclick=$("exdX2").onclick=()=>{$("exd").style.display="none";cancelAnimationFrame(exdLoop)};
 $("runSk").onclick=()=>{const st=steps[idx];if(running&&st)showDetail(st.ex)};
 function singleSec(k){for(const w of ["A","B","K"]){const f=W[w].s.find(x=>x[0]===k);if(f)return f[1]}return 30}
@@ -1535,6 +1535,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 </script>
 <script src="rek.js?v=7"></script>
 <script src="ub3d.js?v=1"></script>
+<script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
