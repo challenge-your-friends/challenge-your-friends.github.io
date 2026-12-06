@@ -378,7 +378,7 @@ const EX={
  tpull:{n:"Handtuch auseinanderziehen",c:"Handtuch schulterbreit vor der Brust greifen und mit voller Kraft auseinanderziehen. Schulterblätter zusammen.",hold:true}
 };
 const W={
- A:{t:"Tag A",chair:true,towel:true,s:[["push",20,45],["wallsit",40,40],["push",20,45],["splitL",30,15],["splitR",30,40],["palms",20,30],["bridge",30,30],["dips",20,40],["bridge1L",25,15],["bridge1R",25,40],["tpull",25,40],["pike",20,35],["revplank",20,40],["plank",60,0]]},
+ A:{t:"Tag A",chair:true,towel:true,s:[["push",20,45],["wallsit",40,40],["push",20,45],["splitL",30,30],["splitR",30,40],["palms",20,30],["bridge",30,30],["dips",20,40],["bridge1L",25,15],["bridge1R",25,40],["tpull",25,40],["pike",20,35],["revplank",20,40],["plank",60,0]]},
  B:{t:"Tag B",towel:true,s:[["burst",5,15],["burst",5,15],["burst",5,15],["burst",5,15],["burst",5,40],["row",30,40],["trow",30,40],["trow",30,40],["yhold",20,30],["wy",20,30],["curl",25,40],["hollow",20,30],["deadbugL",20,10],["deadbugR",20,40],["sideL",25,15],["sideR",25,40],["birddogL",20,10],["birddogR",20,40],["plank",60,0]]},
  K:{t:"Kurztag",s:[["plank",60,20],["squat",30,15],["calf",30,15],["hipL",45,12],["hipR",45,12],["chest",45,0]]}
 };
@@ -710,7 +710,7 @@ const DAILY=[
  {n:"Bridge-Brenner",d:"3 × 45 s Glute Bridge halten, 30 s Pause.",p:2,ex:"bridge",sec:45,sets:3,rest:30},
  {n:"Hollow-Hölle",d:"3 × 20 s Hollow Body, 30 s Pause.",p:2,ex:"hollow",sec:20,sets:3,rest:30},
  {n:"Seitstütz-Duell",d:"3 × 30 s pro Seite, 20 s Pause.",p:2,ex:["sideL","sideR"],sec:30,sets:3,rest:20},
- {n:"Ausfallschritt-Ausdauer",d:"3 × 30 s pro Bein, 20 s Pause.",p:2,ex:["splitL","splitR"],sec:30,sets:3,rest:20},
+ {n:"Ausfallschritt-Ausdauer",d:"3 × 30 s pro Bein, 30 s Pause zwischen den Beinen.",p:2,ex:["splitL","splitR"],sec:30,sets:3,rest:30,mid:30},
  {n:"Y-Halten für den Rücken",d:"3 × 30 s Y-Halten, 30 s Pause.",p:2,ex:"yhold",sec:30,sets:3,rest:30},
  {n:"Wandsitz-Wahnsinn",d:"3 × 45 s Wandsitzen, 30 s Pause.",p:2,ex:"wallsit",sec:45,sets:3,rest:30},
  {n:"Kniebeugen-Keller",d:"3 × 40 s Kniebeuge halten, 30 s Pause.",p:2,ex:"squat",sec:40,sets:3,rest:30},
@@ -739,7 +739,7 @@ function dailyFor(t){const n=DPLAN[t];return DAILY.find(x=>x.n===n)||DAILY[hash(
 function wkSkip(wk,k){return (k<CH_START&&addDays(wk,6)>=CH_START)||k>CH_END}
 function wkDays(wk){const a=[];for(let i=0;i<6;i++){const k=addDays(wk,i);if(!wkSkip(wk,k))a.push(k)}return a}
 function wkLabel(wk){const a=wkDays(wk),W=["So","Mo","Di","Mi","Do","Fr","Sa"],f=W[parse(a[0]).getDay()],l=W[parse(a[a.length-1]).getDay()];return f+"–"+l+(wkSkip(wk,addDays(wk,6))?"":", So = Bonus")}
-function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?10:c.rest)])});return s}
+function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?(c.mid||10):c.rest)])});return s}
 function wdOk(k){const e=state.ch&&state.ch["wd:"+k];return !!(e&&!e.failed)}
 // Wochen-Challenge-Regeln ab 29.11.2026: Mo–Sa Pflicht (+4), Sonntag Bonus (+5). Jeder verpasste Tag ist am Folgetag nachholbar – auch Sonntag am Montag.
 function mkChal(){const t=todayK(),y=addDays(t,-1);if(y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return null;
