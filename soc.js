@@ -265,7 +265,7 @@ loadRank=async function(){try{const r=await api("list");if(r.ok){others=r.users|
 
 // ---------- Online-Status & Anfeuern ----------
 let ONL={},CHEERS=[],pingBusy=false;
-css.textContent+=".onb{font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}.cheer{margin-left:6px;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}#chBan{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--warn);color:#000;font-weight:800;padding:12px 18px;border-radius:16px;z-index:70;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:17px;text-align:center;max-width:90vw;transition:opacity .4s}";
+css.textContent+=".onb{font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}.cheer{margin-left:6px;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}.pdu{margin-left:6px;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}#chBan{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--warn);color:#000;font-weight:800;padding:12px 18px;border-radius:16px;z-index:70;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:17px;text-align:center;max-width:90vw;transition:opacity .4s}";
 async function ping(){if(!token||pingBusy||!navigator.onLine)return;pingBusy=true;
   try{const r=await api("ping",{token,st:running?"run":"app"});if(r&&r.ok){ONL=r.on||{};(r.ch||[]).forEach(gotCheer);paintOnline();chatCv(r.cv)}}catch(e){}pingBusy=false}
 function gotCheer(c){const n=String(c.von||"Jemand");CHEERS.push(n);confetti();
@@ -318,7 +318,7 @@ function ptUsed(n){const wk=weekKey(todayK());return (window.DU||[]).some(d=>d.t
 function ptState(name){const me=RK.find(r=>r.me),him=RK.find(r=>r.name===name);if(!me||!him||name===state.name||me.pts!==him.pts||todayK()>CH_END)return "";
   if(ptUsed(state.name))return "meUsed";if(ptUsed(name))return "himUsed";
   if((window.DU||[]).some(d=>/^(open|req|go|ssp|coin)$/.test(d.st)&&((d.von===name&&d.an===state.name)||(d.an===name&&d.von===state.name))))return "running";return "ok"}
-window.ptState=ptState;window.__rd=()=>renderDuels();
+window.ptState=ptState;window.__rd=()=>renderDuels();window.__po=()=>paintOnline();
 function openDuel(name){if(!token){showLogin();return}if(name===state.name)return;
   const open=(window.DU||[]).find(d=>/^(open|req|go)$/.test(d.st)&&((d.von===name&&d.an===state.name)||(d.an===name&&d.von===state.name)));
   if(open){if(duMyTurn(open))duAccept(open);else toast(open.st==="req"?"⚔️ Anfrage läuft – "+name+" muss erst annehmen":"⚔️ Euer Duell läuft schon – "+name+" ist dran");return}
@@ -398,9 +398,8 @@ function duCoin(d,ok){duAct({do:"coin",id:d.id,ok:ok?1:0},r=>{if(ok){confetti();
 function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,L=window.DU||[];
   rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r)return;el.style.cursor="pointer";el.onclick=e=>{if(e.target.closest("button"))return;r.me?openPtsHist(r.name):openProfile(r.name)}});
   rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];el.querySelectorAll(".pdu").forEach(x=>x.remove());if(!r||r.me||ptState(r.name)!=="ok")return;const nm=el.querySelector(".nm");if(!nm)return;
-    const b=document.createElement("button");b.className="cheer pdu";b.style.cssText="border-color:var(--warn);color:var(--warn)";b.textContent="⚔️ Punkte-Duell +1";b.onclick=e=>{e.stopPropagation();openDuel(r.name)};nm.appendChild(b)});
-  const W=duWins();rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".dutag").forEach(x=>x.remove());const w=W[r.name];if(!w)return;
-    const sm=el.querySelector(".nm small");if(sm)Object.keys(w).forEach(k=>{const t=document.createElement("span");t.className="dutag";t.textContent=(k==="ssp"?"✂️ Schere-Stein-Papier":"⚔️ "+((duX(k)||{}).n||k))+" #"+w[k];sm.after(t)})});
+    const b=document.createElement("button");b.className="pdu";b.textContent="⚔️ Punkte-Duell +1";b.onclick=e=>{e.stopPropagation();openDuel(r.name)};nm.appendChild(b)});
+  rl.querySelectorAll(".dutag").forEach(x=>x.remove()); // Duell-Abzeichen nur noch im Profil (6.12.2026)
   let card=$("duelCard");if(!card){card=document.createElement("div");card.className="card";card.id="duelCard";const rc=rl.closest(".card");if(rc)rc.after(card);else return}
   const mine=me?L.filter(d=>duMyTurn(d)):[],coin=me?L.filter(d=>d.von===me&&d.st==="coin"):[],ssp=me?L.filter(d=>d.st==="ssp"&&((d.von===me&&!d.sv)||(d.an===me&&!d.sa))):[],sspW=me?L.filter(d=>d.st==="ssp"&&((d.von===me&&d.sv)||(d.an===me&&d.sa))):[],wait=me?L.filter(d=>((d.von===me&&d.st==="open")||(d.an===me&&d.st==="coin")||((d.von===me||d.an===me)&&/^(req|go)$/.test(d.st)))&&!duMyTurn(d)):[],done=L.filter(d=>["done","coindone","sspdone","sspcoin"].includes(d.st)).sort((a,b)=>b.z-a.z).slice(0,6);
   const line=d=>{const x=duX(d.ex),n=x?x.n:d.exn;return '<b>'+E(d.von)+'</b> ⚔️ <b>'+E(d.an)+'</b> · '+E(n)+(d.tie?' · 🏅 um 1 Punkt':'')};
@@ -488,7 +487,7 @@ function openPtsHist(n){const S=userByName(n);if(!S)return;const el=duOverlay();
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1></h1><button class="chip" id="duX">✕</button></div><p class="sub" style="margin:2px 0 10px">Punkte-Verlauf – woher jeder Punkt kommt</p>'+ptsHistHtml(S)+'</div>';
   el.querySelector("h1").textContent=n;$("duX").onclick=duClose;el.style.display="block";el.scrollTop=0}
 function openProfile(name){if(!token){showLogin();return}const PS=ptState(name),el=duOverlay(),fr=CHAT.fr.includes(name),inc=CHAT.inc.includes(name),out=CHAT.out.includes(name),bl=CHAT.bl.includes(name),on=ONL[name];
-  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="pfN"></h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:4px 0 14px" id="pfS"></p>'
+  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="pfN"></h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:4px 0 14px" id="pfS"></p><p class="note" style="margin:-8px 0 14px" id="pfW"></p>'
    +'<button class="wbtn" id="pfP" style="text-align:center"><b style="margin:0">📊 Punkte-Verlauf</b><span>Woher die Punkte kommen – Tag für Tag</span></button>'
    +(PS==="ok"?'<button class="wbtn" id="pfD" style="text-align:center;border:1px solid var(--warn)"><b style="margin:0;color:var(--warn)">⚔️ Punkte-Duell um +1 Punkt</b><span>Ihr seid punktgleich – wer gewinnt, zieht vorbei</span></button>'
      :'<button class="wbtn" id="pfD" style="text-align:center"><b style="margin:0">⚔️ Herausfordern – nur Ehre</b><span>'+(PS==="meUsed"?"Ohne Punkte – dein Punkte-Duell für diese Woche ist schon gelaufen":PS==="himUsed"?"Ohne Punkte – "+E(name)+" hatte diese Woche schon ein Punkte-Duell":"Ohne Punkte – um Punkte geht es nur bei Punktgleichstand")+'</span></button>')
@@ -498,7 +497,7 @@ function openProfile(name){if(!token){showLogin();return}const PS=ptState(name),
      :out?'<button class="wbtn" style="text-align:center;opacity:.6"><b style="margin:0">⏳ Anfrage gesendet</b><span>Wartet auf Bestätigung</span></button>'
      :'<button class="wbtn" id="pfF" style="text-align:center"><b style="margin:0">➕ Freund hinzufügen</b><span>Danach könnt ihr euch schreiben</span></button>')
    +'<button class="chip" id="pfG" style="margin-top:10px">💬 Zum Gruppenchat „Alle“</button>'+(fr?' <button class="chip" id="pfR" style="margin-top:10px">Freundschaft beenden</button>':'')+(!bl?' <button class="chip" id="pfB" style="margin-top:10px">🚫 Blockieren</button>':'')+'</div>';
-  $("pfN").textContent=name;const r=RK.find(x=>x.name===name);$("pfS").textContent=(r?r.pl+". Platz · "+r.pts+" Punkte":"")+(on?(r?" · ":"")+(on==="run"?"🏋️ trainiert gerade":"🟢 online"):"")+(fr?" · 🤝 Freunde":"");
+  $("pfN").textContent=name;{const w=duWins()[name]||{},ks=Object.keys(w);$("pfW").textContent=ks.length?"🏅 Duell-Siege: "+ks.map(k=>(k==="ssp"?"✂️ Schere-Stein-Papier":(duX(k)||{}).n||k)+" ×"+w[k]).join(" · "):"";if(!ks.length)$("pfW").remove()}const r=RK.find(x=>x.name===name);$("pfS").textContent=(r?r.pl+". Platz · "+r.pts+" Punkte":"")+(on?(r?" · ":"")+(on==="run"?"🏋️ trainiert gerade":"🟢 online"):"")+(fr?" · 🤝 Freunde":"");
   $("duX").onclick=duClose;$("pfD").onclick=()=>{duClose();openDuel(name)};$("pfP").onclick=()=>openPtsHist(name);$("pfG").onclick=()=>{duClose();chOpenTab("*")};
   const b=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   b("pfC",()=>{duClose();chOpenTab(name)});b("pfF",()=>{duClose();chAct({do:"req",who:name},r=>toast(r.st==="ok"?"🤝 Ihr seid jetzt Freunde":"➕ Anfrage an "+name+" gesendet"))});
