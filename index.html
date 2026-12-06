@@ -1036,10 +1036,10 @@ function poseSvg(p,d,fr,d2,top){const far=fr?null:"#5d7a68";
 function lerpP(a,b,t){const o={h:[a.h[0]+(b.h[0]-a.h[0])*t,a.h[1]+(b.h[1]-a.h[1])*t],f:[a.f[0]+(b.f[0]-a.f[0])*t,a.f[1]+(b.f[1]-a.f[1])*t]};LK.forEach(k=>o[k]=a[k].map((v,j)=>v+(b[k][j]-v)*t));return o}
 function skWrap(x){return '<g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">'+x+'</g>'}
 function skDraw(P,p,showD2){return skWrap(poseSvg(p,P.d,P.fr,showD2?P.d2:"",P.top))}
-function skSvg(k,w){const P=POSE[SKMAP[k]];return skDraw(P,P[w||"e"],w!=="s")}
+function skSvg(k,w){if(typeof UBA!=="undefined"&&UBA[k])return ubFrame(k,0);const P=POSE[SKMAP[k]];return skDraw(P,P[w||"e"],w!=="s")}
 let skAnim=0;
 // In der Pause/Vorbereitung: nächste Übung vormachen, ab 8 s vor Start in der Ausgangsposition warten
-function demoLoop(me){cancelAnimationFrame(skAnim);const P=POSE[SKMAP[me.ex]];$("runSk").innerHTML=skSvg(me.ex,"s");if(!P||remain<=10)return;const t0=performance.now();
+function demoLoop(me){cancelAnimationFrame(skAnim);if(typeof UBA!=="undefined"&&UBA[me.ex]){ubRun($("runSk"),me.ex,()=>steps[idx]!==me);return}const P=POSE[SKMAP[me.ex]];$("runSk").innerHTML=skSvg(me.ex,"s");if(!P||remain<=10)return;const t0=performance.now();
   const f=now=>{if(steps[idx]!==me)return;if(remain<=8){$("runSk").innerHTML=skSvg(me.ex,"s");return}const x=loopX(now-t0);$("runSk").innerHTML=skDraw(P,lerpP(P.s,P.e,x),x>.99);skAnim=requestAnimationFrame(f)};skAnim=requestAnimationFrame(f)}
 function animSk(k,from,to,ms,then){cancelAnimationFrame(skAnim);const P=POSE[SKMAP[k]],t0=performance.now();const f=now=>{const x=Math.min(1,(now-t0)/ms),t=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;$("runSk").innerHTML=skDraw(P,lerpP(P[from],P[to],t),to==="e"&&x>=1);if(x<1)skAnim=requestAnimationFrame(f);else if(then)then()};skAnim=requestAnimationFrame(f)}
 // ---------- Übungs-Erklärungen ----------
@@ -1236,7 +1236,7 @@ function enter(){
   const e=EX[st.ex];
   $("run").className=st.type;$("bSkip").style.display=st.type==="prep"&&st.sec>8?"block":"none";
   $("phase").textContent=st.type==="work"?"JETZT":st.type==="rest"?"PAUSE":"GLEICH GEHT'S LOS";
-  $("ex").textContent=e.n;if(st.type==="work")animSk(st.ex,"s","e",900);else if(st.type==="rest"&&idx>0&&steps[idx-1].type==="work"){const pk=steps[idx-1].ex,me=st;animSk(pk,"e","s",700,()=>setTimeout(()=>{if(steps[idx]===me)demoLoop(me)},500))}else demoLoop(st);$("cue").textContent=e.c;
+  $("ex").textContent=e.n;if(st.type==="work"){if(typeof UBA!=="undefined"&&UBA[st.ex])ubRun($("runSk"),st.ex,()=>steps[idx]!==st||!running);else animSk(st.ex,"s","e",900)}else if(st.type==="rest"&&idx>0&&steps[idx-1].type==="work"&&!(typeof UBA!=="undefined"&&UBA[steps[idx-1].ex])){const pk=steps[idx-1].ex,me=st;animSk(pk,"e","s",700,()=>setTimeout(()=>{if(steps[idx]===me)demoLoop(me)},500))}else demoLoop(st);$("cue").textContent=e.c;
   const works=steps.filter(x=>x.type==="work").length,done=steps.slice(0,idx).filter(x=>x.type==="work").length;
   $("prog").textContent="Übung "+Math.min(done+(st.type==="work"?1:0),works)+" von "+works;
   const nx=steps.slice(idx+1).find(x=>x.type==="work");
@@ -1509,7 +1509,8 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=6"></script>
+<script src="rek.js?v=7"></script>
+<script src="ub3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>

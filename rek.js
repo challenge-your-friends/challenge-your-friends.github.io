@@ -270,7 +270,7 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
   let h="";
   if(rekTab==="t")h=tstHtml(true);
   else if(rekTab==="w")h='<p class="note" style="margin:0 0 10px">Fertige Workouts mit Ansage und eigenem Beat – einfach Handy hinlegen und mitmachen. Freiwillig, zählt noch nicht für Punkte.</p>'+XW.map((w,i)=>'<button class="wbtn" data-xw="'+i+'" style="padding:12px 16px"><b style="font-size:16px;margin:0">▶ '+w.n+' · ca. '+Math.round(xwSec(w)/60)+' Min.</b><span>'+w.d+'</span></button>').join("")
-    +'<div class="rkl">'+XW[0].l.map(k=>'<div><svg class="sk rsk" data-p="'+SKMAP[k]+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>20 s</small></div>').join("")+'</div>';
+    +'<div class="rkl">'+XW[0].l.map(k=>'<div><svg class="sk ubsk" data-ub="'+k+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>20 s · im Takt</small></div>').join("")+'</div>';
   else{if(rekTab==="h")h+='<p class="note" style="margin:0 0 10px">Halten, so lange es sauber geht. Alle 30 s ein Abzeichen.</p>';
     if(rekTab==="r")h+='<p class="note" style="margin:0 0 10px">So viele saubere Wiederholungen wie möglich – ohne Pause. Am Ende eintragen.</p>';
     if(rekTab==="r60")h+='<p class="note" style="margin:0 0 10px">60 Sekunden Vollgas, mitzählen, am Ende eintragen.</p>';
@@ -282,7 +282,8 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
   $("rekBody").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>routStart(ROUT[+b.dataset.r]));
   $("rekBody").querySelectorAll("button[data-xw]").forEach(b=>b.onclick=()=>xwStart(XW[+b.dataset.xw]));
   tstBind($("rekBody"));
-  animAll("#rek .rsk",()=>$("rek").style.display==="none"||$("rekd").style.display==="block"||$("rr").style.display==="block")}
+  animAll("#rek .rsk",()=>$("rek").style.display==="none"||$("rekd").style.display==="block"||$("rr").style.display==="block")
+  if(rekTab==="w"&&typeof ubAll==="function")ubAll("#rek .ubsk",()=>$("rek").style.display==="none"||rekTab!=="w"||$("rr").style.display==="block")}
 function routSteps(r){const s=[];r.l.forEach(id=>stretchSteps(LIBK[id],r.sec||LIBK[id].sec).forEach(x=>s.push(x.slice())));s.forEach((x,i)=>x[2]=i===s.length-1?0:5);return s}
 function routStart(r){W.X={t:r.n,s:routSteps(r),dt:"🧘 "+r.n+" geschafft – zählt nicht für Punkte, aber dein Körper sagt danke."};$("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
 function rekDetail(id){const x=LIBK[id],rec=myRec(),r=rec[id],cr=crowns()[id];
