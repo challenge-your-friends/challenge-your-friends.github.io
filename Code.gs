@@ -507,7 +507,7 @@ function live_(me, q) {
 
 // ---------- Duelle (Blatt "Duelle") ----------
 // Wer herausfordert, legt vor. Der Gegner hat 24 Std. zum Kontern. Höherer Wert gewinnt, gleicher Wert = unentschieden.
-// Sind beide punktgleich, geht es um +1 Extrapunkt (1× pro Woche pro Paar). Ablehnen geht; beim Punkt-Duell kann man stattdessen einen Münzwurf vorschlagen, dem der Herausforderer zustimmen muss.
+// Sind beide punktgleich, geht es um +1 Extrapunkt (je Spieler 1× pro Woche). Ablehnen geht; beim Punkt-Duell kann man stattdessen einen Münzwurf vorschlagen, dem der Herausforderer zustimmen muss.
 const DU_H = ['id', 'zeit', 'von', 'vonName', 'an', 'anName', 'ex', 'exName', 'art', 'v1', 'v2', 'status', 'sieger', 'extra', 'woche', 'fertig', 'sspAn', 'sspVon', 'runde'];
 const SSP_ = { s: 'Schere', t: 'Stein', p: 'Papier' }, SSP_WIN_ = { s: 'p', t: 's', p: 't' };
 function duSheet_() {
@@ -556,7 +556,9 @@ function duel_(r, rows, sh, q) {
     if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
     if (D.filter(x => /^(open|req|go)$/.test(x.status) && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
     const wk = 'w' + weekKey_(t), pa = compute_(me, t).pts, pb = compute_(o.o, t).pts;
-    const tie = pa === pb && !D.some(x => +x.extra && x.woche === wk && x.status !== 'expired' && pair(x, mk, to));
+    // 6.12.2026: je Spieler nur 1 Punkte-Duell pro Woche (abgelaufene/abgelehnte zählen nicht)
+    const used = k => D.some(x => +x.extra && x.woche === wk && !/^(expired|declined)$/.test(x.status) && (x.von === k || x.an === k));
+    const tie = pa === pb && !used(mk) && !used(to);
     const id = Utilities.getUuid().slice(0, 8);
     s.appendRow([id, new Date(), mk, me.name, to, o.o.name, ex, exn, art, '', '', 'req', '', tie ? 1 : 0, wk, '']);
     return { ok: true, id: id, tie: tie };
