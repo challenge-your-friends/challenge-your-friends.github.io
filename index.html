@@ -948,7 +948,7 @@ function musStart(id){
 }
 function musOn(on){musTarget=on?1:0;if(on)musStart(musWant);musApply()}
 function musStop(){if(!mus)return;const m=mus;mus=null;clearInterval(m.iv);try{m.g.gain.cancelScheduledValues(ac.currentTime);m.g.gain.setTargetAtTime(0,ac.currentTime,.25);setTimeout(()=>m.g.disconnect(),1800)}catch(e){}}
-function beep(f,d){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(ls("extmus","")?.6:.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function beep(f,d){try{if(!ac)return;if(mus){setDuck(true);clearTimeout(beep.t);beep.t=setTimeout(()=>{try{if(!speechSynthesis.speaking)setDuck(false)}catch(e){setDuck(false)}},d*1000+350)}const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
 // ---------- Skizzen ----------
 const G='<line class="g" x1="5" y1="100" x2="195" y2="100"/>';
