@@ -339,7 +339,7 @@ select.txt{appearance:auto}
 
 <script src="config.js"></script>
 <script src="vox.js?v=1"></script>
-<script src="mus.js?v=2"></script>
+<script src="mus.js?v=3"></script>
 <script>
 // ---------- Übungen ----------
 const EX={
@@ -931,7 +931,7 @@ function musLevel(){return musTarget*musVol*(duck?.35:1)*(mus&&mus.tg||.55)}
 function musApply(){if(mus&&ac){const g=mus.g.gain;g.cancelScheduledValues(ac.currentTime);g.setTargetAtTime(musLevel(),ac.currentTime,.4)}}
 function setDuck(d){if(duck!==d){duck=d;musApply()}}
 // Welcher Track? Challenge = harter Beat, Dehnen = ruhig, Burst = Drum & Bass, sonst wechselt der Beat mit jeder neuen Übung (beide Seiten/Sätze behalten ihn)
-function musFor(st){const e=EX[st.ex]||{},h=hash(todayK()+(curW||""));
+function musFor(st){const e=EX[st.ex]||{},h=hash(todayK()+(curW||""));if(W[curW]&&W[curW].mus)return W[curW].mus;
   if(curW==="C")return curChal&&curChal.id[0]==="e"?"gipfel":MZ_C[h%MZ_C.length];
   if(st.ex==="burst")return "adrenalin";
   if(!e.hold)return MZ_S[h%MZ_S.length];
@@ -1161,6 +1161,7 @@ function fitSpeech(s,from){
   for(let i=from||0;i<s.length;i++){const st=s[i];
     if(st.type==="prep"){st.sec=Math.max(15,Math.ceil(estSec(introKeys(curW,st.ex))+4.5));continue}
     if(st.type!=="rest")continue;
+    if(W[curW]&&W[curW].tight&&st.sec<15){st.cue=false;continue} // 20 s an / 10 s Pause: Pausen nicht verlängern
     if(st.cue===undefined)st.cue=st.sec>=15&&!(i>0&&s[i-1].ex===st.ex);
     // Ansage muss fertig sein, bevor "Gleich geht's los" (bei 7 s) bzw. der 3-2-1-Countdown kommt
     const need=estSec(restKeys(st,STOPMAX))+.5;
@@ -1508,7 +1509,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=5"></script>
+<script src="rek.js?v=6"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>

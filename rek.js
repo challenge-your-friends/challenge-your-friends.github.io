@@ -90,6 +90,11 @@ const RPOSE={
  RPOSE.sqj={s:C(SQ.s),e:C(SQ.e),seq:[[sqDn,650,"Kniebeuge"],[sqSt,260,""],[C(sqUp),240,""],[C(sqSt),240,""],[C(sqDn),350,"weich landen"]]};
  const base=C(PU.s),tapR=C(PU.s),tapL=C(PU.s);tapR.a=[150,58,138,72,146,60];tapL.a2=[146,59,136,72,148,60];
  RPOSE.taps.seq=[[C(base),400,""],[tapR,450,"rechte Hand"],[C(base),400,""],[tapL,450,"linke Hand"]];}
+// 6.12.2026: Plank Jacks (hoher Stütz, Beine springen auf/zu) und Plank Walk-up (Unterarm ↔ Hände)
+RPOSE.pj={s:{h:[164,50],f:[.55,.83],t:[150,58,96,70],a:[150,58,151,78,152,99],a2:[146,59,147,79,148,99],g:[96,70,66,82,37,93,34,99],g2:[96,70,66,82,37,93,34,99]},
+  e:{h:[164,47],f:[.55,.83],t:[150,55,96,64],a:[150,55,151,77,152,99],a2:[146,56,147,78,148,99],g:[96,64,70,80,44,94,40,99],g2:[96,64,60,84,26,95,22,99]}};
+RPOSE.pw={s:{h:[164,90],f:[.4,.9],t:[150,94,95,96],a:[150,94,150,98,172,98],a2:[146,95,146,98,168,98],g:[95,96,65,97,36,97,33,99],g2:[95,96,63,97,34,97,31,99]},
+  e:{h:[164,50],f:[.55,.83],t:[150,58,96,70],a:[150,58,151,78,152,99],a2:[146,59,147,79,148,99],g:[96,70,66,82,37,93,34,99],g2:[96,70,64,83,35,94,32,99]}};
 Object.assign(POSE,RPOSE);
 Object.assign(POSE,RPOSE);
 // ---------- Katalog: Rekorde & Dehnen (freiwillig, keine Punkte) ----------
@@ -165,6 +170,22 @@ LIB.filter(x=>x.m==="s"&&!x.ex).forEach(x=>{
 const stretchSteps=(x,sec)=>{sec=sec||x.sec;const ks=x.ex||(x.sd?[x.id+"L",x.id+"R"]:[x.id]);return ks.map((k,i)=>[k,sec,i<ks.length-1?5:0])};
 const ROUT=[{n:"Kurz-Dehnen",d:"Rücken, Hüfte, Beine, Schultern",l:["catcow","child","hip","ham","quad","shoulder"],sec:30},
  {n:"Komplett-Dehnen",d:"einmal alles von Kopf bis Fuß",l:["catcow","child","cobra","pigeon","hip","quad","ham","calfs","fly","twist","shoulder","tri","sides","deep"],sec:0}];
+// ---------- Extra-Workouts (6.12.2026, Max: „3 Min Upper Body Home Workout“ aus dem Reel – 3 Runden, eigener Beat) ----------
+// Freiwillig, noch ohne Punkte – Kandidat für Tages-/Wochen-Challenge oder Tagesworkout im Januar
+const XW=[{id:"ub3",n:"3 Min Upper Body Home Workout",d:"Plank Jacks · Liegestütze · Schulter-Tippen · Bergsteiger · Plank · Plank Walk-up – je 20 s Vollgas, 10 s Pause, 3 Runden",
+  mus:"upper",rounds:3,on:20,off:10,pause:60,l:["ubpj","ubpu","ubst","ubmc","ubpl","ubpw"]}];
+[["ubpj","Plank Jacks","pj","Hoher Liegestütz. Beine springen auseinander und wieder zusammen – wie ein Hampelmann im Liegen. Hüfte bleibt ruhig."],
+ ["ubpu","Liegestütze","push","So viele saubere Liegestütze wie möglich. Notfalls auf den Knien."],
+ ["ubst","Schulter-Tippen","taps","Hoher Liegestütz, abwechselnd mit einer Hand die andere Schulter antippen. Hüfte bleibt ruhig."],
+ ["ubmc","Bergsteiger","mc","Hoher Liegestütz, Knie abwechselnd schnell zur Brust ziehen."],
+ ["ubpl","Plank","plank","Unterarmstütz, Körper eine Linie, Bauch und Po fest."],
+ ["ubpw","Plank Walk-up","pw","Aus dem Unterarmstütz nacheinander auf die Hände hochdrücken und wieder runter auf die Unterarme. Hüfte ruhig halten."]
+].forEach(([k,n,p,c])=>{EX[k]={n,c,hold:false,lib:1};SKMAP[k]=p;TXT["n_"+k]=n+".";TXT["c_"+k]=c});
+function xwSteps(w){const s=[];for(let r=0;r<w.rounds;r++)w.l.forEach((k,j)=>{const last=j===w.l.length-1;s.push([k,w.on,last?(r<w.rounds-1?w.pause:0):w.off])});return s}
+const xwSec=w=>xwSteps(w).reduce((a,x)=>a+x[1]+x[2],0)+15;
+function xwStart(w){W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,dt:"🔥 "+w.n+" geschafft – "+w.rounds+" Runden! Zählt noch nicht für Punkte, aber das brennt."};
+  $("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
+
 
 // ---------- Speicher ----------
 const RX=v=>Math.max(0,Math.min(99999,Math.round(+v||0)));
@@ -243,11 +264,13 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
     (nr?'':'<button class="rrb" id="rekFirst" style="font-size:17px">💪 Starte deinen ersten Rekordversuch:<br>Wie viele Liegestütze schaffst du?</button>')+
     '<span class="note">Bisher: <b>'+nr+'</b> Rekorde · <b>'+nb+'</b> Abzeichen</span>';
   if($("rekFirst"))$("rekFirst").onclick=()=>rekDetail("pu");
-  const tabs=[["h","⏱ Halten"],["r","🔥 Bis zum Limit"],["s","🧘 Dehnen"],["t","📏 Test"]];
+  const tabs=[["w","💪 Workouts"],["h","⏱ Halten"],["r","🔥 Bis zum Limit"],["s","🧘 Dehnen"],["t","📏 Test"]];
   $("rekTabs").innerHTML=tabs.map(t=>'<button class="chip'+(t[0]===rekTab?" on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>').join("");
   $("rekTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{rekTab=b.dataset.t;rekRender()});
   let h="";
   if(rekTab==="t")h=tstHtml(true);
+  else if(rekTab==="w")h='<p class="note" style="margin:0 0 10px">Fertige Workouts mit Ansage und eigenem Beat – einfach Handy hinlegen und mitmachen. Freiwillig, zählt noch nicht für Punkte.</p>'+XW.map((w,i)=>'<button class="wbtn" data-xw="'+i+'" style="padding:12px 16px"><b style="font-size:16px;margin:0">▶ '+w.n+' · ca. '+Math.round(xwSec(w)/60)+' Min.</b><span>'+w.d+'</span></button>').join("")
+    +'<div class="rkl">'+XW[0].l.map(k=>'<div><svg class="sk rsk" data-p="'+SKMAP[k]+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>20 s</small></div>').join("")+'</div>';
   else{if(rekTab==="h")h+='<p class="note" style="margin:0 0 10px">Halten, so lange es sauber geht. Alle 30 s ein Abzeichen.</p>';
     if(rekTab==="r")h+='<p class="note" style="margin:0 0 10px">So viele saubere Wiederholungen wie möglich – ohne Pause. Am Ende eintragen.</p>';
     if(rekTab==="r60")h+='<p class="note" style="margin:0 0 10px">60 Sekunden Vollgas, mitzählen, am Ende eintragen.</p>';
@@ -255,8 +278,9 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
     h+='<div class="rkl">'+LIB.filter(x=>x.m===rekTab).map(x=>{const r=rec[x.id],c=cr[x.id],mine=c&&r&&r.b===c.v;
       return '<div data-k="'+x.id+'">'+(mine&&others.length?'<span class="cr">👑</span>':'')+'<svg class="sk rsk" data-p="'+x.p+'" viewBox="0 0 200 110"></svg><b>'+x.n+'</b><small>'+(x.m==="s"?(x.sd?x.sec+" s pro Seite":x.sec+" s"):r?(badge(x,tier(x,r.b))||"")+" · Rekord "+fmtV(x,r.b):"noch kein Rekord")+'</small></div>'}).join("")+'</div>'}
   $("rekBody").innerHTML=h;
-  $("rekBody").querySelectorAll(".rkl>div").forEach(el=>el.onclick=()=>rekDetail(el.dataset.k));
+  $("rekBody").querySelectorAll(".rkl>div[data-k]").forEach(el=>el.onclick=()=>rekDetail(el.dataset.k));
   $("rekBody").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>routStart(ROUT[+b.dataset.r]));
+  $("rekBody").querySelectorAll("button[data-xw]").forEach(b=>b.onclick=()=>xwStart(XW[+b.dataset.xw]));
   tstBind($("rekBody"));
   animAll("#rek .rsk",()=>$("rek").style.display==="none"||$("rekd").style.display==="block"||$("rr").style.display==="block")}
 function routSteps(r){const s=[];r.l.forEach(id=>stretchSteps(LIBK[id],r.sec||LIBK[id].sec).forEach(x=>s.push(x.slice())));s.forEach((x,i)=>x[2]=i===s.length-1?0:5);return s}

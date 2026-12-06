@@ -12,7 +12,8 @@ const MZ_T={
  stahl:{n:"Stahl",bpm:132},
  gipfel:{n:"Gipfel",bpm:110,g:1.15},
  lofi:{n:"Sonntagsdehnen",bpm:72,g:1.6},
- atem:{n:"Atem",bpm:60,g:1.9}
+ atem:{n:"Atem",bpm:60,g:1.9},
+ upper:{n:"Upper Body",bpm:118,g:1.2}
 };
 // Pools: Halteübungen im Workout · Challenges · Dehnen
 // 29.11.2026: Kellerloch und Sonntagsdehnen rausgeworfen (Max)
@@ -85,5 +86,14 @@ const MZ_P={
   kick(t,.6,110,40,.25);kick(t+2.25*q+sw,.5,110,40,.25);snare(t+q,.3,.2);snare(t+3*q,.3,.2);for(let i=0;i<8;i++)hat(t+i*q/2+(i%2?sw:0),.035);
   keys(C,t,q*3.5,.045);bass(mzMtof(C[0]-24),t,q*1.6,.28,"triangle",380);bass(mzMtof(C[0]-17),t+2*q+sw,q*1.4,.22,"triangle",380)},
  atem(t,b,q){const{pad,sub,bell}=MI,C=[[50,57,62,66],[47,54,59,62],[43,50,55,59],[45,52,57,61]][b%4],S=[62,64,66,69,71,74,76,78];
-  pad(C,t,4*q*1.1,.03,900);sub(mzMtof(C[0]-12),t,4*q,.18);for(let i=0;i<3;i++)if(Math.random()<.7)bell(S[Math.floor(Math.random()*S.length)],t+i*q*1.3+Math.random()*q*.4,.05)}
+  pad(C,t,4*q*1.1,.03,900);sub(mzMtof(C[0]-12),t,4*q,.18);for(let i=0;i<3;i++)if(Math.random()<.7)bell(S[Math.floor(Math.random()*S.length)],t+i*q*1.3+Math.random()*q*.4,.05)},
+ // 6.12.2026: für das „3 Min Upper Body Home Workout“ – eigener Beat im Stil des Reels (118 BPM, G-Moll, schwerer 808-Bass), selbst komponiert
+ upper(t,b,q){const{kick,clap,hat,sub,pluck,crash,snare}=MI,R=[43,39,46,41][b%4],C=[[55,58,62],[51,55,58],[58,62,65],[53,57,60]][b%4],L=b%8;
+  kick(t,1,155,42,.36);kick(t+1.5*q,.75,150,42,.3);kick(t+2.5*q,.9,155,42,.34);if(L===3||L===7)kick(t+3.75*q,.6);
+  clap(t+q,.42);clap(t+3*q,.42);
+  for(let i=0;i<16;i++){const roll=(L===3||L===7)&&i>=12;hat(t+i*q/4,i%4===2?.11:i%2?.04:.07);if(roll)hat(t+i*q/4+q/8,.05)}
+  sub(mzMtof(R-12),t,q*1.4,.62,mzMtof(R-12)*.97);sub(mzMtof(R-12),t+1.5*q,q*.9,.5);sub(mzMtof(R-12+(L%2?3:-2)),t+2.5*q,q*1.4,.55,mzMtof(R-12));
+  const M=[[67,70,74,72,70,67,65,67],[67,70,72,74,77,74,72,70]][(b>>2)%2];if(L>=2)M.forEach((m,i)=>{if(i%2===0||L>=4)pluck(m,t+i*q/2+(i%2?q/4:0),.055,"square",2200,.16)});
+  if(L>=4&&b%2===0)C.forEach(m=>pluck(m+12,t,.035,"sawtooth",1600,q*1.8));
+  if(L===7){for(let i=0;i<4;i++)snare(t+3*q+i*q/4,.12+i*.04,.05);mzNoise(t,4*q,.1,{f:500,fTo:8000,lin:1})}if(L===0)crash(t,.1)},
 };
