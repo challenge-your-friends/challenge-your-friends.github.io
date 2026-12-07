@@ -1231,7 +1231,8 @@ function syncFinish(ez){const pr=sidP;sidP=null;if(!pr||curW==="X")return;const 
 const OFFTXT="📡 <b>Keine Verbindung.</b><br>Ohne Internet zählt das Workout nicht. Verbindung prüfen und nochmal versuchen – oder ohne Punkte trainieren.";
 function offMid(k){if(!running)return;paused=true;musOn(false);say([],true);$("bPause").textContent="Weiter ▶";
   ask(OFFTXT,()=>{running=false;clearInterval(timer);musStop();start(k)},()=>{noPts=true;sidP=null;sidV=undefined;paused=false;lastTick=Date.now();$("bPause").textContent="Pause";musOn(steps[idx]&&steps[idx].type==="work")},"Nochmal versuchen","Ohne Punkte trainieren")}
-async function start(k,np){
+async function start(k,np){if(ls("extmus","")&&Date.now()-ls("extmusT",0)>3*36e5){lsSet("extmus","");try{musBtnLbl()}catch(e){}} // eigene Musik gilt nur für die aktuelle Session (3 Std.)
+
   const needNet=!!(API_URL&&token&&k!=="X");
   if(needNet&&!np&&navigator.onLine===false){ask(OFFTXT,()=>start(k),()=>start(k,true),"Nochmal versuchen","Ohne Punkte trainieren");return}
   curW=k;noPts=!!np;RUN_D=todayK();RUN_T=Date.now();
@@ -1526,7 +1527,7 @@ $("bMus").onclick=()=>{const a=ls("extmus","");
    +(a?'<button class="chip" data-ma="" style="margin-top:10px">🎶 Zurück zur App-Musik</button>':'');
   $("mYes").textContent="Fertig";$("mNo").textContent="Schließen";$("modal").style.display="flex";const close=()=>{$("modal").style.display="none"};$("mYes").onclick=close;$("mNo").onclick=close;
   $("mTxt").querySelectorAll("[data-q]").forEach(b=>b.onclick=()=>{quiet=+b.dataset.q;lsSet("quiet",quiet);$("mTxt").querySelectorAll("[data-q]").forEach(x=>{const on=+x.dataset.q===quiet;x.style.borderColor=on?"var(--acc)":"";x.style.color=on?"var(--acc)":""})});
-  $("mTxt").querySelectorAll("[data-ma]").forEach(b=>b.onclick=()=>{const id=b.dataset.ma,m=MAPPS.find(x=>x[0]===id);lsSet("extmus",id);audSess();close();musBtnLbl();
+  $("mTxt").querySelectorAll("[data-ma]").forEach(b=>b.onclick=()=>{const id=b.dataset.ma,m=MAPPS.find(x=>x[0]===id);lsSet("extmus",id);lsSet("extmusT",Date.now());audSess();close();musBtnLbl();
     if(!id){if(running&&steps[idx]){musWant=musFor(steps[idx]);musStart()}toast("🎶 App-Musik wieder an");return}
     musStop();if(running&&!paused)pauseNow();extWait=running;
     if(m&&m[2]){try{window.open(m[2],"_blank")}catch(e){location.href=m[2]}}
