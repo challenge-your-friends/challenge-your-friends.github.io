@@ -145,7 +145,7 @@ select.txt{appearance:auto}
   <button class="wbtn" id="bHelp" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">❓ Anleitung &amp; Übungen</b><span>Regeln, Punkte, alle Übungen erklärt</span></button>
   <button class="wbtn" id="bFb" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">💬 Feedback &amp; Fragen</b><span>Idee, Problem, Frage oder Lob – geht direkt an Max</span></button>
   <button class="wbtn" id="bPv" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🔒 Meine Werte</b><span>Gewicht, Bauchumfang, Plank-Bestzeit – nur für dich sichtbar</span></button>
-  <button class="wbtn" id="bOwn" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🧩 Eigenes Workout bauen</b><span>bis zu 10 Übungen, Zeit frei wählbar – sonntags +1, sonst ohne Punkte</span></button>
+  <button class="wbtn" id="bOwn" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🧩 Eigenes Workout bauen</b><span>alle Übungen, Zeit frei wählbar – sonntags bis 10 (+1), sonst bis 15 ohne Punkte</span></button>
   <button class="wbtn" id="bSingle" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🎯 Einzelne Übung starten</b><span>zum Testen &amp; Üben – zählt nicht für Punkte</span></button>
   <button class="wbtn" id="bRem" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🔔 Erinnerungen</b><span>Mails (keine, 1 oder 2 pro Tag) &amp; Kalender-Alarm zur Wunschzeit</span></button>
   <button class="wbtn" id="bPz" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🤒 Krank / Pause</b><span id="bPzS">länger krank oder im Urlaub? Dann fliegst du nicht aus der Gruppe</span></button>
@@ -200,6 +200,7 @@ select.txt{appearance:auto}
   <div id="doneTxt"></div>
   <div id="doneMs"></div>
   <button class="wbtn today ch" id="bNext" style="display:none"><b id="bNextT"></b><span id="bNextS"></span></button>
+  <button class="wbtn" id="bMore" style="text-align:center;display:none"><b style="margin:0;font-size:17px">💪 Noch nicht ausgelastet?</b><span>Bau dir dein eigenes Workout – 1 bis 15 Übungen, nur für dich, ohne Punkte</span></button>
   <button class="wbtn" id="bShare" style="text-align:center;display:none"><b style="margin:0;font-size:17px">📤 Ergebnis teilen</b></button>
   <button class="wbtn" id="bBack" style="text-align:center"><b>Zur Startseite</b></button>
 </div>
@@ -1366,7 +1367,7 @@ function finish(){
   }else $("doneMs").innerHTML="";
   say(voice,true);
   if(curW==="C"&&curChal){const c=curChal;txt+='<br><a class="undo" id="bUndo">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>';setTimeout(()=>{const u=$("bUndo");if(u)u.onclick=()=>undoChal(c)},0)}
-  $("doneTxt").innerHTML=txt;
+  $("doneTxt").innerHTML=txt;$("bMore").style.display=curW==="C"?"none":"block";
   $("run").style.display="none";$("done").style.display="block";
 }
 function stop(){running=false;clearRun();easy=0;musStop();clearInterval(timer);say([],true);try{if(wl)wl.release()}catch(e){}
@@ -1374,8 +1375,8 @@ function stop(){running=false;clearRun();easy=0;musStop();clearInterval(timer);s
 
 // ---------- Sonntag: Wunsch-Workout aus allen Übungen (max. 10, freie Reihenfolge, Zeit je Übung) ----------
 const SP_ITEMS=[["push"],["wallsit"],["split",["splitL","splitR"]],["palms"],["bridge"],["dips"],["bridge1",["bridge1L","bridge1R"]],["tpull"],["pike"],["revplank"],["plank"],["burst"],["row"],["trow"],["yhold"],["wy"],["curl"],["hollow"],["deadbug",["deadbugL","deadbugR"]],["side",["sideL","sideR"]],["birddog",["birddogL","birddogR"]],["squat"],["calf"],["hip",["hipL","hipR"]],["chest"]];
-const SP_MAX=10,SP_MIN=360,SP_TIMES=[20,30,45,60,90];
-let spSel=ls("spSel",[]);spSel=Array.isArray(spSel)?spSel.filter(x=>x&&SP_ITEMS.some(i=>i[0]===x.id)).slice(0,SP_MAX):[];
+let SP_MAX=10;const SP_MIN=360,SP_TIMES=[20,30,45,60,90];
+let spSel=ls("spSel",[]);spSel=Array.isArray(spSel)?spSel:[];
 const spIt=id=>SP_ITEMS.find(i=>i[0]===id),spExs=id=>{const i=spIt(id);return i[1]||[i[0]]};
 const spName=id=>EX[spExs(id)[0]].n.replace(/ – .*/,"")+(spIt(id)[1]?" (beide Seiten)":"");
 function spDef(id){const x=spExs(id)[0];if(x==="burst")return 5;const v=singleSec(x);return EX[x].hold?Math.max(20,v):Math.max(30,v)}
@@ -1384,14 +1385,14 @@ function spSteps(){const s=[];spSel.forEach((it,i)=>{const last=i===spSel.length
   const xs=spExs(it.id);xs.forEach((x,j)=>s.push([x,it.sec,j<xs.length-1?10:(last?0:20)]))});return s}
 function spTotal(){let t=25;spSteps().forEach(x=>t+=x[1]+x[2]);return t}
 const spSun=()=>isRest(todayK());
-function spOpen(){$("spH").textContent=spSun()?"🧩 Dein Sonntags-Workout":"🧩 Eigenes Workout";$("spSub").textContent=spSun()?"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Für den Sonntagspunkt (+1) mind. 6 Min. Die 🔥-Serie reißt sonntags nie.":"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Zum Extra-Trainieren – zählt nicht für Punkte (nur sonntags +1).";spRender();$("spick").style.display="block";$("spick").scrollTop=0}
+function spOpen(){SP_MAX=spSun()?10:15;spSel=spSel.filter(x=>x&&SP_ITEMS.some(i=>i[0]===x.id)).slice(0,SP_MAX);$("spH").textContent=spSun()?"🧩 Dein Sonntags-Workout":"🧩 Eigenes Workout";$("spSub").textContent=spSun()?"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Für den Sonntagspunkt (+1) mind. 6 Min. Die 🔥-Serie reißt sonntags nie.":"1 bis 15 Übungen antippen – Halten, Wiederholungen, Cardio oder Dehnen, in deiner Reihenfolge. Zeit pro Übung: auf ⏱ tippen. Nur für dich, zählt nicht für Punkte.";spRender();$("spick").style.display="block";$("spick").scrollTop=0}
 function spRender(){
   $("spList").innerHTML=SP_ITEMS.map(([id])=>{const n=spSel.findIndex(x=>x.id===id),it=spSel[n],x=spExs(id)[0];
-    const need=x==="dips"?" 🪑":["trow","curl","tpull"].includes(x)?" 🧺":"";
+    const need=/^(dips|x_dipsr|x_bss|x_bssh)$/.test(x)?" 🪑":x==="x_rdl"?" 🍺":["trow","curl","tpull"].includes(x)?" 🧺":"";
     return '<div data-k="'+id+'" class="'+(it?"on":"")+'">'+(it?'<span class="nr">'+(n+1)+'</span>':'')+'<svg class="sk pksk" viewBox="0 0 200 110">'+skSvg(x,"e")+'</svg><b>'+spName(id)+need+'</b>'+
       (it?'<span class="sec" data-t="'+id+'">⏱ '+(id==="burst"?"5 × 5 s":it.sec+" s"+(spIt(id)[1]?" je Seite":""))+(id==="burst"?"":" ↻")+'</span>':'<small><span data-i="'+x+'">ℹ️ Erklärung</span></small>')+'</div>'}).join("");
   $("spList").querySelectorAll("div[data-k]").forEach(el=>el.onclick=ev=>{const id=el.dataset.k,d=ev.target.dataset||{};
-    if(d.i){showDetail(d.i);return}
+    if(d.i){if(!(window.spInfo&&spInfo(d.i)))showDetail(d.i);return}
     if(d.t){const it=spSel.find(x=>x.id===id);if(it&&id!=="burst"){const i=SP_TIMES.indexOf(it.sec);it.sec=SP_TIMES[(i+1)%SP_TIMES.length]}}
     else{const n=spSel.findIndex(x=>x.id===id);if(n>=0)spSel.splice(n,1);else if(spSel.length>=SP_MAX){ask("Maximal "+SP_MAX+" Übungen – tippe erst eine gewählte an, um sie zu entfernen.",()=>{},null,"Okay","Schließen");return}else spSel.push({id,sec:spDef(id)})}
     lsSet("spSel",spSel);spRender()});
@@ -1399,10 +1400,10 @@ function spRender(){
   $("spGoT").textContent=n?"▶ Start · "+n+(n===1?" Übung":" Übungen")+" · ca. "+Math.max(1,ok?Math.round(tot/60):Math.floor(tot/60))+" Min.":"Übungen auswählen";
   $("spGoS").textContent=!n?"0 von "+SP_MAX+" gewählt":!spSun()?n+" von "+SP_MAX+" · zählt nicht für Punkte":ok?(n+" von "+SP_MAX+" · zählt für den Sonntagspunkt"):"Noch zu kurz für den Punkt (mind. 6 Min.) – mehr Übungen oder Zeit ↻ antippen. Starten geht trotzdem.";
   $("spGo").className="wbtn today"+(n&&!ok&&spSun()?" ch":"")}
-$("bOwn").onclick=spOpen;
+$("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();spOpen()};
 $("spX").onclick=()=>{$("spick").style.display="none"};
 $("spGo").onclick=()=>{if(!spSel.length)return;const l=spSteps(),xs=l.map(x=>x[0]),ok=spTotal()>=SP_MIN;
-  W.S={t:"Sonntags-Workout",chair:xs.includes("dips"),towel:xs.some(x=>["trow","curl","tpull"].includes(x)),s:l};
+  W.S={t:"Sonntags-Workout",chair:xs.some(x=>/^(dips|x_dipsr|x_bss|x_bssh)$/.test(x)),towel:xs.some(x=>["trow","curl","tpull"].includes(x)),s:l};
   $("spick").style.display="none";
   const go=()=>!spSun()?(W.S.t="Eigenes Workout",start("S",true)):ok?startChk("S"):ask("Unter 6 Minuten gibt es keinen Sonntagspunkt. Trotzdem so starten?",()=>start("S",true),spOpen,"Ja, ohne Punkt","Zurück zur Auswahl");
   go()};
@@ -1545,7 +1546,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=7"></script>
+<script src="rek.js?v=8"></script>
 <script src="ub3d.js?v=1"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>

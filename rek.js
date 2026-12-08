@@ -181,6 +181,26 @@ const XW=[{id:"ub3",n:"3 Min Upper Body Home Workout",d:"Plank Jacks · Liegest�
  ["ubpl","Plank","plank","Unterarmstütz, Körper eine Linie, Bauch und Po fest."],
  ["ubpw","Plank Walk-up","pw","Aus dem Unterarmstütz nacheinander auf die Hände hochdrücken und wieder runter auf die Unterarme. Hüfte ruhig halten."]
 ].forEach(([k,n,p,c])=>{EX[k]={n,c,hold:false,lib:1};SKMAP[k]=p;TXT["n_"+k]=n+".";TXT["c_"+k]=c});
+// ---------- Eigenes Workout: alle Übungen wählbar (8.12.2026, Max) – Wiederholungen/Cardio auf Zeit, Extra-Halten, Upper Body, Dehnen ----------
+(function(){if(typeof SP_ITEMS==="undefined")return;const XK={};
+  const regX=(k,x,suf,n2,hold)=>{EX[k]={n:x.n+(suf?" – "+suf:""),c:x.c,hold:!!hold,lib:1};SKMAP[k]=x.p;TXT["n_"+k]=n2+".";TXT["c_"+k]=x.c;XK[k]=x};
+  const sides={bss:1,rdl1:1,bssh:1};
+  // Halteübungen, die bisher nur bei den Rekorden standen
+  ["boat","bssh","superman"].forEach(id=>{const x=LIBK[id];if(!x)return;
+    if(sides[id]){regX("x_"+id+"L",x,"linkes Bein",x.n+", linkes Bein",1);regX("x_"+id+"R",x,"rechtes Bein","Seitenwechsel, rechtes Bein",1);SP_ITEMS.push(["x_"+id,["x_"+id+"L","x_"+id+"R"]])}
+    else{regX("x_"+id,x,"","" +x.n,1);SP_ITEMS.push(["x_"+id])}});
+  // Wiederholungen & Cardio – auf Zeit, so viele saubere wie möglich
+  LIB.filter(x=>x.m==="r"&&!x.u).forEach(x=>{const n2=x.n+", so viele saubere wie möglich";
+    if(sides[x.id]){regX("x_"+x.id+"L",x,"linkes Bein",n2+", linkes Bein");regX("x_"+x.id+"R",x,"rechtes Bein","Seitenwechsel, rechtes Bein");SP_ITEMS.push(["x_"+x.id,["x_"+x.id+"L","x_"+x.id+"R"]])}
+    else{regX("x_"+x.id,x,"so viele wie möglich",n2);SP_ITEMS.push(["x_"+x.id])}});
+  // Upper Body: was es nur dort gibt
+  ["ubpj","ubpw"].forEach(k=>{if(EX[k])SP_ITEMS.push([k])});
+  // Dehnen (Hüftbeuger + Brust sind schon drin)
+  LIB.filter(x=>x.m==="s"&&!x.ex).forEach(x=>{XK[x.id]=XK[x.id+"L"]=XK[x.id+"R"]=x;SP_ITEMS.push(x.sd?[x.id,[x.id+"L",x.id+"R"]]:[x.id])});
+  const d0=spDef;spDef=function(id){const x=XK[spExs(id)[0]];if(x&&x.m==="s")return SP_TIMES.includes(x.sec)?x.sec:30;if(x&&x.m==="r")return 30;return d0(id)};
+  window.spInfo=k=>{const x=XK[k];if(!x)return false;
+    ask("<b>"+x.n+"</b><br>"+x.c+(x.so?"<ol style='text-align:left;margin:8px 0 0;padding-left:20px'>"+x.so.map(s=>"<li>"+s+"</li>").join("")+"</ol>":"")+(x.tip?"<p class='note' style='margin:8px 0 0'>💡 "+x.tip+"</p>":"")+(x.m==="r"?"<p class='note' style='margin:6px 0 0'>Im eigenen Workout auf Zeit: so viele saubere Wiederholungen wie möglich.</p>":""),()=>{},null,"Okay","Schließen");return true};
+})();
 function xwSteps(w){const s=[];for(let r=0;r<w.rounds;r++)w.l.forEach((k,j)=>{const last=j===w.l.length-1;s.push([k,w.on,last?(r<w.rounds-1?w.pause:0):w.off])});return s}
 const xwSec=w=>xwSteps(w).reduce((a,x)=>a+x[1]+x[2],0)+15;
 function xwStart(w,go){if(!go){const L=w.l.map((k,i)=>"<b>"+(i+1)+".</b> "+EX[k].n).join("<br>");
