@@ -263,19 +263,26 @@ select.txt{appearance:auto}
 <button class="wbtn" id="svSend" style="text-align:center;background:var(--acc);color:#000"><b>Umfrage absenden</b></button>
 </div></div>
 <div id="jsv" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:9"><div style="max-width:480px;margin:0 auto">
-<div class="row" style="justify-content:space-between"><h1>🗓️ Feedback Dezember</h1><button class="chip" id="jsvX">Später ✕</button></div>
-<p class="sub">2 Minuten, die über den Januar entscheiden. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
+<div class="row" style="justify-content:space-between"><h1>🗓️ Feedback Dezember</h1><button class="chip" id="jsvX">Schließen ✕</button></div>
+<p class="sub">Ca. 3 Minuten, die über den Januar entscheiden. Ab 28.12. vor dem nächsten Workout Pflicht. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
+<h2 style="margin:14px 0 6px">📅 Januar</h2>
 <div class="card"><label><b>Wärst du im Januar wieder dabei?</b></label><div class="row" id="jsvJan" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card" id="jsvWhyC"><label id="jsvWhyL">Was müsste passieren, damit du im Januar (wieder) dabei bist?</label><textarea id="jsvWhy" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="z. B. weniger Übungen, andere Zeiten, mehr Abwechslung …"></textarea></div>
+<div class="card"><label>Täglich trainieren oder nur Mo · Mi · Fr als Pflicht – und an den anderen Tagen freiwillig mehr?</label><div class="row" id="jsvRh" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label><b>🏋️ Im Januar planen wir eine Kettlebell-Challenge.</b> Hättest du Bock drauf?</label><p class="note" style="margin:4px 0 8px">Du brauchst eine Kettlebell mit 8–16 kg, je nach Fitnessstand (gibt's ab ca. 20 €). Die Workouts bauen wir passend dazu.</p><div class="row" id="jsvKb" style="flex-wrap:wrap"></div></div>
-<div class="card"><label>Täglich trainieren oder lieber seltener?</label><div class="row" id="jsvRh" style="margin-top:8px;flex-wrap:wrap"></div></div>
-<div class="card"><label>Wie ist das tägliche Workout vom Umfang?</label><div class="row" id="jsvAmt" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<h2 style="margin:14px 0 6px">💪 Dein Dezember</h2>
+<div class="card"><label><b>Was hat dich am meisten motiviert dranzubleiben?</b></label><p class="note" style="margin:4px 0 0">Mehrfachauswahl – ehrlich ist am hilfreichsten.</p><div class="row" id="jsvMot" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label>Warum hast du weitergemacht – oder warum aufgehört?</label><textarea id="jsvGo" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="z. B. wollte nicht hinten liegen, keine Zeit mehr, zu schwer …"></textarea></div>
+<div class="card"><label>Wie war das tägliche Workout vom Umfang?</label><div class="row" id="jsvAmt" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label>Tages- und Wochen-Challenges?</label><div class="row" id="jsvCh" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<h2 style="margin:14px 0 6px">📱 Die App</h2>
 <div class="card"><label>Wie gefällt dir die App insgesamt?</label><div class="row" id="jsvNote" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label>Was fandest du am besten?</label><div class="row" id="jsvBest" style="margin-top:8px;flex-wrap:wrap"></div></div>
-<div class="card"><label>Würdest du Freunde oder Familie mitbringen?</label><div class="row" id="jsvFr" style="margin-top:8px;flex-wrap:wrap"></div></div>
-<div class="card"><label>Würdest du für Extras zahlen? (z. B. persönlicher Trainingsplan, der sich jede Woche an dich anpasst)</label><div class="row" id="jsvPay" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card"><label>Was würdest du an der App ändern? Was ist dir sonst aufgefallen?</label><textarea id="jsvTxt" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="Was nervt, was fehlt, was war super …"></textarea></div>
+<h2 style="margin:14px 0 6px">🚀 Zukunft</h2>
+<div class="card"><label>Würdest du Freunde oder Familie mitbringen?</label><div class="row" id="jsvFr" style="margin-top:8px;flex-wrap:wrap"></div></div>
+<div class="card"><label><b>Würdest du für die App zahlen</b>, wenn sie noch professioneller wäre?</label><div class="row" id="jsvPay" style="margin-top:8px;flex-wrap:wrap"></div><div id="jsvPayX" style="display:none;margin-top:10px"><label>Was wäre sie dir wert?</label><div class="row" id="jsvPayM" style="margin-top:8px;flex-wrap:wrap"></div><input class="txt" id="jsvPayE" inputmode="decimal" maxlength="7" placeholder="Betrag in €, z. B. 2,99" style="margin-top:8px"></div></div>
+<div class="card"><label>🔥 Deine Serie reißt nach 30 Tagen am Stück. Wie viel wäre es dir wert, sie einmal wiederherzustellen?</label><input class="txt" id="jsvFl" inputmode="decimal" maxlength="7" placeholder="Betrag in €, 0 = nichts" style="margin-top:8px"></div>
 <div id="jsvMsg" style="font-size:14px;min-height:20px;margin-bottom:8px;color:var(--mut)"></div>
 <button class="wbtn" id="jsvSend" style="text-align:center;background:var(--acc);color:#000"><b>Feedback absenden</b></button>
 </div></div>
@@ -1232,7 +1239,7 @@ function syncFinish(ez){const pr=sidP;sidP=null;if(!pr||curW==="X")return;const 
 const OFFTXT="📡 <b>Keine Verbindung.</b><br>Ohne Internet zählt das Workout nicht. Verbindung prüfen und nochmal versuchen – oder ohne Punkte trainieren.";
 function offMid(k){if(!running)return;paused=true;musOn(false);say([],true);$("bPause").textContent="Weiter ▶";
   ask(OFFTXT,()=>{running=false;clearInterval(timer);musStop();start(k)},()=>{noPts=true;sidP=null;sidV=undefined;paused=false;lastTick=Date.now();$("bPause").textContent="Pause";musOn(steps[idx]&&steps[idx].type==="work")},"Nochmal versuchen","Ohne Punkte trainieren")}
-async function start(k,np){if(ls("extmus","")&&Date.now()-ls("extmusT",0)>3*36e5){lsSet("extmus","");try{musBtnLbl()}catch(e){}} // eigene Musik gilt nur für die aktuelle Session (3 Std.)
+async function start(k,np){if(jsvOn()){ask("🗓️ <b>Erst kurz das Dezember-Feedback!</b><br>Ab 28.12. ist es vor dem nächsten Workout Pflicht – ca. 3 Minuten. Danach geht's direkt weiter.",jsvOpen,null,"Jetzt ausfüllen","Abbrechen");return}if(ls("extmus","")&&Date.now()-ls("extmusT",0)>3*36e5){lsSet("extmus","");try{musBtnLbl()}catch(e){}} // eigene Musik gilt nur für die aktuelle Session (3 Std.)
 
   const needNet=!!(API_URL&&token&&k!=="X");
   if(needNet&&!np&&navigator.onLine===false){ask(OFFTXT,()=>start(k),()=>start(k,true),"Nochmal versuchen","Ohne Punkte trainieren");return}
@@ -1490,22 +1497,22 @@ $("svSend").onclick=async()=>{if(!sv.note&&!sv.geschafft&&!sv.umfang&&!sv.schwer
 // ---------- Abschluss-Feedback Dezember / Januar-Frage: ab 28.12. Banner + einmal täglich Pop-up, bis ausgefüllt ----------
 const JSV_FROM="2026-12-28",JSV_TO="2027-01-10";
 const jsvOn=()=>!!token&&todayK()>=JSV_FROM&&todayK()<=JSV_TO&&!ls("jsvDone",0);
-const JSV={jan:["✅ Ja","🤔 Vielleicht","❌ Nein"],rh:["Täglich passt gut","Lieber nur Mo · Mi · Fr, dafür 5 Min. länger und alle Muskelgruppen","Egal"],amt:["zu wenig","passt","zu viel"],ch:["genau richtig","zu viele","gerne mehr","mache ich eh nicht"],
-  best:["Ranking & Punkte","Duelle","Challenges","Sprachcoach","Kurze Workouts","Gemeinsam mit Freunden","Rekorde & Zähler"],fr:["Ja","Vielleicht","Nein"],kb:["Ja, habe schon eine","Ja, ich besorge mir eine","Vielleicht","Nein, lieber ohne Geräte"],pay:["Ja, ein paar Euro im Monat","Vielleicht","Nein, nur kostenlos"]};
+const JSV={jan:["✅ Ja","🤔 Vielleicht","❌ Nein"],rh:["Täglich passt gut","Nur Mo · Mi · Fr Pflicht, Rest freiwillig","Egal"],mot:["🏆 Preise / Gewinn","📊 Ranking & Punkte","👀 Freunde sehen, dass ich trainiere","😬 Sozialer Druck – nicht hinten liegen","🔥 Serie nicht verlieren","📈 Meine Fortschritte (Test, Rekorde)","⚔️ Duelle","⏱️ Kurze, geführte Workouts"],pm:["einmalig","monatlich","jährlich"],amt:["zu wenig","passt","zu viel"],ch:["genau richtig","zu viele","gerne mehr","mache ich eh nicht"],
+  best:["Ranking & Punkte","Duelle","Challenges","Sprachcoach","Kurze Workouts","Gemeinsam mit Freunden","Rekorde & Zähler"],fr:["Ja","Vielleicht","Nein"],kb:["Ja, habe schon eine","Ja, ich besorge mir eine","Vielleicht","Nein, lieber ohne Geräte"],pay:["Ja","Vielleicht","Nein, nur kostenlos"]};
 let jsv={};
-function jsvOpen(){if(!token){showLogin();return}jsv={jan:"",kb:"",rh:"",amt:"",ch:"",note:0,best:[],fr:"",pay:""};
+function jsvOpen(){if(!token){showLogin();return}jsv={jan:"",kb:"",rh:"",amt:"",ch:"",note:0,best:[],mot:[],fr:"",pay:"",pm:""};$("jsvPayX").style.display="none";
   const why=()=>{$("jsvWhyL").textContent=jsv.jan==="✅ Ja"?"Was müsste besser werden, damit es im Januar noch mehr Spaß macht?":"Was müsste passieren, damit du im Januar (wieder) dabei bist?"};
   chips("jsvJan",JSV.jan,"",v=>v,v=>{jsv.jan=v;why()});chips("jsvKb",JSV.kb,"",v=>v,v=>{jsv.kb=v});chips("jsvRh",JSV.rh,"",v=>v,v=>{jsv.rh=v});chips("jsvAmt",JSV.amt,"",v=>v,v=>{jsv.amt=v});chips("jsvCh",JSV.ch,"",v=>v,v=>{jsv.ch=v});
-  chips("jsvNote",[1,2,3,4,5],0,v=>"⭐".repeat(v),v=>{jsv.note=v});multi("jsvBest",JSV.best,jsv.best);chips("jsvFr",JSV.fr,"",v=>v,v=>{jsv.fr=v});chips("jsvPay",JSV.pay,"",v=>v,v=>{jsv.pay=v});
-  why();$("jsvWhy").value=ls("jsvW","");$("jsvTxt").value=ls("jsvT","");$("jsvMsg").textContent="";$("jsv").style.display="block";$("jsv").scrollTop=0}
-$("jsvWhy").oninput=()=>lsSet("jsvW",$("jsvWhy").value);$("jsvTxt").oninput=()=>lsSet("jsvT",$("jsvTxt").value);
+  chips("jsvNote",[1,2,3,4,5],0,v=>"⭐".repeat(v),v=>{jsv.note=v});multi("jsvBest",JSV.best,jsv.best);chips("jsvFr",JSV.fr,"",v=>v,v=>{jsv.fr=v});chips("jsvPay",JSV.pay,"",v=>v,v=>{jsv.pay=v;$("jsvPayX").style.display=/^Nein/.test(v)?"none":"block"});chips("jsvPayM",JSV.pm,"",v=>v,v=>{jsv.pm=v});multi("jsvMot",JSV.mot,jsv.mot);
+  why();$("jsvWhy").value=ls("jsvW","");$("jsvTxt").value=ls("jsvT","");$("jsvGo").value=ls("jsvG","");$("jsvMsg").textContent="";$("jsv").style.display="block";$("jsv").scrollTop=0}
+$("jsvWhy").oninput=()=>lsSet("jsvW",$("jsvWhy").value);$("jsvTxt").oninput=()=>lsSet("jsvT",$("jsvTxt").value);$("jsvGo").oninput=()=>lsSet("jsvG",$("jsvGo").value);
 $("jsvX").onclick=()=>$("jsv").style.display="none";
 $("jsvSend").onclick=async()=>{if(!jsv.jan){$("jsvMsg").textContent="Bitte zumindest sagen, ob du im Januar dabei wärst.";return}
-  const t="Im Januar dabei: "+jsv.jan+"\nWas müsste passieren / besser werden: "+($("jsvWhy").value.trim()||"–")+"\nKettlebell-Challenge Januar: "+(jsv.kb||"–")+"\nRhythmus: "+(jsv.rh||"–")+"\nUmfang täglich: "+(jsv.amt||"–")+"\nChallenges: "+(jsv.ch||"–")+"\nNote: "+(jsv.note?"⭐".repeat(jsv.note)+" ("+jsv.note+"/5)":"–")+"\nAm besten: "+(jsv.best.join(", ")||"–")+"\nFreunde mitbringen: "+(jsv.fr||"–")+"\nFür Extras zahlen: "+(jsv.pay||"–")+"\nÄndern / aufgefallen: "+($("jsvTxt").value.trim()||"–");
-  if(await fbPost({kind:"januar",text:t},"jsvMsg","jsvSend")){lsSet("jsvDone",1);lsSet("jsvW","");lsSet("jsvT","");$("jsv").style.display="none";renderMenu();
+  const t="Im Januar dabei: "+jsv.jan+"\nWas müsste passieren / besser werden: "+($("jsvWhy").value.trim()||"–")+"\nRhythmus: "+(jsv.rh||"–")+"\nKettlebell-Challenge Januar: "+(jsv.kb||"–")+"\nMotivation: "+(jsv.mot.join(", ")||"–")+"\nWeitergemacht / aufgehört weil: "+($("jsvGo").value.trim()||"–")+"\nUmfang täglich: "+(jsv.amt||"–")+"\nChallenges: "+(jsv.ch||"–")+"\nNote: "+(jsv.note?"⭐".repeat(jsv.note)+" ("+jsv.note+"/5)":"–")+"\nAm besten: "+(jsv.best.join(", ")||"–")+"\nÄndern / aufgefallen: "+($("jsvTxt").value.trim()||"–")+"\nFreunde mitbringen: "+(jsv.fr||"–")+"\nFür die App zahlen: "+(jsv.pay||"–")+(jsv.pay&&!/^Nein/.test(jsv.pay)?" · "+(jsv.pm||"?")+" "+($("jsvPayE").value.trim()||"?")+" €":"")+"\n🔥-Serie retten wert: "+($("jsvFl").value.trim()?$("jsvFl").value.trim()+" €":"–");
+  if(await fbPost({kind:"januar",text:t},"jsvMsg","jsvSend")){lsSet("jsvDone",1);lsSet("jsvW","");lsSet("jsvT","");lsSet("jsvG","");$("jsv").style.display="none";renderMenu();
     ask(jsv.jan==="✅ Ja"?"<b>✅ Danke! Du bist im Januar dabei 💪</b><br>Max meldet sich mit allen Infos.":"<b>✅ Danke für dein ehrliches Feedback!</b><br>Max schaut sich alles an.",()=>{},null,"Super","Schließen")}};
 function jsvPop(){const t=todayK();if(!jsvOn()||ls("jsvAsk:"+t,0)||running||(typeof RR!=="undefined"&&RR))return;if(getComputedStyle($("modal")).display!=="none")return;lsSet("jsvAsk:"+t,1);let tries=0;
-  const go=()=>{if(running||getComputedStyle($("modal")).display!=="none"){if(++tries<40)setTimeout(go,3000);return}ask("🗓️ <b>Der Dezember ist fast geschafft!</b><br>Wärst du im Januar wieder dabei? Und was sollen wir besser machen?<br><span style=\"font-size:14px\">2 Minuten – hilft enorm. Danke!</span>",jsvOpen,null,"Feedback geben","Später")};setTimeout(go,1500)}
+  const go=()=>{if(running||getComputedStyle($("modal")).display!=="none"){if(++tries<40)setTimeout(go,3000);return}ask("🗓️ <b>Der Dezember ist fast geschafft!</b><br>Wärst du im Januar wieder dabei? Und was sollen wir besser machen?<br><span style=\"font-size:14px\">Ca. 3 Minuten – ab heute vor dem nächsten Workout Pflicht. Danke!</span>",jsvOpen,null,"Jetzt ausfüllen","Gleich")};setTimeout(go,1500)}
 $("remG").onclick=()=>remGo("g");$("remI").onclick=()=>remGo("i");
 function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,2),mm=v.slice(3,5);let d=new Date();if(d.getDay()===0)d.setDate(d.getDate()+1);
   const ds=key(d).replace(/-/g,""),e=new Date(2000,0,1,+hh,+mm+15),et=String(e.getHours()).padStart(2,"0")+String(e.getMinutes()).padStart(2,"0");
