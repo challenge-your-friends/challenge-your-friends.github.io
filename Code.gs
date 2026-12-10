@@ -340,9 +340,12 @@ function paused_(days, ch, k) {
   const z = ch && ch.pz; if (!Array.isArray(z)) return false; const a = actKeys_(days);
   return z.some(r => Array.isArray(r) && r[0] && r[0] <= k && (!r[1] || k <= r[1]) && !a.some(d => d > r[0] && d <= k));
 }
+// Rausgeworfen (ch.kk = Datum): raus aus Ranking, Gruppe und Mails – mit dem nächsten Workout danach wieder dabei
+function kicked_(days, ch, k) { const z = ch && ch.kk; return !!z && z <= k && !actKeys_(days).some(d => d > z && d <= k); }
 function grp_(days, ch, t) {
   if (t < CH_START) return { inn: true, idle: 0, pz: false, cnt: true };
   const l = lastAct_(days, t); if (!l) return { inn: false, idle: -1, pz: false, cnt: false, never: true };
+  if (kicked_(days, ch, t)) return { inn: false, idle: dd_(l, t), pz: false, cnt: false, kick: true };
   const idle = dd_(l, t), pz = paused_(days, ch, t);
   return { inn: pz || idle <= 14, idle: idle, pz: pz, cnt: !pz && idle <= 7 };
 }
@@ -350,7 +353,7 @@ function groupPts_(rank, t) {
   if (t < CH_START) return 0; let n = 0; const end = t > CH_END ? CH_END : t;
   for (let k = CH_START; k <= end; k = addDays_(k, 1)) {
     if (dow_(k) === 0) continue;
-    const m = rank.filter(r => { const l = lastAct_(r.days, k); return l && dd_(l, k) <= 7 && !paused_(r.days, r.ch, k); });
+    const m = rank.filter(r => { const l = lastAct_(r.days, k); return l && dd_(l, k) <= 7 && !paused_(r.days, r.ch, k) && !kicked_(r.days, r.ch, k); });
     if (m.length >= 2 && m.every(r => r.days[k] && r.days[k].done && r.days[k].at === k)) n++;
   }
   return n;
@@ -383,7 +386,7 @@ function extraTxt_(me, t) {
 }
 
 // Ab 2.12.: Wer seit dem 1.12. kein einziges Workout gemacht hat, ist nicht dabei und bekommt keine Mails mehr (am 1.12. noch alle).
-function outM_(me, t) { return t > CH_START && !!me.G.never && (me.row.o.start || '') < CH_START; } // neu ab 1.12. Angemeldete bekommen weiter Mails
+function outM_(me, t) { return !!me.G.kick || (t > CH_START && !!me.G.never && (me.row.o.start || '') < CH_START); } // neu ab 1.12. Angemeldete bekommen weiter Mails
 function dailyReminder() {
   const t = today_();
   const dow = dow_(t);

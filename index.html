@@ -842,13 +842,15 @@ const dDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 function actKeys(u){return Object.keys(u.days||{}).filter(k=>k>=CH_START&&u.days[k]&&u.days[k].done).sort()}
 function lastAct(u,k){const a=actKeys(u);let l="";for(const x of a){if(x<=k)l=x;else break}return l}
 function pausedOn(u,k){const z=u.ch&&u.ch.pz;if(!Array.isArray(z))return false;return z.some(r=>Array.isArray(r)&&r[0]&&r[0]<=k&&(!r[1]||k<=r[1])&&!actKeys(u).some(d=>d>r[0]&&d<=k))}
+function kickedOn(u,k){const z=u.ch&&u.ch.kk;return !!z&&z<=k&&!actKeys(u).some(d=>d>z&&d<=k)}
 function grpInfo(u,t){if(t<CH_START)return {in:true,idle:0,pz:false,cnt:(u.start||START)<=t,pre:true};
   const l=lastAct(u,t);if(!l)return {in:false,idle:-1,pz:false,cnt:false,never:true};
+  if(kickedOn(u,t))return {in:false,idle:dDiff(l,t),pz:false,cnt:false,kick:true};
   const idle=dDiff(l,t),pz=pausedOn(u,t);return {in:pz||idle<=14,idle,pz,cnt:!pz&&idle<=7}}
 // Gruppenpunkte: Trainingstage (Mo–Sa), an denen alle Aktiven am selben Tag durch waren (mind. 2 Aktive)
 function groupPts(list,t){if(t<CH_START)return 0;let n=0;const end=t>CH_END?CH_END:t;
   for(let k=CH_START;k<=end;k=addDays(k,1)){if(isRest(k))continue;
-    const m=list.filter(u=>{const l=lastAct(u,k);return l&&dDiff(l,k)<=7&&!pausedOn(u,k)});
+    const m=list.filter(u=>{const l=lastAct(u,k);return l&&dDiff(l,k)<=7&&!pausedOn(u,k)&&!kickedOn(u,k)});
     if(m.length>=2&&m.every(u=>u.days[k]&&u.days[k].done&&u.days[k].at===k))n++}
   return n}
 let ALLU=[],GP=0,MYG={in:true,idle:0,pz:false,cnt:true};
