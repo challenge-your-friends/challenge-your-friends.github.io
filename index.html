@@ -200,7 +200,7 @@ select.txt{appearance:auto}
   <div id="doneTxt"></div>
   <div id="doneMs"></div>
   <button class="wbtn today ch" id="bNext" style="display:none"><b id="bNextT"></b><span id="bNextS"></span></button>
-  <button class="wbtn" id="bMore" style="text-align:center;display:none"><b style="margin:0;font-size:17px">💪 Noch nicht ausgelastet?</b><span>Bau dir dein eigenes Workout – 1 bis 15 Übungen, nur für dich, ohne Punkte</span></button>
+  <button class="wbtn" id="bMore" style="text-align:center;display:none"><b style="margin:0;font-size:17px">💪 Noch nicht ausgelastet?</b><span>Upper Body, Zufalls-Workout, eigenes Workout oder Rekord knacken</span></button>
   <button class="wbtn" id="bShare" style="text-align:center;display:none"><b style="margin:0;font-size:17px">📤 Ergebnis teilen</b></button>
   <button class="wbtn" id="bBack" style="text-align:center"><b>Zur Startseite</b></button>
 </div>
@@ -300,7 +300,14 @@ select.txt{appearance:auto}
 <p class="note">Tipp: Halteübungen bauen vor allem Kraft auf – das Gewicht ändert sich oft nur wenig. Bauchumfang und Plank-Zeit (aus Test &amp; Rekorden) zeigen den Fortschritt meist besser.<br>Deine Werte werden gesichert und sind nach jeder Anmeldung wieder da.</p>
 </div></div>
 <div id="pick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>🎯 Einzelne Übung</h1><button class="chip" id="pickX">Schließen ✕</button></div><p class="sub">Antippen = starten. ℹ️ = Erklärung. Zählt nicht für Punkte.</p><div class="exl" id="pickList"></div></div></div>
-<div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min. dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="exl" id="spList"></div></div>
+<div id="more" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:20px"><div class="card" style="max-width:440px;margin:40px auto 0;background:var(--bg);border:1px solid #333"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💪 Noch nicht ausgelastet?</h2><button class="chip" id="moreX">✕</button></div><p class="sub" id="moreSub" style="margin:6px 0 12px">Freiwillig weitertrainieren – zählt nicht doppelt, macht aber stärker.</p>
+<button class="wbtn" id="mUB"><b>🔥 3 Min Upper Body</b><span>3 Runden, 11 Min., fester Ablauf im Takt – knallt rein</span></button>
+<button class="wbtn" id="mRnd"><b>🎲 Zufalls-Workout</b><span>10 zufällige Übungen aus allen – Halten, Wiederholungen, Cardio, Dehnen</span></button>
+<button class="wbtn" id="mOwn"><b>🧩 Selbst zusammenstellen</b><span>1–15 Übungen aus allen, Zeit frei wählbar</span></button>
+<button class="wbtn" id="mRek"><b>🏆 Rekord knacken</b><span>Wie viele Liegestütze schaffst du am Stück? Wie lange hältst du Plank?</span></button>
+<button class="wbtn" id="mAgain" style="opacity:.8"><b>🔁 Heutiges Workout nochmal</b><span>dasselbe wie eben</span></button>
+</div></div>
+<div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min. dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><button class="chip" id="spRnd">🎲 Zufällig würfeln (10)</button><button class="chip" id="spClr">✕ Auswahl leeren</button></div><div class="exl" id="spList"></div></div>
 <div style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,var(--bg) 30%)"><div style="max-width:480px;margin:0 auto"><button class="wbtn today" id="spGo" style="margin:0"><b id="spGoT">Übungen auswählen</b><span id="spGoS"></span></button></div></div></div>
 <div id="exd"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><span class="note">Übung</span><button class="chip" id="exdX">Zurück ✕</button></div><div id="exdBody"></div><button class="wbtn" id="exdX2" style="text-align:center;margin-top:16px"><b>Verstanden 👍</b></button></div></div>
 <div id="help"><div style="max-width:480px;margin:0 auto">
@@ -654,8 +661,8 @@ function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tD
   if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"3 Min Upper Body (11 Min.) oder eigenes Workout · danach noch eins = +1"};
   if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"🔥 3 Min Upper Body (11 Min.) oder eigenes Workout · freiwillig – die 🔥-Serie reißt nicht"};
   if(cDay)return cDay;if(cWeek)return cWeek;
-  if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch eine Runde nach Wahl? Zählt nicht doppelt, macht aber stärker."};
-  return wo(tw||"K","✅ Alles erledigt für heute",{fin:1,sub:"Stark! Extra-Runde? Zählt nicht doppelt, macht aber stärker."})}
+  if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch Lust? Upper Body, Zufall, eigenes Workout oder Rekorde – antippen"};
+  return wo(tw||"K","✅ Alles erledigt für heute",{fin:1,sub:"Stark! Noch Lust? Upper Body, Zufall, eigenes Workout oder Rekorde – antippen"})}
 // ---------- Nachholen: eigener gelber Knopf unter dem Workout, jeder Punkt einzeln wählbar oder weglassbar (2.12.2026) ----------
 function nhList(){const t=todayK(),y=addDays(t,-1),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),tw=planFor(t),L=[];
   const yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
@@ -682,7 +689,7 @@ function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
   ask('<b>'+W[w].t+' · ca. '+wMin(w)+' Min.</b>'+(easy?' <span style="color:var(--mut)">(leicht)</span>':'')+(need.length?'<div style="margin:8px 0 4px;color:var(--warn);font-size:14px">Du brauchst: '+need.join(" · ")+'</div>':'')+
     '<ol style="text-align:left;margin:8px 0 0 20px;font-size:14px;line-height:1.35;max-height:46vh;overflow:auto">'+li+'</ol>'+
     '<div class="note" style="margin-top:8px">Das Intro kannst du gleich überspringen.</div>',()=>start(w),null,"▶ Los geht's","Abbrechen")}
-function goNext(n){n=n||NEXT||nextUp();if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> – zählt für den Sonntagspunkt.<br><br>🔥 <b>"+ub.n+"</b>: 3 Runden, 11 Min., fester Ablauf im Takt – knallt ordentlich rein.<br><br>Oder bau dir dein eigenes aus allen Übungen.",()=>xwStart(ub,0,1),spOpen,"🔥 Upper Body (11 Min.)","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+function goNext(n){n=n||NEXT||nextUp();if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> – zählt für den Sonntagspunkt.<br><br>🔥 <b>"+ub.n+"</b>: 3 Runden, 11 Min., fester Ablauf im Takt – knallt ordentlich rein.<br><br>Oder bau dir dein eigenes aus allen Übungen.",()=>xwStart(ub,0,1),spOpen,"🔥 Upper Body (11 Min.)","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
 function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly||"Ja";$("mNo").textContent=ln||"Abbrechen";$("modal").style.display="flex";$("mYes").onclick=()=>{$("modal").style.display="none";yes()};$("mNo").onclick=()=>{$("modal").style.display="none";if(no)no()}}
 function dayTap(k){return;
   const t=todayK(),y=addDays(t,-1);
@@ -1409,8 +1416,25 @@ function spRender(){
   $("spGoT").textContent=n?"▶ Start · "+n+(n===1?" Übung":" Übungen")+" · ca. "+Math.max(1,ok?Math.round(tot/60):Math.floor(tot/60))+" Min.":"Übungen auswählen";
   $("spGoS").textContent=!n?"0 von "+SP_MAX+" gewählt":!spSun()?n+" von "+SP_MAX+" · zählt nicht für Punkte":ok?(n+" von "+SP_MAX+" · zählt für den Sonntagspunkt"):"Noch zu kurz für den Punkt (mind. 6 Min.) – mehr Übungen oder Zeit ↻ antippen. Starten geht trotzdem.";
   $("spGo").className="wbtn today"+(n&&!ok&&spSun()?" ch":"")}
-$("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();spOpen()};
-$("spX").onclick=()=>{$("spick").style.display="none"};
+$("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();moreOpen()};
+// 12.12.2026: nach dem Tagesworkout – freiwillig weitertrainieren: Upper Body, Zufall, eigenes Workout, Rekorde
+let moreN=null;
+function moreOpen(n){moreN=n||null;const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
+const moreClose=()=>{$("more").style.display="none"};
+$("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreClose()};
+$("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
+$("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};
+$("mOwn").onclick=()=>{moreClose();spOpen()};
+$("mRek").onclick=()=>{moreClose();rekOpen("r")};
+$("mAgain").onclick=()=>{moreClose();if(moreN&&moreN.w)overview(moreN.w)};
+// Zufalls-Workout: 8 Kraft-/Cardio-Übungen gemischt (nie 2× dieselbe Familie hintereinander) + 2 Dehnübungen zum Schluss
+function spIsStretch(id){const x=spExs(id)[0].replace(/[LR]$/,"");return typeof LIBK!=="undefined"&&LIBK[x]&&LIBK[x].m==="s"||/^(hip|chest|russ)/.test(id)}
+function spRandom(){const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  const pool=SP_ITEMS.map(i=>i[0]).filter(id=>!/^(burst|trow|curl|tpull|dips|x_dipsr|x_bss|x_bssh|x_rdl)$/.test(id)),st=sh(pool.filter(spIsStretch)),mv=sh(pool.filter(id=>!spIsStretch(id)));
+  const fam=id=>id.replace(/^x_/,"").replace(/1?[LR]?$/,"").replace(/\d+$/,"").slice(0,4),pick=[];
+  for(const id of mv){if(pick.length>=8)break;if(pick.length&&fam(pick[pick.length-1])===fam(id))continue;if(pick.some(p=>fam(p)===fam(id)))continue;pick.push(id)}
+  spSel=[...pick,...st.slice(0,2)].map(id=>({id,sec:spDef(id)}));lsSet("spSel",spSel)}
+$("spX").onclick=()=>{$("spick").style.display="none"};$("spRnd").onclick=()=>{spRandom();spRender()};$("spClr").onclick=()=>{spSel=[];lsSet("spSel",spSel);spRender()};
 $("spGo").onclick=()=>{if(!spSel.length)return;const l=spSteps(),xs=l.map(x=>x[0]),ok=spTotal()>=SP_MIN;
   W.S={t:"Sonntags-Workout",chair:xs.some(x=>/^(dips|x_dipsr|x_bss|x_bssh)$/.test(x)),towel:xs.some(x=>["trow","curl","tpull"].includes(x)),s:l};
   $("spick").style.display="none";
