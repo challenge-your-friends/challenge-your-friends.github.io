@@ -21,8 +21,9 @@ function half(side){const a=hi(),b=fore(),o=cp(b),U=side,D=side==="L"?"R":"L";
   ["s","e","h"].forEach(j=>{o[j+U]=a[j+U].slice()});o["s"+U][1]=.5;o["e"+U]=V(.6,.25,o["e"+U][2]);o["s"+D][1]=.38;
   o.nk=V(.6,.47,0);o.hd=V(.79,.53,0);["pv","pL","pR"].forEach(k=>o[k][1]=.4);o.kL[1]=o.kR[1]=.2;return o}
 // 12.12.2026: Liegestütz-Varianten auf den Knien (Liegestütze Spezial)
-function KP(sh,hd,el,g){g=g||[.1,0];return {gL:V(hd[0]+g[0],0,hd[1]+g[1]),gR:V(hd[0]+g[0],0,-hd[1]-g[1]),hd:V(.78,sh+.06,0),nk:V(.62,sh+.02,0),sL:V(.55,sh,.2),sR:V(.55,sh,-.2),eL:V(el[0],el[1],el[2]),eR:V(el[0],el[1],-el[2]),
-  hL:V(hd[0],0,hd[1]),hR:V(hd[0],0,-hd[1]),pv:V(-.2,sh*.33,0),pL:V(-.2,sh*.33,.12),pR:V(-.2,sh*.33,-.12),kL:V(-.6,0,.1),kR:V(-.6,0,-.1),fL:V(-.92,.1,.09),fR:V(-.92,.1,-.09)}}
+// 12.12.2026 (Max): wie im Video – Knie am Boden etwa unter der Hüfte, Hüfte fast 90° gebeugt, Füße hinten hoch und gekreuzt
+function KP(sh,hd,el,g){g=g||[.1,0];const py=.42-(.5-sh)*.3;return {gL:V(hd[0]+g[0],0,hd[1]+g[1]),gR:V(hd[0]+g[0],0,-hd[1]-g[1]),hd:V(.78,sh+.06,0),nk:V(.62,sh+.02,0),sL:V(.55,sh,.2),sR:V(.55,sh,-.2),eL:V(el[0],el[1],el[2]),eR:V(el[0],el[1],-el[2]),
+  hL:V(hd[0],0,hd[1]),hR:V(hd[0],0,-hd[1]),pv:V(-.1,py,0),pL:V(-.1,py,.12),pR:V(-.1,py,-.12),kL:V(-.28,0,.12),kR:V(-.28,0,-.12),fL:V(-.6,.2,-.04),fR:V(-.6,.16,.04)}}
 function pike(lo){const sy=lo?.24:.5;return {hd:V(lo?.63:.56,lo?.09:.36,0),nk:V(.48,sy+.02,0),sL:V(.42,sy,.2),sR:V(.42,sy,-.2),
   gL:V(.68,0,.24),gR:V(.68,0,-.24),eL:V(lo?.38:.5,lo?.27:.25,lo?.33:.22),eR:V(lo?.38:.5,lo?.27:.25,-(lo?.33:.22)),hL:V(.58,0,.24),hR:V(.58,0,-.24),
   pv:V(-.08,lo?.78:.86,0),pL:V(-.08,lo?.78:.86,.12),pR:V(-.08,lo?.78:.86,-.12),kL:V(-.38,.42,.12),kR:V(-.38,.42,-.12),fL:V(-.7,0,.12),fR:V(-.7,0,-.12)}}
@@ -37,7 +38,7 @@ const SEQ={
  lk:()=>[[KP(.5,[.55,.24],[.55,.25,.23]),2,.8],[KP(.17,[.55,.24],[.43,.22,.37]),2,.8]],
  lb:()=>[[KP(.5,[.32,.22],[.43,.25,.21],[-.11,0]),2,.8],[KP(.2,[.32,.22],[.22,.3,.2],[-.11,0]),2,.8]],
  ld:()=>[[KP(.5,[.58,.05],[.57,.25,.13],[.07,-.05]),2,.8],[KP(.15,[.58,.05],[.5,.2,.35],[.07,-.05]),2,.8]],
- lw:()=>{const G={gL:V(.7,0,.48),gR:V(.7,0,-.48)},A=set(hi(),Object.assign({hL:V(.6,0,.44),hR:V(.6,0,-.44),eL:V(.6,.28,.34),eR:V(.6,.28,-.34)},G)),B=set(lowPU(),Object.assign({hL:V(.6,0,.44),hR:V(.6,0,-.44),eL:V(.55,.24,.52),eR:V(.55,.24,-.52)},G));return [[A,2,.8],[B,2,.8]]},
+ lw:()=>[[KP(.5,[.55,.44],[.55,.27,.34],[.1,.04]),2,.8],[KP(.17,[.55,.44],[.5,.22,.55],[.1,.04]),2,.8]],
  lp:()=>[[pike(0),2,.8],[pike(1),2,.8]],
  lx:()=>[[KP(.5,[.82,.08],[.69,.25,.16],[.1,-.02]),2,.8],[KP(.3,[.82,.08],[.5,.02,.17],[.1,-.02]),2,.8]],
  pw:()=>{const F=fore(),H=hi(),hl=half("R"),hr=half("L");return [[F,1,.7],[hl,1,.7],[H,1,.7],[hr,1,.7]]}
@@ -61,10 +62,10 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
   const zs=segs.map(s=>s.z),zmin=Math.min(...zs),zmax=Math.max(...zs);
   segs.sort((a,b)=>b.z-a.z);
   segs.forEach(s=>{const far=(s.z-zmin)/((zmax-zmin)||1);const col=s.side==="R"?"var(--acc)":"currentColor";
-    h+='<line x1="'+s.a[0].toFixed(1)+'" y1="'+s.a[1].toFixed(1)+'" x2="'+s.b[0].toFixed(1)+'" y2="'+s.b[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+(s.k===2?7:s.k===0?4:s.k===3?3.5:5.5)+'" opacity="'+(1-far*.45).toFixed(2)+'"/>'});
+    h+='<line x1="'+s.a[0].toFixed(1)+'" y1="'+s.a[1].toFixed(1)+'" x2="'+s.b[0].toFixed(1)+'" y2="'+s.b[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+(s.k===2?7:s.k===0?4:s.k===3?5:5.5)+'" opacity="'+(1-far*.45).toFixed(2)+'"/>'});
   const hd=P.hd;h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="8" fill="currentColor" stroke="none"/>';
   return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+h+'</g>'}
-["lk","lb","ld","lw","lp","lx"].forEach(id=>CAMS[id]=[.75,.45,68,110,62]);
+["lk","lb","ld","lw","lp","lx"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
 const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsb:"lb",lsd:"ld",lsw:"lw",lsp:"lp",lsx:"lx"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
