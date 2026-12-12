@@ -488,14 +488,16 @@ function aufraeumenNach() {
 function live_(me, q) {
   const c = CacheService.getScriptCache(), now = Date.now();
   if (q.a === 'ping') {
-    c.put('on_' + me.k, JSON.stringify({ s: q.st === 'run' ? 'run' : 'app', t: now, n: me.n }), 120);
+    // 12.12.2026: beim Training auch Art, Übung und Restzeit (nur im Cache, 2 Min.)
+    const dd = (q.st === 'run' && q.d && typeof q.d === 'object') ? { w: String(q.d.w || '').slice(0, 40), x: String(q.d.x || '').slice(0, 40), r: Math.max(0, Math.min(7200, Math.round(+q.d.r || 0))), p: q.d.p ? 1 : 0 } : null;
+    c.put('on_' + me.k, JSON.stringify({ s: q.st === 'run' ? 'run' : 'app', t: now, n: me.n, d: dd }), 120);
     const td = today_(); if (c.get('sd_' + me.k) !== td) { c.put('sd_' + me.k, td, 21600); try { PropertiesService.getScriptProperties().setProperty('seen_' + me.k, td + ' ' + Utilities.formatDate(new Date(), 'Europe/Berlin', 'HH:mm')); } catch (e) {} }
     let ch = []; const raw = c.get('ch_' + me.k);
     if (raw) { try { ch = JSON.parse(raw); } catch (e) {} c.remove('ch_' + me.k); }
     let keys = []; try { keys = JSON.parse(c.get('allk') || '[]'); } catch (e) {}
-    const got = keys.length ? c.getAll(keys.map(k => 'on_' + k)) : {}, on = {};
-    Object.keys(got).forEach(k => { try { const o = JSON.parse(got[k]); if (now - o.t < 75000) on[o.n] = o.s; } catch (e) {} });
-    return { ok: true, ch: ch, on: on, cv: c.get('cv') || '0' };
+    const got = keys.length ? c.getAll(keys.map(k => 'on_' + k)) : {}, on = {}, od = {};
+    Object.keys(got).forEach(k => { try { const o = JSON.parse(got[k]); if (now - o.t < 75000) { on[o.n] = o.s; if (o.s === 'run' && o.d) od[o.n] = Object.assign({ a: now - o.t }, o.d); } } catch (e) {} });
+    return { ok: true, ch: ch, on: on, od: od, cv: c.get('cv') || '0' };
   }
   const to = String(q.to || '').trim().toLowerCase();
   if (to === me.k) return { ok: false, err: 'Selbst anfeuern zählt nicht 😉' };

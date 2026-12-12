@@ -264,10 +264,21 @@ function renderRx(){const m=curMsg();if(!m)return;const me=state.name,L=(window.
 loadRank=async function(){try{const r=await api("list");if(r.ok){others=r.users||[];window.RX=r.rx||[];window.DU=r.du||[];renderRank()}}catch(e){}};
 
 // ---------- Online-Status & Anfeuern ----------
-let ONL={},CHEERS=[],pingBusy=false;
+let ONL={},ONLD={},CHEERS=[],pingBusy=false;
+// 12.12.2026: Live-Anzeige – was trainiert jemand gerade (Art, Übung) und wie lange noch
+function liveD(){try{if(!running||!steps.length)return null;const st=steps[idx]||{};let left=Math.max(0,remain||0);for(let i=idx+1;i<steps.length;i++)left+=steps[i].sec||0;
+  const nm=k=>k&&EX[k]?EX[k].n.replace(/ – .*/,""):"";
+  const w=curW==="C"&&curChal?(String(curChal.id||"").startsWith("w:")?"Wochen-Challenge":"Tages-Challenge"):curW==="S"?((W.S&&W.S.t)||"Eigenes Workout").replace(/^Sonntag: /,""):curW==="X"?((W.X&&W.X.t)||"Einzelübung"):"Workout";
+  const nx=steps.slice(idx+1).find(s=>s.type==="work");
+  const x=st.type==="work"?nm(st.ex):st.type==="rest"?"Pause"+(nx?" → "+nm(nx.ex):""):"Startet gleich";
+  return {w,x,r:Math.round(left),p:paused?1:0}}catch(e){return null}}
+const mmss=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function ondTxt(d){return d.w+" · "+d.x+" · "+(d.p?"pausiert, noch "+mmss(d.r):"noch "+mmss((d.end-Date.now())/1000))}
+window.__ld=liveD;window.__setOn=(a,b)=>{ONL=a;ONLD=b};
+setInterval(()=>{document.querySelectorAll(".ond").forEach(el=>{const d=ONLD[el.dataset.n];if(d)el.textContent="⏱️ "+ondTxt(d)})},1000);
 css.textContent+=".onb{font-size:12px;font-weight:700;margin-left:6px;white-space:nowrap}.cheer{margin-left:6px;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}.pdu{margin-left:6px;padding:4px 10px;font-size:13px;border-radius:14px;border:1px solid var(--warn);background:transparent;color:var(--warn);cursor:pointer}#chBan{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--warn);color:#000;font-weight:800;padding:12px 18px;border-radius:16px;z-index:70;box-shadow:0 6px 24px rgba(0,0,0,.5);font-size:17px;text-align:center;max-width:90vw;transition:opacity .4s}";
 async function ping(){if(!token||pingBusy||!navigator.onLine)return;pingBusy=true;
-  try{const r=await api("ping",{token,st:running?"run":"app"});if(r&&r.ok){ONL=r.on||{};(r.ch||[]).forEach(gotCheer);paintOnline();chatCv(r.cv)}}catch(e){}pingBusy=false}
+  try{const r=await api("ping",{token,st:running?"run":"app",d:liveD()});if(r&&r.ok){ONL=r.on||{};const t0=Date.now();ONLD={};Object.keys(r.od||{}).forEach(n=>{const d=r.od[n];ONLD[n]=Object.assign({},d,{end:d.p?0:t0+d.r*1000-(d.a||0)})});(r.ch||[]).forEach(gotCheer);paintOnline();chatCv(r.cv)}}catch(e){}pingBusy=false}
 function gotCheer(c){const n=String(c.von||"Jemand");CHEERS.push(n);confetti();
   let b=$("chBan");if(!b){b=document.createElement("div");b.id="chBan";document.body.appendChild(b)}b.textContent="📣 "+n+" feuert dich an – gib alles!";b.style.opacity="1";clearTimeout(b._t);b._t=setTimeout(()=>b.style.opacity="0",4500);
   chQ.push(n);if(!chT)chT=setInterval(chTick,400);chT0=chT0||Date.now()}
@@ -290,13 +301,13 @@ function chTick(){if(!chQ.length){clearInterval(chT);chT=null;chT0=0;return}
   try{const v=typeof pickVoice==="function"?pickVoice():null,x=new SpeechSynthesisUtterance(txt);x.lang=v?v.lang:"de-DE";if(v)x.voice=v;x.rate=typeof rate==="number"?rate:1.1;
     x.onstart=()=>{try{setDuck(true)}catch(e){}};x.onend=x.onerror=()=>{try{setDuck(false)}catch(e){}};if(ls("extmus",""))throw 0;speechSynthesis.speak(x)}catch(e){try{beep(1500,.2)}catch(e2){}}}
 function paintOnline(){const rows=$("rankList")&&$("rankList").querySelectorAll(".rk");if(!rows)return;
-  rows.forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".onb,.cheer").forEach(x=>x.remove());const st=ONL[r.name];if(!st)return;
-    const b=el.querySelector(".nm b");if(b)b.insertAdjacentHTML("afterend",st==="run"?'<span class="onb" style="color:var(--warn)">🏋️ trainiert gerade</span>':'<span class="onb" style="color:var(--acc)">🟢 online</span>');
+  rows.forEach((el,i)=>{const r=RK[i];if(!r)return;el.querySelectorAll(".onb,.cheer,.ond").forEach(x=>x.remove());const st=ONL[r.name];if(!st)return;
+    const b=el.querySelector(".nm b");if(b)b.insertAdjacentHTML("afterend",st==="run"?'<span class="onb" style="color:var(--warn)">🏋️ trainiert gerade</span>'+(ONLD[r.name]?'<div class="ond" style="font-size:12px;color:var(--warn);margin-top:2px"></div>':''):'<span class="onb" style="color:var(--acc)">🟢 online</span>');{const od=el.querySelector(".ond");if(od){od.dataset.n=r.name;od.textContent="⏱️ "+ondTxt(ONLD[r.name])}}
     if(st==="run"&&!r.me){const btn=document.createElement("button");btn.className="cheer";btn.textContent="📣 Anfeuern";el.querySelector(".nm").appendChild(btn);
       btn.onclick=async()=>{if(!token){showLogin();return}btn.disabled=true;try{const x=await api("cheer",{token,to:r.name});toast(x.ok?"📣 "+r.name+" wird angefeuert!":(x.err==="unbekannte Aktion"?"Kommt gleich – bitte in ein paar Minuten nochmal":x.err||"Fehler"));if(x.ok){btn.textContent="✅ Angefeuert";confetti();setTimeout(()=>{btn.disabled=false;btn.textContent="📣 Anfeuern"},120000)}else btn.disabled=false}catch(e){toast("Keine Verbindung");btn.disabled=false}}}});
   const w=$("whoBox"),now=Object.keys(ONL).filter(n=>ONL[n]==="run"&&n!==state.name);
   if(w){w.querySelectorAll(".onl").forEach(x=>x.remove());if(now.length){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="onl" style="margin-top:8px;cursor:pointer;color:var(--warn)">🏋️ Trainiert gerade: <b></b> – im Ranking anfeuern 📣</p>');
-    const p=c.querySelector(".onl");p.querySelector("b").textContent=now.join(", ");p.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}}
+    const p=c.querySelector(".onl");p.querySelector("b").textContent=now.map(n=>{const d=ONLD[n];return d?n+" ("+d.w+", noch ~"+Math.max(1,Math.ceil((d.p?d.r:(d.end-Date.now())/1000)/60))+" Min.)":n}).join(", ");p.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}}
 setInterval(()=>{if(document.visibilityState==="visible")ping()},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(ping,500)});
 setTimeout(ping,2500);
