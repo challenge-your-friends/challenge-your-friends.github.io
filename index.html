@@ -303,6 +303,7 @@ select.txt{appearance:auto}
 <div id="more" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:20px"><div class="card" style="max-width:440px;margin:40px auto 0;background:var(--bg);border:1px solid #333"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💪 Noch nicht ausgelastet?</h2><button class="chip" id="moreX">✕</button></div><p class="sub" id="moreSub" style="margin:6px 0 12px">Freiwillig weitertrainieren – zählt nicht doppelt, macht aber stärker.</p>
 <button class="wbtn" id="mUB"><b>🔥 3 Min Upper Body</b><span>3 Runden, 11 Min., fester Ablauf im Takt – knallt rein</span></button>
 <button class="wbtn" id="mLS"><b>💥 Knieliegestütze Spezial</b><span>9 Varianten auf den Knien – Fäuste, Diamant, Breit, Rückschieben, Trizeps · je 10 Wdh., 2 Runden, ca. 16 Min.</span></button>
+<button class="wbtn" id="mBB"><b>🔥 Bauchbrenner</b><span>8 Bauchübungen im Sitzen · je 30 s, 2 Runden, ca. 11 Min.</span></button>
 <button class="wbtn" id="mRnd"><b>🎲 CYF stellt dir was zusammen</b><span>Die App wählt 10 Übungen aus allen – Halten, Wiederholungen, Cardio, Dehnen</span></button>
 <button class="wbtn" id="mOwn"><b>🧩 Selbst zusammenstellen</b><span>1–15 Übungen aus allen, Zeit frei wählbar</span></button>
 <button class="wbtn" id="mRek"><b>🏆 Rekord knacken</b><span>Wie viele Liegestütze schaffst du am Stück? Wie lange hältst du Plank?</span></button>
@@ -1420,11 +1421,11 @@ function spRender(){
 $("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();moreOpen()};
 // 12.12.2026: nach dem Tagesworkout – freiwillig weitertrainieren: Upper Body, Zufall, eigenes Workout, Rekorde
 let moreN=null;
-function moreOpen(n){moreN=n||null;const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
+function moreOpen(n){moreN=n||null;const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mBB").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb8")?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
 const moreClose=()=>{$("more").style.display="none"};
 $("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreClose()};
 $("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
-$("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mLS").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ls6");if(w)xwStart(w,0)};
+$("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mBB").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb8");if(w)xwStart(w,0)};$("mLS").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ls6");if(w)xwStart(w,0)};
 $("mOwn").onclick=()=>{moreClose();spOpen()};
 $("mRek").onclick=()=>{moreClose();rekOpen("r")};
 $("mAgain").onclick=()=>{moreClose();if(moreN&&moreN.w)overview(moreN.w)};
@@ -1580,8 +1581,8 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=14"></script>
-<script src="ub3d.js?v=6"></script>
+<script src="rek.js?v=15"></script>
+<script src="ub3d.js?v=7"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>

@@ -25,6 +25,11 @@ function half(side){const a=hi(),b=fore(),o=cp(b),U=side,D=side==="L"?"R":"L";
 function KP(sh,hd,el,g){g=g||[.1,0];const py=.42-(.5-sh)*.3;return {gL:V(hd[0]+g[0],0,hd[1]+g[1]),gR:V(hd[0]+g[0],0,-hd[1]-g[1]),hd:V(.78,sh+.06,0),nk:V(.62,sh+.02,0),sL:V(.55,sh,.2),sR:V(.55,sh,-.2),eL:V(el[0],el[1],el[2]),eR:V(el[0],el[1],-el[2]),
   hL:V(hd[0],0,hd[1]),hR:V(hd[0],0,-hd[1]),pv:V(-.1,py,0),pL:V(-.1,py,.12),pR:V(-.1,py,-.12),kL:V(-.28,0,.12),kR:V(-.28,0,-.12),fL:V(-.6,.2,-.04),fR:V(-.6,.16,.04)}}
 function fist(o){o.fist=V(1,0,0);return o}
+// 12.12.2026: Bauchbrenner – sitzend, Oberkörper zurückgelehnt, Hände hinter dem Po, Beine schweben (Video coach.kenny24)
+const LG={low:[.42,.12,.86,.15],tuck:[.24,.42,.16,.14],high:[.34,.36,.62,.74],mid:[.4,.24,.8,.4],hov:[.42,.1,.86,.12],flr:[.42,.06,.86,.02]};
+function SB(l,r,zl,zr){l=LG[l]||l;r=LG[r]||r;zl=zl||[.11,.09];zr=zr||[-.11,-.09];return {hd:V(-.44,.62,0),nk:V(-.36,.53,0),sL:V(-.34,.48,.2),sR:V(-.34,.48,-.2),
+  eL:V(-.47,.24,.25),eR:V(-.47,.24,-.25),hL:V(-.58,0,.26),hR:V(-.58,0,-.26),gL:V(-.5,0,.27),gR:V(-.5,0,-.27),
+  pv:V(0,.1,0),pL:V(0,.1,.11),pR:V(0,.1,-.11),kL:V(l[0],l[1],zl[0]),fL:V(l[2],l[3],zl[1]),kR:V(r[0],r[1],zr[0]),fR:V(r[2],r[3],zr[1])}}
 function pike(lo){const sy=lo?.24:.5;return {hd:V(lo?.63:.56,lo?.09:.36,0),nk:V(.48,sy+.02,0),sL:V(.42,sy,.2),sR:V(.42,sy,-.2),
   gL:V(.68,0,.24),gR:V(.68,0,-.24),eL:V(lo?.38:.5,lo?.27:.25,lo?.33:.22),eR:V(lo?.38:.5,lo?.27:.25,-(lo?.33:.22)),hL:V(.58,0,.24),hR:V(.58,0,-.24),
   pv:V(-.08,lo?.78:.86,0),pL:V(-.08,lo?.78:.86,.12),pR:V(-.08,lo?.78:.86,-.12),kL:V(-.38,.42,.12),kR:V(-.38,.42,-.12),fL:V(-.7,0,.12),fR:V(-.7,0,-.12)}}
@@ -48,6 +53,14 @@ const SEQ={
    return [[U,2,.8],[D,2,.8],[U,2,.8],[B,2,.8]]},
  lx:()=>[[KP(.45,[.78,.035],[.64,.2,.2],[0,-.035]),2,.8],[KP(.27,[.78,.035],[.5,0,.24],[0,-.035]),2,.8]],
  lc:()=>{const mk=(sh,ey)=>{const o=fist(KP(sh,[.6,.2],[.52,ey,.2],[0,0]));o.hL=V(.6,0,-.17);o.hR=V(.56,0,.17);o.gL=V(.6,0,-.22);o.gR=V(.56,0,.22);return o};return [[mk(.44,.22),2,.8],[mk(.27,0),2,.8]]},
+ b1:()=>[[SB("tuck","hov"),2,.8],[SB("hov","tuck"),2,.8]],
+ b2:()=>[[SB("high","flr"),2,.8],[SB("flr","flr"),2,.8],[SB("flr","high"),2,.8],[SB("flr","flr"),2,.8]],
+ b3:()=>[[SB("hov","hov",[.07,.05],[-.07,-.05]),2,.8],[SB("tuck","tuck",[.07,.05],[-.07,-.05]),2,.8]],
+ b4:()=>{const T=[.22,.4,.14,.14],f=[.07,.05],r=[-.07,-.05];return [[SB(T,T,[.3,.25],[.18,.13]),2,.8],[SB("hov","hov",f,r),2,.8],[SB(T,T,[-.18,-.13],[-.3,-.25]),2,.8],[SB("hov","hov",f,r),2,.8]]},
+ b5:()=>[[SB("mid","mid",[.07,.05],[-.07,-.05]),4,.5],[SB([.4,.26,.8,.43],[.4,.26,.8,.43],[.07,.05],[-.07,-.05]),4,.5]],
+ b6:()=>[[SB("mid","mid",[.2,.42],[-.2,-.42]),2,.8],[SB("mid","mid",[.07,.05],[-.07,-.05]),2,.8]],
+ b7:()=>[[SB([.4,.3,.78,.52],"hov"),1,.9],[SB("hov",[.4,.3,.78,.52]),1,.9]],
+ b8:()=>[[SB("high","hov"),2,.8],[SB("hov","hov"),2,.8],[SB("hov","high"),2,.8],[SB("hov","hov"),2,.8]],
  pw:()=>{const F=fore(),H=hi(),hl=half("R"),hr=half("L");return [[F,1,.7],[hl,1,.7],[H,1,.7],[hr,1,.7]]}
 };
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
@@ -73,8 +86,9 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
   if(p.fist)['hL','hR'].forEach(k=>{const q=P[k];h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="'+(k==='hR'?'var(--acc)':'currentColor')+'" stroke="none"/>'});
   const hd=P.hd;h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="8" fill="currentColor" stroke="none"/>';
   return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+h+'</g>'}
+["b1","b2","b3","b4","b5","b6","b7","b8"].forEach(id=>CAMS[id]=[.55,.32,70,118,80]);
 ["lk","lb","ld","lw","lp","lx","lf1","lf2","lf3","lr","lc"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
-const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
+const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
 // Läuft im Takt (nutzt skAnim der App, damit jeder Wechsel die Animation sauber stoppt)
