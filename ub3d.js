@@ -24,6 +24,7 @@ function half(side){const a=hi(),b=fore(),o=cp(b),U=side,D=side==="L"?"R":"L";
 // 12.12.2026 (Max): wie im Video – Knie am Boden etwa unter der Hüfte, Hüfte fast 90° gebeugt, Füße hinten hoch und gekreuzt
 function KP(sh,hd,el,g){g=g||[.1,0];const py=.42-(.5-sh)*.3;return {gL:V(hd[0]+g[0],0,hd[1]+g[1]),gR:V(hd[0]+g[0],0,-hd[1]-g[1]),hd:V(.78,sh+.06,0),nk:V(.62,sh+.02,0),sL:V(.55,sh,.2),sR:V(.55,sh,-.2),eL:V(el[0],el[1],el[2]),eR:V(el[0],el[1],-el[2]),
   hL:V(hd[0],0,hd[1]),hR:V(hd[0],0,-hd[1]),pv:V(-.1,py,0),pL:V(-.1,py,.12),pR:V(-.1,py,-.12),kL:V(-.28,0,.12),kR:V(-.28,0,-.12),fL:V(-.6,.2,-.04),fR:V(-.6,.16,.04)}}
+function fist(o){o.fist=V(1,0,0);return o}
 function pike(lo){const sy=lo?.24:.5;return {hd:V(lo?.63:.56,lo?.09:.36,0),nk:V(.48,sy+.02,0),sL:V(.42,sy,.2),sR:V(.42,sy,-.2),
   gL:V(.68,0,.24),gR:V(.68,0,-.24),eL:V(lo?.38:.5,lo?.27:.25,lo?.33:.22),eR:V(lo?.38:.5,lo?.27:.25,-(lo?.33:.22)),hL:V(.58,0,.24),hR:V(.58,0,-.24),
   pv:V(-.08,lo?.78:.86,0),pL:V(-.08,lo?.78:.86,.12),pR:V(-.08,lo?.78:.86,-.12),kL:V(-.38,.42,.12),kR:V(-.38,.42,-.12),fL:V(-.7,0,.12),fR:V(-.7,0,-.12)}}
@@ -35,12 +36,18 @@ const SEQ={
    R.sR=V(.6,.55,-.2);L.sL=V(.6,.55,.2);return [[A,1,.5],[R,1,.5],[A,1,.5],[L,1,.5]]},
  mc:()=>{const A=hi({fz:.1}),R=set(A,{kR:V(.12,.24,-.13),fR:V(-.22,.12,-.12)}),L=set(A,{kL:V(.12,.24,.13),fL:V(-.22,.12,.12)});return [[R,.5,.6],[L,.5,.6]]},
  pl:()=>{const A=fore(),B=set(A,{});B.pv=V(-.3,.31,0);B.pL=V(-.3,.31,.12);B.pR=V(-.3,.31,-.12);B.hd=V(.7,.405,0);return [[A,2,.5],[B,2,.5]]},
- lk:()=>[[KP(.5,[.55,.24],[.55,.25,.23]),2,.8],[KP(.17,[.55,.24],[.43,.22,.37]),2,.8]],
- lb:()=>[[KP(.5,[.32,.22],[.43,.25,.21],[-.11,0]),2,.8],[KP(.2,[.32,.22],[.22,.3,.2],[-.11,0]),2,.8]],
- ld:()=>[[KP(.5,[.58,.05],[.57,.25,.13],[.07,-.05]),2,.8],[KP(.15,[.58,.05],[.5,.2,.35],[.07,-.05]),2,.8]],
- lw:()=>[[KP(.5,[.55,.44],[.55,.27,.34],[.1,.04]),2,.8],[KP(.17,[.55,.44],[.5,.22,.55],[.1,.04]),2,.8]],
- lp:()=>[[pike(0),2,.8],[pike(1),2,.8]],
- lx:()=>[[KP(.5,[.82,.08],[.69,.25,.16],[.1,-.02]),2,.8],[KP(.3,[.82,.08],[.5,.02,.17],[.1,-.02]),2,.8]],
+ // 12.12.2026 abends: nach genauer Video-Analyse + Max' Beschreibung (9 Übungen)
+ lf1:()=>{const A=fist(KP(.5,[.56,.12],[.56,.25,.15],[.05,0])),B=fist(KP(.17,[.56,.12],[.46,.22,.32],[.05,0]));return [[A,2,.8],[B,2,.8]]},
+ lk:()=>[[KP(.5,[.56,.27],[.56,.26,.28],[.09,.03]),2,.8],[KP(.17,[.56,.27],[.46,.22,.42],[.09,.03]),2,.8]],
+ lf2:()=>{const A=fist(KP(.5,[.45,.3],[.48,.26,.3],[-.05,0])),B=fist(KP(.2,[.45,.3],[.32,.28,.33],[-.05,0]));return [[A,2,.8],[B,2,.8]]},
+ lf3:()=>{const A=fist(KP(.5,[.56,.34],[.56,.26,.34],[.05,0])),B=fist(KP(.17,[.56,.34],[.47,.22,.5],[.05,0]));return [[A,2,.8],[B,2,.8]]},
+ ld:()=>[[KP(.5,[.58,.05],[.57,.25,.14],[.07,-.05]),2,.8],[KP(.15,[.58,.05],[.5,.2,.38],[.07,-.05]),2,.8]],
+ lw:()=>[[KP(.5,[.55,.5],[.55,.27,.38],[0,.1]),2,.8],[KP(.17,[.55,.5],[.5,.22,.62],[0,.1]),2,.8]],
+ lr:()=>{const U=KP(.5,[.62,.27],[.6,.26,.28],[.09,.03]),D=KP(.17,[.62,.27],[.5,.22,.42],[.09,.03]),B=KP(.25,[.62,.27],[.45,.22,.25],[.09,.03]);
+   B.sL=V(.28,.27,.2);B.sR=V(.28,.27,-.2);B.eL=V(.45,.14,.24);B.eR=V(.45,.14,-.24);B.nk=V(.36,.24,0);B.hd=V(.42,.17,0);B.pv=V(-.42,.32,0);B.pL=V(-.42,.32,.12);B.pR=V(-.42,.32,-.12);
+   return [[U,2,.8],[D,2,.8],[U,2,.8],[B,2,.8]]},
+ lx:()=>[[KP(.45,[.78,.035],[.64,.2,.2],[0,-.035]),2,.8],[KP(.27,[.78,.035],[.5,0,.24],[0,-.035]),2,.8]],
+ lc:()=>{const mk=(sh,ey)=>{const o=fist(KP(sh,[.6,.2],[.52,ey,.2],[0,0]));o.hL=V(.6,0,-.17);o.hR=V(.56,0,.17);o.gL=V(.6,0,-.22);o.gR=V(.56,0,.22);return o};return [[mk(.44,.22),2,.8],[mk(.27,0),2,.8]]},
  pw:()=>{const F=fore(),H=hi(),hl=half("R"),hr=half("L");return [[F,1,.7],[hl,1,.7],[H,1,.7],[hr,1,.7]]}
 };
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
@@ -63,10 +70,11 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
   segs.sort((a,b)=>b.z-a.z);
   segs.forEach(s=>{const far=(s.z-zmin)/((zmax-zmin)||1);const col=s.side==="R"?"var(--acc)":"currentColor";
     h+='<line x1="'+s.a[0].toFixed(1)+'" y1="'+s.a[1].toFixed(1)+'" x2="'+s.b[0].toFixed(1)+'" y2="'+s.b[1].toFixed(1)+'" stroke="'+col+'" stroke-width="'+(s.k===2?7:s.k===0?4:s.k===3?5:5.5)+'" opacity="'+(1-far*.45).toFixed(2)+'"/>'});
+  if(p.fist)['hL','hR'].forEach(k=>{const q=P[k];h+='<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="4.5" fill="'+(k==='hR'?'var(--acc)':'currentColor')+'" stroke="none"/>'});
   const hd=P.hd;h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="8" fill="currentColor" stroke="none"/>';
   return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+h+'</g>'}
-["lk","lb","ld","lw","lp","lx"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
-const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsb:"lb",lsd:"ld",lsw:"lw",lsp:"lp",lsx:"lx"};
+["lk","lb","ld","lw","lp","lx","lf1","lf2","lf3","lr","lc"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
+const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
 // Läuft im Takt (nutzt skAnim der App, damit jeder Wechsel die Animation sauber stoppt)
