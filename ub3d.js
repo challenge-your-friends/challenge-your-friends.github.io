@@ -91,6 +91,8 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
 const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
+// zweite Ansicht (von der Seite) für die Übungsdetails
+window.ubFrameSide=(k,ms)=>{CAM=[0,.12,64,104,84];const s=draw(poseAt(MAP[k],ms||0));CAM=null;return s};
 // Läuft im Takt (nutzt skAnim der App, damit jeder Wechsel die Animation sauber stoppt)
 window.ubRun=(el,k,stopIf)=>{cancelAnimationFrame(skAnim);const f=now=>{if(stopIf&&stopIf())return;el.innerHTML=ubFrame(k,now);skAnim=requestAnimationFrame(f)};skAnim=requestAnimationFrame(f)};
 let allR=0;window.ubAll=(sel,stopIf)=>{cancelAnimationFrame(allR);const f=now=>{if(stopIf())return;document.querySelectorAll(sel).forEach(el=>{el.innerHTML=ubFrame(el.dataset.ub,now)});allR=requestAnimationFrame(f)};allR=requestAnimationFrame(f)};

@@ -1159,7 +1159,7 @@ function showDetail(k){const I=INFO[SKMAP[k]],e=EX[k];if(!I)return;
    '<div class="key">💡 '+I.key+'</div>'+exTimes(k)+'<h4>So geht\'s</h4><ol>'+li(I.so)+'</ol><h4>Darauf kommt es an</h4><ul>'+li(I.wi)+'</ul><h4>Typische Fehler</h4><ul>'+li(I.fe)+'</ul>'+(I.lv?'<h4>Varianten</h4><p class="note" style="font-size:14px">'+I.lv+'</p>':'');
   $("exd").style.display="block";$("exd").scrollTop=0;
   cancelAnimationFrame(exdLoop);const P=POSE[SKMAP[k]],t0=performance.now();
-  const f=now=>{if($("exd").style.display==="none")return;const x=loopX(now-t0);$("exdSk").innerHTML=UBA[k]?ubFrame(k,now):skDraw(P,lerpP(P.s,P.e,x),x>.99);if($("exdSk2"))$("exdSk2").innerHTML=P?(window.skDrawOld||skDraw)(P,lerpP(P.s,P.e,x),x>.99):"";exdLoop=requestAnimationFrame(f)};exdLoop=requestAnimationFrame(f)}
+  const f=now=>{if($("exd").style.display==="none")return;const x=loopX(now-t0);$("exdSk").innerHTML=UBA[k]?ubFrame(k,now):skDraw(P,lerpP(P.s,P.e,x),x>.99);if($("exdSk2"))$("exdSk2").innerHTML=UBA[k]&&window.ubFrameSide?ubFrameSide(k,now):P?(window.skDrawOld||skDraw)(P,lerpP(P.s,P.e,x),x>.99):"";exdLoop=requestAnimationFrame(f)};exdLoop=requestAnimationFrame(f)}
 $("exdX").onclick=$("exdX2").onclick=()=>{$("exd").style.display="none";cancelAnimationFrame(exdLoop)};
 $("runSk").onclick=()=>{const st=steps[idx];if(running&&st)showDetail(st.ex)};
 function singleSec(k){for(const w of ["A","B","K"]){const f=W[w].s.find(x=>x[0]===k);if(f)return f[1]}return 30}
@@ -1582,8 +1582,8 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=16"></script>
-<script src="ub3d.js?v=8"></script>
+<script src="rek.js?v=17"></script>
+<script src="ub3d.js?v=9"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
