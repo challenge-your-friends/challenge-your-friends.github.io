@@ -174,22 +174,22 @@ const ROUT=[{n:"Kurz-Dehnen",d:"Rücken, Hüfte, Beine, Schultern",l:["catcow","
 // Freiwillig, noch ohne Punkte – Kandidat für Tages-/Wochen-Challenge oder Tagesworkout im Januar
 const XW=[{id:"ub3",n:"3 Min Upper Body Home Workout",d:"Plank Jacks · Liegestütze · Schulter-Tippen · Bergsteiger · Plank · Plank Walk-up – je 20 s Vollgas, 10 s Pause, 3 Runden",
   mus:"upper",rounds:3,on:20,off:10,pause:60,beat:1,l:["ubpj","ubpu","ubst","ubmc","ubpl","ubpw"]},
- // 12.12.2026: nach Reel coach.kenny24 (dort je 4×12) – 6 Varianten, je 40 s für ca. 12 saubere Wiederholungen, 2 Runden
- {id:"ls6",n:"Liegestütze Spezial",d:"Knie · Bizeps · Diamant · Breit · Pike · Sphinx – je 40 s (ca. 12 saubere Wdh.), 20 s Pause, 2 Runden",
-  mus:"upper",rounds:2,on:40,off:20,pause:60,l:["lsk","lsb","lsd","lsw","lsp","lsx"],tip:"Ziel: je ca. 12 saubere Wiederholungen. Zu schwer? Breite und Pike gehen auch auf den Knien. Original im Video: 4 × 12 pro Übung."}];
+ // 12.12.2026: nach Reel coach.kenny24 – 6 Varianten, je 10 Wdh. (40 s Zeit), 10 s Pause, 2 Runden (Max)
+ {id:"ls6",n:"Liegestütze Spezial",d:"Knie · Bizeps · Diamant · Breit · Pike · Sphinx – je 10 Wiederholungen (40 s Zeit), 10 s Pause, 2 Runden",
+  mus:"upper",rounds:2,on:40,off:10,pause:60,reps:10,l:["lsk","lsb","lsd","lsw","lsp","lsx"],tip:"Ziel: je 10 saubere Wiederholungen – sind sie schneller geschafft, kurz halten und durchatmen. Zu schwer? Breite und Pike gehen auch auf den Knien. Tippe vorher unter „Workouts“ auf eine Übung für die genaue Beschreibung."}];
 [["ubpj","Plank Jacks","pj","Hoher Liegestütz. Beine springen auseinander und wieder zusammen – wie ein Hampelmann im Liegen. Hüfte bleibt ruhig."],
  ["ubpu","Liegestütze","push","So viele saubere Liegestütze wie möglich. Notfalls auf den Knien."],
  ["ubst","Schulter-Tippen","taps","Hoher Liegestütz, abwechselnd mit einer Hand die andere Schulter antippen. Hüfte bleibt ruhig."],
  ["ubmc","Bergsteiger","mc","Hoher Liegestütz, Knie abwechselnd schnell zur Brust ziehen."],
  ["ubpl","Plank","plank","Unterarmstütz, Körper eine Linie, Bauch und Po fest."],
  ["ubpw","Plank Walk-up","pw","Aus dem Unterarmstütz nacheinander auf die Hände hochdrücken und wieder runter auf die Unterarme. Hüfte ruhig halten."]
-  ,["lsk","Knie-Liegestütze","puk","Auf den Knien, Hände schulterbreit. Körper von Knie bis Kopf eine Linie, Brust bis kurz über den Boden."],
- ["lsb","Bizeps-Liegestütze","puk","Auf den Knien, Hände weiter hinten auf Bauchhöhe und nach außen gedreht – Finger zeigen nach hinten. Ellbogen eng am Körper nach hinten beugen. Langsam!"],
- ["lsd","Diamant-Liegestütze","puk","Auf den Knien, Daumen und Zeigefinger bilden unter der Brust eine Raute. Brust zu den Händen – trifft den Trizeps."],
- ["lsw","Breite Liegestütze","push","Hände deutlich weiter als schulterbreit. Volle Liegestütze – oder auf den Knien. Trifft Brust und Rücken."],
- ["lsp","Pike-Liegestütze","push","Po hoch, Körper wie ein umgedrehtes V. Kopf zwischen den Händen Richtung Boden senken – trifft die Schultern."],
- ["lsx","Sphinx-Liegestütze","plank","Auf den Knien, Unterarme am Boden. Aus den Unterarmen auf die Hände hochdrücken, Ellbogen heben ab – und wieder zurück. Pure Trizeps-Arbeit."]
-].forEach(([k,n,p,c])=>{EX[k]={n,c,hold:false,lib:1};SKMAP[k]=p;TXT["n_"+k]=n+".";TXT["c_"+k]=c});
+  ,["lsk","Knie-Liegestütze","puk","So geht's: Auf die Knie, Füße hoch und gekreuzt. Hände schulterbreit unter den Schultern, Finger nach vorne. Körper von Knie bis Kopf gerade, Brust bis kurz über den Boden und wieder hoch.","Knie-Liegestütze. Hände schulterbreit, Brust runter bis kurz über den Boden."],
+ ["lsb","Bizeps-Liegestütze","puk","So geht's: Auf den Knien. Hände drehen, bis die Finger nach hinten zu den Knien zeigen, und weiter hinten aufsetzen – etwa auf Höhe vom Bauch. Ellbogen bleiben eng am Körper und zeigen beim Runtergehen nach hinten. Langsam, nur so tief wie es angenehm ist.","Bizeps-Liegestütze. Finger zeigen nach hinten, Hände auf Bauchhöhe, Ellbogen eng."],
+ ["lsd","Diamant-Liegestütze","puk","So geht's: Auf den Knien. Daumen und Zeigefinger berühren sich direkt unter der Brust und bilden eine Raute. Ellbogen dürfen zur Seite. Brust runter auf die Hände, dann hochdrücken – trifft den Trizeps.","Diamant-Liegestütze. Hände bilden unter der Brust eine Raute."],
+ ["lsw","Breite Liegestütze","push","So geht's: Hände deutlich weiter als schulterbreit, ca. eine Handbreit neben jeder Schulter nach außen. Volle Liegestütze auf den Zehen – zu schwer? Auf den Knien. Brust tief, Ellbogen gehen zur Seite. Trifft Brust und Rücken.","Breite Liegestütze. Hände weit auseinander, Brust tief."],
+ ["lsp","Pike-Liegestütze","push","So geht's: Po weit hoch, Körper wie ein umgedrehtes V, Beine möglichst gestreckt. Hände schulterbreit. Kopf zwischen den Händen Richtung Boden senken, dann wieder hochdrücken – trifft die Schultern.","Pike-Liegestütze. Po hoch wie ein umgedrehtes V, Kopf zwischen die Hände."],
+ ["lsx","Sphinx-Liegestütze","plank","So geht's: Auf den Knien, Unterarme flach am Boden, Hände vorne. Aus den Unterarmen auf die Hände hochdrücken, die Ellbogen heben ab und die Arme werden gestreckt – dann langsam wieder auf die Unterarme. Pure Trizeps-Arbeit.","Sphinx-Liegestütze. Von den Unterarmen hoch auf die Hände und zurück."]
+].forEach(([k,n,p,c,s])=>{EX[k]={n,c,hold:false,lib:1};SKMAP[k]=p;TXT["n_"+k]=n+".";TXT["c_"+k]=s||c});
 // ---------- Eigenes Workout: alle Übungen wählbar (8.12.2026, Max) – Wiederholungen/Cardio auf Zeit, Extra-Halten, Upper Body, Dehnen ----------
 (function(){if(typeof SP_ITEMS==="undefined")return;const XK={};
   const regX=(k,x,suf,n2,hold)=>{EX[k]={n:x.n+(suf?" – "+suf:""),c:x.c,hold:!!hold,lib:1};SKMAP[k]=x.p;TXT["n_"+k]=n2+".";TXT["c_"+k]=x.c;XK[k]=x};
@@ -213,10 +213,10 @@ const XW=[{id:"ub3",n:"3 Min Upper Body Home Workout",d:"Plank Jacks · Liegest�
 function xwSteps(w){const s=[];for(let r=0;r<w.rounds;r++)w.l.forEach((k,j)=>{const last=j===w.l.length-1;s.push([k,w.on,last?(r<w.rounds-1?w.pause:0):w.off])});return s}
 const xwSec=w=>xwSteps(w).reduce((a,x)=>a+x[1]+x[2],0)+15;
 function xwStart(w,go,sun){if(!go){const L=w.l.map((k,i)=>"<b>"+(i+1)+".</b> "+EX[k].n).join("<br>");
-  ask("<b>💪 "+w.n+"</b><div style=\"text-align:left;font-size:14px;line-height:1.5;margin-top:8px\">So läuft's – fester Ablauf:<br>• <b>"+w.l.length+" Übungen</b> hintereinander, je <b>"+w.on+" s</b>"+(w.beat?" Vollgas":"")+", dann <b>"+w.off+" s Pause</b>.<br>• Nach Übung "+w.l.length+" ist <b>eine Runde</b> (ca. "+Math.round(w.l.length*(w.on+w.off)/60)+" Min) vorbei – dann "+w.pause+" s durchatmen.<br>• Insgesamt <b>"+w.rounds+" Runden</b>, ca. "+Math.round(xwSec(w)/60)+" Min.<br>"+(w.beat?"• Beweg dich <b>im Takt</b> der Musik – die Figur zeigt dir den Rhythmus.<br>":"")+"<br>"+L+"<br><br>"+(w.tip||"Tipp: Liegestütze gehen auch auf den Knien.")+" Eigene Playlist? Im Training auf „🎵 Eigene Musik“.</div>",()=>xwStart(w,1,sun),null,"Los geht's","Abbrechen");return}
+  ask("<b>💪 "+w.n+"</b><div style=\"text-align:left;font-size:14px;line-height:1.5;margin-top:8px\">So läuft's – fester Ablauf:<br>• <b>"+w.l.length+" Übungen</b> hintereinander, je <b>"+(w.reps?w.reps+" Wiederholungen</b> ("+w.on+" s Zeit)":w.on+" s</b>")+(w.beat?" Vollgas":"")+", dann <b>"+w.off+" s Pause</b>.<br>• Nach Übung "+w.l.length+" ist <b>eine Runde</b> (ca. "+Math.round(w.l.length*(w.on+w.off)/60)+" Min) vorbei – dann "+w.pause+" s durchatmen.<br>• Insgesamt <b>"+w.rounds+" Runden</b>, ca. "+Math.round(xwSec(w)/60)+" Min.<br>"+(w.beat?"• Beweg dich <b>im Takt</b> der Musik – die Figur zeigt dir den Rhythmus.<br>":"")+"<br>"+L+"<br><br>"+(w.tip||"Tipp: Liegestütze gehen auch auf den Knien.")+" Eigene Playlist? Im Training auf „🎵 Eigene Musik“.</div>",()=>xwStart(w,1,sun),null,"Los geht's","Abbrechen");return}
   // 12.12.2026: sonntags zählt das Upper Body Workout als Sonntags-Workout (+1)
-  if(sun){W.S={t:"Sonntag: "+w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length};$("rek").style.display="none";$("rekd").style.display="none";startChk("S");return}
-  W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,dt:"🔥 "+w.n+" geschafft – "+w.rounds+" Runden! Zählt noch nicht für Punkte, aber das brennt."};
+  if(sun){W.S={t:"Sonntag: "+w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps};$("rek").style.display="none";$("rekd").style.display="none";startChk("S");return}
+  W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,dt:"🔥 "+w.n+" geschafft – "+w.rounds+" Runden! Zählt noch nicht für Punkte, aber das brennt."};
   $("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
 
 
@@ -303,7 +303,7 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
   let h="";
   if(rekTab==="t")h=tstHtml(true);
   else if(rekTab==="w")h='<p class="note" style="margin:0 0 10px">Fertige Workouts mit Ansage, Figuren und eigenem Beat – einfach Handy hinlegen und mitmachen. Freiwillig, zählt noch nicht für Punkte.</p>'+XW.map((w,i)=>'<button class="wbtn" data-xw="'+i+'" style="padding:12px 16px"><b style="font-size:16px;margin:0">▶ '+w.n+' · ca. '+Math.round(xwSec(w)/60)+' Min.</b><span>'+w.d+'</span></button>').join("")
-    +XW.map(w=>'<p class="note" style="margin:14px 0 6px"><b>'+w.n+'</b></p><div class="rkl">'+w.l.map(k=>'<div><svg class="sk ubsk" data-ub="'+k+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>'+w.on+' s'+(w.beat?' · im Takt':'')+'</small></div>').join("")+'</div>').join("");
+    +XW.map(w=>'<p class="note" style="margin:14px 0 6px"><b>'+w.n+'</b></p><div class="rkl">'+w.l.map(k=>'<div><svg class="sk ubsk" data-ub="'+k+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>'+(w.reps?w.reps+' Wdh.':w.on+' s')+(w.beat?' · im Takt':'')+'</small></div>').join("")+'</div>').join("");
   else{if(rekTab==="h")h+='<p class="note" style="margin:0 0 10px">Halten, so lange es sauber geht. Alle 30 s ein Abzeichen.</p>';
     if(rekTab==="r")h+='<p class="note" style="margin:0 0 10px">So viele saubere Wiederholungen wie möglich – ohne Pause. Am Ende eintragen.</p>';
     if(rekTab==="r60")h+='<p class="note" style="margin:0 0 10px">60 Sekunden Vollgas, mitzählen, am Ende eintragen.</p>';
