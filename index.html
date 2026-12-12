@@ -651,8 +651,8 @@ function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tD
   const cDay=!ok(dc.id)&&!dc.so?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
   const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:null;
   if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min.");
-  if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"Wunsch-Workout, mind. 6 Min. · danach noch eins = +1"};
-  if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"Bis zu 10 Übungen frei wählen · freiwillig – die 🔥-Serie reißt nicht"};
+  if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"3 Min Upper Body (11 Min.) oder eigenes Workout · danach noch eins = +1"};
+  if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"🔥 3 Min Upper Body (11 Min.) oder eigenes Workout · freiwillig – die 🔥-Serie reißt nicht"};
   if(cDay)return cDay;if(cWeek)return cWeek;
   if(!tw)return {k:"s",fin:1,lab:"✅ Sonntag erledigt",sub:"Noch eine Runde nach Wahl? Zählt nicht doppelt, macht aber stärker."};
   return wo(tw||"K","✅ Alles erledigt für heute",{fin:1,sub:"Stark! Extra-Runde? Zählt nicht doppelt, macht aber stärker."})}
@@ -682,7 +682,7 @@ function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
   ask('<b>'+W[w].t+' · ca. '+wMin(w)+' Min.</b>'+(easy?' <span style="color:var(--mut)">(leicht)</span>':'')+(need.length?'<div style="margin:8px 0 4px;color:var(--warn);font-size:14px">Du brauchst: '+need.join(" · ")+'</div>':'')+
     '<ol style="text-align:left;margin:8px 0 0 20px;font-size:14px;line-height:1.35;max-height:46vh;overflow:auto">'+li+'</ol>'+
     '<div class="note" style="margin-top:8px">Das Intro kannst du gleich überspringen.</div>',()=>start(w),null,"▶ Los geht's","Abbrechen")}
-function goNext(n){n=n||NEXT||nextUp();if(n.k==="s"){spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+function goNext(n){n=n||NEXT||nextUp();if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> – zählt für den Sonntagspunkt.<br><br>🔥 <b>"+ub.n+"</b>: 3 Runden, 11 Min., fester Ablauf im Takt – knallt ordentlich rein.<br><br>Oder bau dir dein eigenes aus allen Übungen.",()=>xwStart(ub,0,1),spOpen,"🔥 Upper Body (11 Min.)","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
 function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly||"Ja";$("mNo").textContent=ln||"Abbrechen";$("modal").style.display="flex";$("mYes").onclick=()=>{$("modal").style.display="none";yes()};$("mNo").onclick=()=>{$("modal").style.display="none";if(no)no()}}
 function dayTap(k){return;
   const t=todayK(),y=addDays(t,-1);
@@ -1555,7 +1555,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=8"></script>
+<script src="rek.js?v=9"></script>
 <script src="ub3d.js?v=1"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>

@@ -203,8 +203,10 @@ const XW=[{id:"ub3",n:"3 Min Upper Body Home Workout",d:"Plank Jacks · Liegest�
 })();
 function xwSteps(w){const s=[];for(let r=0;r<w.rounds;r++)w.l.forEach((k,j)=>{const last=j===w.l.length-1;s.push([k,w.on,last?(r<w.rounds-1?w.pause:0):w.off])});return s}
 const xwSec=w=>xwSteps(w).reduce((a,x)=>a+x[1]+x[2],0)+15;
-function xwStart(w,go){if(!go){const L=w.l.map((k,i)=>"<b>"+(i+1)+".</b> "+EX[k].n).join("<br>");
-  ask("<b>💪 "+w.n+"</b><div style=\"text-align:left;font-size:14px;line-height:1.5;margin-top:8px\">So läuft's – fester Ablauf wie im Video:<br>• <b>"+w.l.length+" Übungen</b> hintereinander, je <b>"+w.on+" s Vollgas</b>, dann nur <b>"+w.off+" s Pause</b>.<br>• Nach Übung "+w.l.length+" ist <b>eine Runde</b> (3 Min) vorbei – dann "+w.pause+" s durchatmen.<br>• Insgesamt <b>"+w.rounds+" Runden</b>.<br>• Beweg dich <b>im Takt</b> der Musik – die Figur zeigt dir den Rhythmus.<br><br>"+L+"<br><br>Tipp: Liegestütze gehen auch auf den Knien. Eigene Playlist? Im Training auf „🎵 Eigene Musik“.</div>",()=>xwStart(w,1),null,"Los geht's","Abbrechen");return}
+function xwStart(w,go,sun){if(!go){const L=w.l.map((k,i)=>"<b>"+(i+1)+".</b> "+EX[k].n).join("<br>");
+  ask("<b>💪 "+w.n+"</b><div style=\"text-align:left;font-size:14px;line-height:1.5;margin-top:8px\">So läuft's – fester Ablauf wie im Video:<br>• <b>"+w.l.length+" Übungen</b> hintereinander, je <b>"+w.on+" s Vollgas</b>, dann nur <b>"+w.off+" s Pause</b>.<br>• Nach Übung "+w.l.length+" ist <b>eine Runde</b> (3 Min) vorbei – dann "+w.pause+" s durchatmen.<br>• Insgesamt <b>"+w.rounds+" Runden</b>.<br>• Beweg dich <b>im Takt</b> der Musik – die Figur zeigt dir den Rhythmus.<br><br>"+L+"<br><br>Tipp: Liegestütze gehen auch auf den Knien. Eigene Playlist? Im Training auf „🎵 Eigene Musik“.</div>",()=>xwStart(w,1,sun),null,"Los geht's","Abbrechen");return}
+  // 12.12.2026: sonntags zählt das Upper Body Workout als Sonntags-Workout (+1)
+  if(sun){W.S={t:"Sonntag: "+w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length};$("rek").style.display="none";$("rekd").style.display="none";startChk("S");return}
   W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,dt:"🔥 "+w.n+" geschafft – "+w.rounds+" Runden! Zählt noch nicht für Punkte, aber das brennt."};
   $("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
 
