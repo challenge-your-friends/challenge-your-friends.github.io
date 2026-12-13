@@ -67,7 +67,9 @@ function apply(){if(busy)return;busy=true;try{
   const ml=$("msList");if(ml&&ml.children.length&&!ml.querySelector(".nl")){const it=[...ml.querySelectorAll(".ms")],lk=it.filter(x=>x.classList.contains("lock"));
     if(lk.length>3){lk.slice(3).forEach(x=>x.classList.toggle("nh",!S.ms));ml.insertAdjacentHTML("beforeend",'<a class="nl">'+(S.ms?"Weniger anzeigen":"Alle "+it.length+" anzeigen")+'</a>');ml.querySelector(".nl").onclick=()=>{S.ms=!S.ms;ml.querySelector(".nl").remove();apply()}}}
 }finally{busy=false}}
-let tmo=0;const mo=new MutationObserver(()=>{if(busy)return;clearTimeout(tmo);tmo=setTimeout(apply,30)});
+// 13.12.2026: Figuren-Animationen und Live-Anzeigen ignorieren (sonst läuft das hier ständig) – und nichts während des Trainings
+const skip=m=>{const e=m.target.nodeType===1?m.target:m.target.parentElement;return !e||!!(e.closest&&e.closest("svg,#run,#exd,#rek,#rr,.ond,.onl"))};
+let tmo=0;const mo=new MutationObserver(ms=>{if(busy||(typeof running!=="undefined"&&running))return;if(ms.every(skip))return;clearTimeout(tmo);tmo=setTimeout(apply,30)});
 function go(){apply();mo.observe(document.body,{childList:true,subtree:true})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else setTimeout(go,0);
 })();

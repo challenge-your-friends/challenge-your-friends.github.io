@@ -40,7 +40,7 @@ if(typeof finish==="function"){const _f=finish;finish=function(){P.style.display
 // Liste unter „Mehr“: gemerkte Anpassungen ansehen und zurücksetzen
 const card=document.createElement("div");card.className="card";card.id="adjCard";
 const tm=$("tab-more");if(tm)tm.insertBefore(card,tm.firstChild?tm.firstChild.nextSibling:null);
-function listRender(){const ks=Object.keys(ADJ).filter(k=>+ADJ[k]>0);
+function listRender(){const ks=Object.keys(ADJ).filter(k=>+ADJ[k]>0);card.style.display=ks.length?"":"none";// 13.12.2026: leer = ausgeblendet
   card.innerHTML='<h3>🎚️ Meine Übungs-Anpassungen</h3>'+(ks.length?ks.map(k=>'<div class="tst"><span>'+AE(nm(k))+'</span><b>+'+ADJ[k]+' s <a href="#" data-r="'+AE(k)+'" style="color:var(--mut);font-weight:400;margin-left:6px">zurücksetzen</a></b></div>').join("")
    :'<p class="note" style="margin:0">Noch keine. Im Workout siehst du in der Pause nach einer Halteübung „+10 / +20 / +30 s“ – das kannst du fürs nächste Mal merken.</p>');
   card.querySelectorAll("[data-r]").forEach(a=>a.onclick=e=>{e.preventDefault();delete ADJ[a.dataset.r];saveAdj();listRender();toast("Zurückgesetzt")})}

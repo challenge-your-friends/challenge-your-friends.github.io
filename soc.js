@@ -40,7 +40,7 @@ function renderWho(){const el=$("whoBox");if(!el)return;
   if(!miss.length){txt="🎉 Alle durch – "+(t>=CH_START?"Gruppenpunkt geholt!":"starke Truppe!");
     if(ls("cfDay","")!==t&&!running){lsSet("cfDay",t);setTimeout(confetti,400)}}
   else if(iMiss&&miss.length===1){txt="😬 Alle anderen sind durch – nur du fehlst noch"+(t>=CH_START?" für den Gruppenpunkt!":"!");cls="me"}
-  else if(iMiss&&done.length){txt="Du fehlst noch! Außerdem offen: "+nameList(miss.filter(r=>!r.me).map(r=>r.name),6);cls="me"}
+  else if(iMiss&&done.length){txt="Du fehlst noch · offen: "+nameList(miss.filter(r=>!r.me).map(r=>r.name),6);cls="me"}
   else if(iMiss)txt="Noch keiner durch – sei heute der oder die Erste. Offen: Du, "+nameList(miss.filter(r=>!r.me).map(r=>r.name),6);
   else txt="Es fehlen noch: "+nameList(miss.map(r=>r.name),8);
   const nudge=!iMiss&&miss.length;
@@ -72,7 +72,7 @@ async function pzSet(on){const t=todayK(),old=JSON.stringify(state.ch.pz||null);
 function pzAsk(){if(!token){showLogin();return}
   if(todayK()<CH_START){ask("🤒 <b>Krank / Pause</b><br>Gibt es ab dem Challenge-Start am 1.12. In der Testphase fliegt niemand raus.",()=>{},null,"Okay","Schließen");return}
   if(MYG.pz){ask("▶ <b>Pause beenden?</b><br>Dann zählst du wieder ganz normal bei „Wer fehlt“ und beim Gruppenpunkt.",()=>pzSet(false),null,"Pause beenden","Abbrechen");return}
-  ask("🤒 <b>Krank / Pause aktivieren?</b><br><span style=\"font-size:14px;line-height:1.5;display:block;margin-top:8px;text-align:left\">• Du fliegst <b>nicht</b> aus Ranking und Gruppe – auch nach 14 Tagen nicht.<br>• Du zählst nicht bei „Wer fehlt“ und beim Gruppenpunkt.<br>• Die <b>−3 pro verpasstem Tag laufen weiter</b>. Hart bleibt hart – Punkte holst du über Challenges und die Comeback-Mission auf.<br>• Die Pause endet automatisch mit deinem nächsten Workout.</span>",()=>pzSet(true),null,"Pause aktivieren","Abbrechen")}
+  ask("🤒 <b>Krank / Pause aktivieren?</b><br><span style=\"font-size:14px;line-height:1.5\">Du bleibst im Ranking. −3 pro Tag läuft weiter. Endet mit dem nächsten Workout.</span>",()=>pzSet(true),null,"Pause aktivieren","Abbrechen")}
 if($("bPz"))$("bPz").onclick=pzAsk;
 
 // ---------- Überholt / überholt worden ----------
@@ -176,7 +176,7 @@ let doneCtx=null;
     else if(n&&!n.fin&&/nachholen/.test(n.lab)){nb.style.display="block";nb.className="wbtn today";$("bNextT").textContent="Weiter: "+n.lab;$("bNextS").textContent=n.sub;nb.onclick=()=>{$("done").style.display="none";goNext(n)}}
     else nb.style.display="none"}}}
 if($("bShare"))$("bShare").onclick=()=>{if(doneCtx)openShare(doneCtx.head,doneCtx.sub)};
-const INV_TXT="Ich mache bei der CYF Challenge mit 💪 Jeden Tag ein kurzes Workout (5–10 Min., ohne Geräte), Punkte sammeln, Duelle, Ranking unter Freunden. Mach mit!\n👉 Link öffnen, mit Name + PIN registrieren – fertig:\n"+SITE;
+const INV_TXT="Ich mache bei der CYF Challenge mit 💪 Jeden Tag ein kurzes Workout (5–10 Min, ohne Geräte), Punkte sammeln, Duelle, Ranking unter Freunden. Mach mit!\n👉 Link öffnen, mit Name + PIN registrieren – fertig:\n"+SITE;
 const invite=()=>{shareText(INV_TXT)};
 // Zum Start einmal: Freund/in einladen (30.11.2026)
 function invPop(){
@@ -191,7 +191,7 @@ function invReady(){const t=todayK(),D=state.days||{},ch=state.ch||{},ok=k=>ch[k
 setInterval(()=>{try{if(!token||ls("invPop1",0)||todayK()<"2026-12-01"||!invReady())return;
   const vis=id=>{const e=document.getElementById(id);return e&&getComputedStyle(e).display!=="none"};
   if(vis("modal")||vis("help")||vis("login")||vis("run")||vis("acc")||vis("legal"))return;
-  lsSet("invPop1",1);invPop()}catch(e){}},4000);
+  if(window.autoTry)autoTry(()=>{lsSet("invPop1",1);invPop()});else{lsSet("invPop1",1);invPop()}}catch(e){}},4000);
 for(const id of ["bInvM","bInvR"])if($(id))$(id).onclick=invite;
 if($("bShareRk"))$("bShareRk").onclick=()=>{if(!state.name){showLogin();return}openShare("Mein Stand 🏆","")};
 if(typeof rrResult==="function"){const _r=rrResult;rrResult=function(){const X=typeof RR!=="undefined"&&RR?RR.x:null,v=typeof RR!=="undefined"&&RR?RR.v:0;
@@ -202,8 +202,8 @@ if(typeof rrResult==="function"){const _r=rrResult;rrResult=function(){const X=t
 // ---------- Gesundheitshinweis beim ersten Start ----------
 function askHealth(){if(ls("hOk",0))return;
   if(!token||!state.name||running||["modal","help","login","sv","rr","rek","shr","legal"].some(i=>$(i)&&getComputedStyle($(i)).display!=="none")){setTimeout(askHealth,3000);return}
-  lsSet("hOk",1);
-  ask("🩺 <b>Kurz zur Sicherheit</b><br><span style=\"font-size:14px;line-height:1.5;display:block;margin-top:8px;text-align:left\">CYF ist ein Spaß-Wettbewerb unter Freunden, kein medizinisches Programm. Du trainierst auf eigene Verantwortung.<br><br>• Bluthochdruck, Herzprobleme, Schwangerschaft, Verletzung oder unsicher? Vorher ärztlich abklären.<br>• Beim Halten weiteratmen – nie die Luft anhalten.<br>• Stechender Schmerz, Schwindel oder Druck auf der Brust: sofort aufhören.<br>• Krank? Pause machen. Punkte holst du wieder auf (🔁 Comeback-Mission).</span>",
+  lsSet("hOk",1);try{APOP=true}catch(e){}
+  ask("🩺 <b>Kurz zur Sicherheit</b><br><span style=\"font-size:14px;line-height:1.5;display:block;margin-top:8px;text-align:left\">Spaß-Wettbewerb, kein medizinisches Programm – Training auf eigene Verantwortung.<br>• Herz, Blutdruck, Schwangerschaft, Verletzung? Vorher ärztlich abklären.<br>• Beim Halten weiteratmen.<br>• Schmerz, Schwindel, Druck auf der Brust: sofort aufhören.</span>",
    ()=>{},null,"Verstanden","Schließen")}
 setTimeout(askHealth,2500);
 
@@ -306,8 +306,8 @@ function paintOnline(){const rows=$("rankList")&&$("rankList").querySelectorAll(
     if(st==="run"&&!r.me){const btn=document.createElement("button");btn.className="cheer";btn.textContent="📣 Anfeuern";el.querySelector(".nm").appendChild(btn);
       btn.onclick=async()=>{if(!token){showLogin();return}btn.disabled=true;try{const x=await api("cheer",{token,to:r.name});toast(x.ok?"📣 "+r.name+" wird angefeuert!":(x.err==="unbekannte Aktion"?"Kommt gleich – bitte in ein paar Minuten nochmal":x.err||"Fehler"));if(x.ok){btn.textContent="✅ Angefeuert";confetti();setTimeout(()=>{btn.disabled=false;btn.textContent="📣 Anfeuern"},120000)}else btn.disabled=false}catch(e){toast("Keine Verbindung");btn.disabled=false}}}});
   const w=$("whoBox"),now=Object.keys(ONL).filter(n=>ONL[n]==="run"&&n!==state.name);
-  if(w){w.querySelectorAll(".onl").forEach(x=>x.remove());if(now.length){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="onl" style="margin-top:8px;cursor:pointer;color:var(--warn)">🏋️ Trainiert gerade: <b></b> – im Ranking anfeuern 📣</p>');
-    const p=c.querySelector(".onl");p.querySelector("b").textContent=now.map(n=>{const d=ONLD[n];return d?n+" ("+d.w+", noch ~"+Math.max(1,Math.ceil((d.p?d.r:(d.end-Date.now())/1000)/60))+" Min.)":n}).join(", ");p.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}}
+  if(w){w.querySelectorAll(".onl").forEach(x=>x.remove());if(now.length){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="onl">🏋️ <b></b> trainiert · 📣</p>');
+    const p=c.querySelector(".onl");p.querySelector("b").textContent=now.map(n=>{const d=ONLD[n];return d?n+" ("+d.w+", noch ~"+Math.max(1,Math.ceil((d.p?d.r:(d.end-Date.now())/1000)/60))+" Min)":n}).join(", ");p.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}}
 setInterval(()=>{if(document.visibilityState==="visible")ping()},20000);
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(ping,500)});
 setTimeout(ping,2500);
@@ -354,6 +354,7 @@ function duAccept(d){const x=duX(d.ex);if(!x){toast("Diese Übung kennt deine Ap
   ask('⚔️ <b>'+E(d.von)+'</b> fordert dich heraus!<br><b>'+E(x.n)+'</b> – vorgelegt: <b>'+E(duV(d.ex,d.v1))+'</b>. Schlag das!'+(d.tie?'<br><span style="color:var(--warn)">Es geht um +1 Extrapunkt.</span>':'')+'<br><span style="font-size:13px;color:var(--mut)">Zeit bis '+new Date(d.z+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+' Uhr</span>',
     ()=>{DUEL={mode:"answer",d,x};rrStart(x)},null,"Annehmen & loslegen","Später")}
 // Duell-Pop-up mit Erklärung: was, warum, wie, welche Möglichkeiten (1.12.2026)
+css.textContent+=".who .onl,.who .duh,.who .chh{display:inline-block;font-size:12px;padding:4px 10px;border-radius:12px;background:#2a2e37;margin:8px 6px 0 0!important;cursor:pointer;color:var(--fg)!important}";
 css.textContent+="#duM{display:none;position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:16px}#duM .card{max-width:400px;width:100%;max-height:90vh;overflow-y:auto}#duM h2{margin:0 0 6px;font-size:20px}#duM .dx{font-size:22px;font-weight:800;color:var(--acc);margin:4px 0 10px}#duM .ds{font-size:14px;line-height:1.45;margin:8px 0}#duM .ds b.t{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}#duM .db{display:block;width:100%;margin-top:8px;padding:12px;border:0;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;background:#2a2e37;color:#fff;text-align:left}#duM .db small{display:block;font-weight:400;font-size:12px;color:var(--mut);margin-top:2px}#duM .db.p{background:var(--acc);color:#000}#duM .db.p small{color:#000a}";
 function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div");el.id="duM";document.body.appendChild(el)}
   const me=state.name,hold=x.m==="h",oppDone=d.st==="go"&&(d.von===me?d.d2:d.d1),req=d.st==="req";
@@ -361,14 +362,14 @@ function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div"
   const why='🏅 Der Sieger bekommt ein Abzeichen.'+(d.tie?'<br><b style="color:var(--warn)">⭐ Ihr seid punktgleich – der Sieger bekommt zusätzlich +1 Extrapunkt.</b>':'')+'<br>Verlieren kostet <b>keine</b> Punkte.';
   const how=hold?'Halten – wer <b>länger</b> durchhält, gewinnt.':'Wiederholungen am Stück – wer <b>mehr</b> schafft, gewinnt.';
   let h='<div class="card">';
-  if(req)h+='<h2>⚔️ '+E(d.von)+' fordert dich heraus!</h2><div class="dx">'+E(x.n)+'</div>'
-    +'<div class="ds"><b class="t">Worum geht\'s</b>'+how+'<br>'+why+'</div>'
-    +'<div class="ds"><b class="t">So läuft\'s</b>1. Du nimmst an.<br>2. Ihr macht beide die Übung innerhalb von 24 Std. – <b>blind</b>: keiner sieht das Ergebnis des anderen.<br>3. Sind beide fertig, seht ihr das Ergebnis.<br>Wer nicht mitmacht, verliert das Duell.</div>'
-    +'<div class="ds"><b class="t">Deine Möglichkeiten</b></div>'
-    +'<button class="db p" data-o="now">✅ Annehmen & jetzt machen<small>Du startest sofort deinen Versuch</small></button>'
-    +'<button class="db" data-o="acc">✅ Annehmen – später machen<small>Danach 24 Std. Zeit (Ranking → ⚔️ Duelle)</small></button>'
-    +'<button class="db" data-o="dec">🙅 Ablehnen<small>'+(d.tie?'Kein Punktabzug. Du kannst stattdessen Münzwurf oder Schere-Stein-Papier um den Extrapunkt vorschlagen':'Kein Punktabzug, '+E(d.von)+' bekommt nur eine kurze Info')+'</small></button>'
-    +'<button class="db" data-o="x">⏰ Später entscheiden<small>Anfrage gilt bis '+E(until)+'</small></button>';
+  // 13.12.2026: kurz – eine Zeile, drei Knöpfe, Regeln zum Aufklappen
+  if(req)h+='<h2>⚔️ '+E(d.von)+' fordert dich: '+E(x.n)+'</h2>'
+    +'<div class="ds">'+(d.tie?'<b style="color:var(--warn)">⭐ +1 Punkt möglich</b> · ':'🏅 nur Ehre · ')+'Verlieren kostet nichts</div>'
+    +'<details class="ds"><summary>So läuft\'s</summary>'+how+' Ihr macht beide die Übung innerhalb von 24 Std. – blind, keiner sieht das Ergebnis des anderen. Wer nicht mitmacht, verliert.</details>'
+    +'<button class="db p" data-o="now">✅ Jetzt machen</button>'
+    +'<button class="db" data-o="acc">⏰ Annehmen, später machen<small>24 Std. Zeit · Ranking → ⚔️ Duelle</small></button>'
+    +'<button class="db" data-o="dec">🙅 Ablehnen'+(d.tie?'<small>Oder Münzwurf / Schere-Stein-Papier vorschlagen</small>':'')+'</button>'
+    +'<div class="note" style="text-align:center;margin-top:8px"><a class="undo" data-o="x" style="display:inline">Schließen</a> · gilt bis '+E(until)+'</div>';
   else h+='<h2>⚔️ Duell gegen '+E(opp)+' – du bist dran</h2><div class="dx">'+E(x.n)+'</div>'
     +'<div class="ds"><b class="t">Stand</b>'+(oppDone?E(opp)+' ist <b>schon fertig</b>. Das Ergebnis bleibt geheim, bis du deinen Versuch gemacht hast.':'Noch keiner hat seinen Versuch gemacht. Keiner sieht das Ergebnis des anderen, bis beide fertig sind.')+'</div>'
     +'<div class="ds"><b class="t">Worum geht\'s</b>'+how+'<br>'+why+'</div>'
@@ -424,7 +425,8 @@ function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,
   if(done.length){const sh=x=>{const n=(duX(x.ex)||{}).n||x.exn||"";return x.ex==="ssp"?"Schere-Stein-Papier":n};
     h+='<details class="dpast" style="margin-top:6px"><summary style="cursor:pointer;color:var(--acc);font-size:14px">📜 Vergangene Duelle ('+done.length+')</summary>'+done.map(d=>{const mineD=me&&(d.von===me||d.an===me),opp=d.von===me?d.an:d.von;
       return '<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #262a31;font-size:14px"><span>'+(mineD?'vs <b>'+E(opp)+'</b>':'<b>'+E(d.von)+'</b> vs <b>'+E(d.an)+'</b>')+' · '+E(sh(d))+'</span><span>'+(!d.w?'🤝':mineD?(d.w===me?'✅ gewonnen':'❌ verloren'):'🏆 '+E(d.w))+'</span></div>'}).join("")+'</details>'}
-  if(!mine.length&&!coin.length&&!ssp.length&&!sspW.length&&!wait.length&&!done.length)h+='<p class="note" style="margin:0">Noch keine Duelle. Wer traut sich zuerst?</p>';
+  const none=!mine.length&&!coin.length&&!ssp.length&&!sspW.length&&!wait.length&&!done.length;
+  card.style.display=none?"none":"";// 13.12.2026: leere Duell-Karte ausblenden
   card.innerHTML=h;
   card.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>duAccept(L.find(d=>d.id===b.dataset.acc)));
   card.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>duDecline(L.find(d=>d.id===b.dataset.dec)));
@@ -435,12 +437,13 @@ function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,
   card.querySelectorAll("[data-sx]").forEach(b=>b.onclick=()=>duAct({do:"ssp",id:b.dataset.sx,no:1},()=>toast("Abgelehnt")));
   card.querySelectorAll("[data-rev]").forEach(b=>b.onclick=()=>openDuel(b.dataset.rev));
   // Startseite: Hinweis + einmaliges Pop-up für neue Herausforderungen
-  const w=$("whoBox");if(w){w.querySelectorAll(".duh").forEach(x=>x.remove());const n=mine.length+coin.length+ssp.length;if(n){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="duh" style="margin-top:8px;cursor:pointer;color:var(--warn)">⚔️ '+(mine.length?E(mine.map(d=>d.von).join(", "))+" hat dich herausgefordert":ssp.length?"Schere-Stein-Papier wartet auf dich":"Münzwurf wartet auf dich")+' – im Ranking antworten</p>');
+  const w=$("whoBox");if(w){w.querySelectorAll(".duh").forEach(x=>x.remove());const n=mine.length+coin.length+ssp.length;if(n){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="duh" style="margin-top:8px;cursor:pointer;color:var(--warn)">⚔️ '+(mine.length?E(mine.map(d=>d.von).join(", "))+" fordert dich":ssp.length?"Schere-Stein-Papier wartet":"Münzwurf wartet")+'</p>');
     c.querySelector(".duh").onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click()}}
   duPop(mine,coin,ssp)}
 // Mehrere neue Duell-Meldungen auf einmal: EIN Pop-up mit allem, dann zur Duell-Liste – dort der Reihe nach antworten (29.11.2026)
 const duResL=()=>{const me=state.name;return (window.DU||[]).filter(x=>["done","coindone","sspdone","sspcoin","declined"].includes(x.st)&&(x.von===me||(x.an===me&&x.st!=="done"&&x.st!=="declined"))&&!ls("duR_"+x.id,0))};
 function duPop(mine,coin,ssp){const me=state.name;if(!me||running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block")||($("duM")&&$("duM").style.display==="flex"))return;
+  if(window.autoTry){autoTry(()=>duPop1(mine,coin,ssp));return}
   return duPop1(mine,coin,ssp);
   const nM=mine.filter(x=>!duSeen[x.id]),nC=coin.filter(x=>!duSeen["c"+x.id]),nS=ssp.filter(x=>!duSeen["s"+x.id+"_"+x.rd]),R=duResL();
   const tot=nM.length+nC.length+nS.length+R.length;if(!tot)return;
@@ -491,7 +494,7 @@ function chBadge(){const b=document.querySelector('#menu .tabs button[data-t="ch
 function chPop(){const me=state.name;if(!me)return;chBadge();
   const w=$("whoBox");if(w){w.querySelectorAll(".chh").forEach(x=>x.remove());const n=chUnreadAll();if(n){const c=w.querySelector(".card")||w;c.insertAdjacentHTML("beforeend",'<p class="chh" style="margin-top:8px;cursor:pointer;color:var(--acc)">💬 '+(CHAT.inc.length?CHAT.inc.length+" Freundschaftsanfrage"+(CHAT.inc.length>1?"n":"")+(n>CHAT.inc.length?" · ":""):"")+(n>CHAT.inc.length?(n-CHAT.inc.length)+" neue Nachricht"+(n-CHAT.inc.length>1?"en":""):"")+' – öffnen</p>');c.querySelector(".chh").onclick=()=>chOpenTab()}}
   if(running||RR||getComputedStyle($("modal")).display!=="none"||($("duelO")&&$("duelO").style.display==="block"))return;
-  const f=CHAT.inc.find(x=>!chAsked[x]);if(f){chAsked[f]=1;ask("👋 <b>"+E(f)+"</b> möchte mit dir befreundet sein – dann könnt ihr euch Nachrichten schreiben.",()=>chAct({do:"acc",who:f},()=>toast("🤝 Ihr seid jetzt Freunde")),null,"Annehmen","Später");return}
+  // 13.12.2026: Freundschaftsanfragen nur noch als Hinweis auf der Startseite, kein Pop-up
   if(chFirst){chFirst=false;const n=chUnreadAll();if(n)toast("💬 "+n+" neue Nachricht"+(n>1?"en":"")+" im Chat")}}
 function chOpenTab(c){const b=document.querySelector('#menu .tabs button[data-t="chat"]');if(c!==undefined)chConv=c;if(b)b.click()}
 function openPtsHist(n){const S=userByName(n);if(!S)return;const el=duOverlay();

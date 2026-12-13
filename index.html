@@ -112,16 +112,24 @@ select.txt{appearance:auto}
 .easyb{display:none;width:100%;margin-top:12px;padding:13px;border:1px dashed #666;border-radius:12px;background:transparent;color:#cfd3da;font-size:15px;cursor:pointer}
 .lvl{display:flex;gap:8px;margin:0 0 6px}.lvl .chip{flex:1;text-align:center}
 #help details{background:var(--card);border-radius:12px;margin:8px 0;padding:0 14px}#help summary{padding:13px 0;font-weight:700;cursor:pointer;list-style:none}#help summary::-webkit-details-marker{display:none}#help summary:after{content:"＋";float:right;color:var(--mut)}#help details[open] summary:after{content:"−"}#help details ul{margin-top:0}#help .hq{background:#3ddc8414;border:1px solid #3ddc8440;border-radius:14px;padding:6px 14px}#help .hq ul{padding-left:4px;list-style:none}#help .hq li{margin:7px 0}
+/* 13.12.2026: schlanker Kopf (eine Zeile), Tab-Leiste unten im Daumenbereich, weniger Grün */
+#menu .brand{margin:0 0 10px;gap:10px}#menu .brand img{width:38px;height:38px;border-radius:10px}#menu .brand>div:first-of-type{flex:0 0 auto}#menu .brand b{font-size:20px}
+#menu .stats{flex:1;margin:0;gap:6px}#menu .stat{padding:6px 4px;border-radius:10px}#menu .stat b{font-size:19px;color:var(--fg);margin:0}#menu .stat span{font-size:11px}
+#menu{padding-bottom:84px}
+#menu>.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;gap:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(6px + env(safe-area-inset-bottom));background:#0f1115f2;border-top:1px solid #262a31;backdrop-filter:blur(6px)}
+#menu>.tabs button{background:transparent;padding:6px 2px;font-size:12px;border-radius:8px}
+#menu>.tabs button.on{background:transparent;color:var(--acc)}
+.chip.on{background:#3ddc8422;color:var(--acc);border-color:var(--acc)}
 </style>
 </head>
 <body>
 <div id="menu">
-  <div class="brand"><img src="icon-192.png" alt=""><div><b>CYF</b> Challenge Your Friends<small id="sync">…</small></div></div>
+  <div class="brand"><img src="icon-192.png" alt=""><div><b>CYF</b><small id="sync">…</small></div>
   <div class="stats">
     <div class="stat"><b id="sRank">–</b><span>Platz</span></div>
     <div class="stat"><b id="sPts">0</b><span>Punkte</span></div>
     <div class="stat"><b id="sStreak">0</b><span>Serie</span></div>
-  </div>
+  </div></div>
   <div id="banners"></div>
   <div class="tabs"><button data-t="train" class="on"><i>🏋️</i>Training</button><button data-t="chal"><i>⚡</i>Challenges</button><button data-t="rank"><i>🏆</i>Ranking</button><button data-t="chat"><i>💬</i>Chat</button><button data-t="more"><i>☰</i>Mehr</button></div>
   <div id="tab-train">
@@ -133,8 +141,8 @@ select.txt{appearance:auto}
   <div id="bossBox2"></div>
   <div class="card">
     <div class="cal-h"><button id="calPrev">‹</button><h3 id="calTitle" style="margin:0"></h3><button id="calNext">›</button></div>
-    <div class="grid" id="cal"></div>
-    <div class="legend">✓ erledigt +3 (leicht +2) · ↺ nachgeholt +4 zurück (aus −3 wird +1) · ✗ verpasst −3 · 🔁 Comeback: danach 3 in Folge = +3 zurück · So = Ruhetag (freiwillig +1)<br><span id="wkPlan"></span></div>
+    <div class="grid" id="cal"></div><div style="text-align:center"><a class="undo" id="calTog" style="display:inline">Ganzer Monat ▾</a></div>
+    <div class="legend">✓ +3 (leicht +2) · ↺ nachgeholt = +1 statt −3 · ✗ −3 · So freiwillig +1<br><span id="wkPlan"></span></div>
   </div>
   </div>
   <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Komplett durchziehen = Punkte. Wochen-Challenge: Mo–Sa = +4, mit Sonntag +5 · verpasster Tag am nächsten Tag nachholbar.</div><div id="eggBox"></div></div>
@@ -149,7 +157,7 @@ select.txt{appearance:auto}
   <button class="wbtn" id="bSingle" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🎯 Einzelne Übung starten</b><span>zum Testen &amp; Üben – zählt nicht für Punkte</span></button>
   <button class="wbtn" id="bRem" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🔔 Erinnerungen</b><span>Mails (keine, 1 oder 2 pro Tag) &amp; Kalender-Alarm zur Wunschzeit</span></button>
   <button class="wbtn" id="bPz" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🤒 Krank / Pause</b><span id="bPzS">länger krank oder im Urlaub? Dann fliegst du nicht aus der Gruppe</span></button>
-  <button class="wbtn" id="bAcc" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">⚙️ Mein Konto</b><span>Abmelden</span></button>
+  <button class="wbtn" id="bAcc" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">🚪 Abmelden</b><span id="bAccS"></span></button>
   <div class="card">
     <h3>⚙️ Einstellungen</h3>
     <label>Steigerung (Sekunden extra pro Halteübung)</label>
@@ -167,7 +175,7 @@ select.txt{appearance:auto}
     <div class="row" id="music" style="margin-top:8px"></div>
   </div>
   <div class="card">
-    <h3>🏆 Meilensteine</h3>
+    <h3>🏅 Meilensteine</h3>
     <div id="msList"></div>
   </div>
   <div class="note">+3 geschafft · −3 verpasst · nachholen am nächsten Tag oder Sonntag: aus −3 wird +1. <a href="#" onclick="showHelp();return false">Alle Punkte ›</a></div>
@@ -179,7 +187,7 @@ select.txt{appearance:auto}
   <div id="prog"></div>
   <div id="phase"></div>
   <div id="ex"></div>
-  <svg id="runSk" class="sk" viewBox="0 0 200 110"></svg><div class="skhint">ℹ️ Skizze antippen für Erklärung</div>
+  <svg id="runSk" class="sk" viewBox="0 0 200 110"></svg>
   <div id="cue"></div>
   <div id="time">0</div>
   <div class="bar"><div id="barf"></div></div>
@@ -191,18 +199,17 @@ select.txt{appearance:auto}
   </div>
   <div style="text-align:center;margin-top:10px"><button class="chip" id="bMus">🎵 Eigene Musik</button>
   </div>
-  <button id="bSkip" class="easyb" style="display:none;color:var(--fg)">⏭ Intro überspringen</button>
-  <button id="bEasy" class="easyb">Zu schwer? Leichter weitermachen (−1 Punkt)</button>
+  <div style="display:flex;gap:8px"><button id="bSkip" class="easyb" style="display:none;color:var(--fg);flex:1">⏭ Intro überspringen</button>
+  <button id="bEasy" class="easyb" style="flex:1">🪶 Leichter (−1)</button></div>
 </div>
 
 <div id="done">
-  <h2>🔥 Geschafft!</h2>
+  <h2>✅ Geschafft!</h2>
   <div id="doneTxt"></div>
-  <div id="doneMs"></div>
   <button class="wbtn today ch" id="bNext" style="display:none"><b id="bNextT"></b><span id="bNextS"></span></button>
-  <button class="wbtn" id="bMore" style="text-align:center;display:none"><b style="margin:0;font-size:17px">💪 Noch nicht ausgelastet?</b><span>Upper Body, Knieliegestütze Spezial, CYF-Mix, eigenes Workout oder Rekord knacken</span></button>
-  <button class="wbtn" id="bShare" style="text-align:center;display:none"><b style="margin:0;font-size:17px">📤 Ergebnis teilen</b></button>
-  <button class="wbtn" id="bBack" style="text-align:center"><b>Zur Startseite</b></button>
+  <button class="wbtn" id="bMore" style="text-align:center;display:none"><b style="margin:0;font-size:17px">💪 Noch nicht ausgelastet?</b></button>
+  <div id="doneMs"></div>
+  <div style="display:flex;gap:8px"><button class="wbtn" id="bShare" style="flex:1;text-align:center;display:none"><b style="margin:0">📤 Teilen</b></button><button class="wbtn" id="bBack" style="flex:1;text-align:center"><b style="margin:0">🏠 Startseite</b></button></div>
 </div>
 
 <div id="login" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:5"><div style="max-width:400px;margin:30px auto">
@@ -241,13 +248,13 @@ select.txt{appearance:auto}
 </div></div>
 <div id="fb" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px;z-index:7;overflow:auto"><div class="card" style="max-width:380px;width:100%">
 <h3>💬 Feedback &amp; Fragen</h3>
-<p class="note" style="margin-top:0">Alles, was dir auffällt: Übungen, Punkte, Fehler, Ideen. Geht direkt an Max.</p>
+
 <label>Worum geht's?</label><div class="row" id="fbKind" style="margin:8px 0 12px;flex-wrap:wrap"></div>
 <textarea id="fbTxt" maxlength="2000" class="fbta" placeholder="Schreib einfach los …"></textarea>
-<p class="note" id="fbMailHint" style="margin-top:0"></p>
+<p class="note" id="fbMailHint" style="display:none"></p>
 <div id="fbMsg" style="font-size:14px;min-height:20px;margin-bottom:8px;color:var(--mut)"></div>
 <button class="wbtn" id="fbSend" style="text-align:center;background:var(--acc);color:#000;margin:0 0 10px"><b>Absenden</b></button>
-<button class="chip" id="fbSv" style="width:100%;margin-bottom:10px">📝 Umfrage zur Testphase (2 Min.)</button>
+<button class="chip" id="fbSv" style="display:none">📝</button>
 <button class="chip" id="fbX" style="width:100%">Schließen</button>
 </div></div>
 <div id="sv" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto">
@@ -300,16 +307,16 @@ select.txt{appearance:auto}
 <p class="note">Tipp: Halteübungen bauen vor allem Kraft auf – das Gewicht ändert sich oft nur wenig. Bauchumfang und Plank-Zeit (aus Test &amp; Rekorden) zeigen den Fortschritt meist besser.<br>Deine Werte werden gesichert und sind nach jeder Anmeldung wieder da.</p>
 </div></div>
 <div id="pick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>🎯 Einzelne Übung</h1><button class="chip" id="pickX">Schließen ✕</button></div><p class="sub">Antippen = starten. ℹ️ = Erklärung. Zählt nicht für Punkte.</p><div class="exl" id="pickList"></div></div></div>
-<div id="more" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:20px"><div class="card" style="max-width:440px;margin:40px auto 0;background:var(--bg);border:1px solid #333"><div class="row" style="justify-content:space-between"><h2 style="margin:0">💪 Noch nicht ausgelastet?</h2><button class="chip" id="moreX">✕</button></div><p class="sub" id="moreSub" style="margin:6px 0 12px">Freiwillig weitertrainieren – zählt nicht doppelt, macht aber stärker.</p>
-<button class="wbtn" id="mUB"><b>🔥 3 Min Upper Body</b><span>3 Runden, 11 Min., fester Ablauf im Takt – knallt rein</span></button>
-<button class="wbtn" id="mLS"><b>💥 Knieliegestütze Spezial</b><span>9 Varianten auf den Knien – Fäuste, Diamant, Breit, Rückschieben, Trizeps · je 10 Wdh., 2 Runden, ca. 16 Min.</span></button>
-<button class="wbtn" id="mBB"><b>🔥 Bauchbrenner</b><span>8 Bauchübungen im Sitzen · je 10 Wdh., 1 Runde, ca. 4 Min.</span></button>
-<button class="wbtn" id="mRnd"><b>🎲 CYF stellt dir was zusammen</b><span>Die App wählt 10 Übungen aus allen – Halten, Wiederholungen, Cardio, Dehnen</span></button>
-<button class="wbtn" id="mOwn"><b>🧩 Selbst zusammenstellen</b><span>1–15 Übungen aus allen, Zeit frei wählbar</span></button>
-<button class="wbtn" id="mRek"><b>🏆 Rekord knacken</b><span>Wie viele Liegestütze schaffst du am Stück? Wie lange hältst du Plank?</span></button>
+<div id="more" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:20px"><div class="card" style="max-width:440px;margin:40px auto 0;background:var(--bg);border:1px solid #333"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">💪 Noch nicht ausgelastet?</h2><button class="chip" id="moreX">✕</button></div><p class="sub" id="moreSub" style="margin:6px 0 12px">Freiwillig · zählt nicht doppelt</p>
+<button class="wbtn" id="mUB"><b>🏋️ Upper Body</b><span data-xw="ub3">6 Übungen · 3 Runden</span></button>
+<button class="wbtn" id="mLS"><b>💥 Knieliegestütze Spezial</b><span data-xw="ls6">9 Varianten · 2 Runden</span></button>
+<button class="wbtn" id="mBB"><b>🧨 Bauchbrenner</b><span data-xw="bb8">8 Übungen im Sitzen</span></button>
+<button class="wbtn" id="mRnd"><b>🎲 CYF stellt dir was zusammen</b><span>10 Übungen per Zufall</span></button>
+<button class="wbtn" id="mOwn"><b>🧩 Selbst zusammenstellen</b><span>1–15 Übungen, Zeit frei</span></button>
+<button class="wbtn" id="mRek"><b>👑 Rekord knacken</b><span>z. B. Liegestütze am Stück</span></button>
 <button class="wbtn" id="mAgain" style="opacity:.8"><b>🔁 Heutiges Workout nochmal</b><span>dasselbe wie eben</span></button>
 </div></div>
-<div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min. dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><button class="chip" id="spRnd">🎲 Zufällig würfeln (10)</button><button class="chip" id="spClr">✕ Auswahl leeren</button></div><div class="exl" id="spList"></div></div>
+<div id="spick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px 20px 120px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="spH">🧩 Dein Sonntags-Workout</h1><button class="chip" id="spX">Schließen ✕</button></div><p class="sub" id="spSub">Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Unter jeder gewählten Übung stellst du die Zeit ein. Für den Sonntagspunkt (+1) muss es mind. 6 Min dauern. Die 🔥-Serie reißt sonntags nie – auch ohne Training.</p><div class="row" style="gap:8px;margin:0 0 10px;flex-wrap:wrap"><button class="chip" id="spRnd">🎲 Zufällig würfeln (10)</button><button class="chip" id="spClr">✕ Auswahl leeren</button></div><div class="exl" id="spList"></div></div>
 <div style="position:fixed;left:0;right:0;bottom:0;padding:12px 16px 18px;background:linear-gradient(transparent,var(--bg) 30%)"><div style="max-width:480px;margin:0 auto"><button class="wbtn today" id="spGo" style="margin:0"><b id="spGoT">Übungen auswählen</b><span id="spGoS"></span></button></div></div></div>
 <div id="exd"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><span class="note">Übung</span><button class="chip" id="exdX">Zurück ✕</button></div><div id="exdBody"></div><button class="wbtn" id="exdX2" style="text-align:center;margin-top:16px"><b>Verstanden 👍</b></button></div></div>
 <div id="help"><div style="max-width:480px;margin:0 auto">
@@ -337,17 +344,17 @@ select.txt{appearance:auto}
 <tr><td>↺ Sonntag: eine verpasste Tages-Challenge nachholen, danach Extra-Challenge</td><td style="color:var(--acc)">je +1</td></tr>
 <tr><td>⚡ Wochen-Challenge Mo–Sa geschafft</td><td style="color:var(--acc)">+4</td></tr><tr><td>⚡ … und Sonntag dazu (auch am Montag nachholbar)</td><td style="color:var(--acc)">+5</td></tr>
 <tr><td>↺ Sonntag: einen verpassten Tag der Woche nachholen (statt −3)</td><td style="color:var(--warn)">+1</td></tr>
-<tr><td>🧩 Sonntag: zusätzliches Workout (mind. 6 Min.)</td><td style="color:var(--acc)">+1</td></tr>
+<tr><td>🧩 Sonntag: zusätzliches Workout (mind. 6 Min)</td><td style="color:var(--acc)">+1</td></tr>
 <tr><td>🎄 24.–26.12.: Workout und Tages-Challenge</td><td style="color:var(--acc)">× 2</td></tr>
 </table>
 <ul><li><b>Zu schwer?</b> Vor dem Start „Leicht“ wählen oder im Workout „Leichter weitermachen“ – 1 Punkt weniger (Frauen: volle Punkte).</li><li><b>Sonntag:</b> Das erste Workout holt einen verpassten Tag der Woche nach. Noch eins danach = +1.</li><li><b>🔁 Comeback:</b> Nach einem verpassten Tag 3 Workouts in Folge = +3 zurück (1× pro Woche).</li><li><b>🔥 Serie:</b> Tage am Stück ohne Lücke – Sonntag unterbricht nicht.</li></ul></details>
-<details><summary>📅 Wochenplan &amp; was du brauchst</summary><ul><li>Mo · Mi · Fr: Tag A oder B (ca. 12 Min.) · Di · Do · Sa: Kurztag (7 Min.) · So: Ruhetag oder Nachhol-Tag</li><li>Tag A: Stuhl oder Hocker · Tag A und B: normales Handtuch (ca. 50 × 100 cm)</li><li>Sonntag: 🧩 Wunsch-Workout – bis zu 10 Übungen selbst zusammenstellen</li></ul></details>
+<details><summary>📅 Wochenplan &amp; was du brauchst</summary><ul><li>Mo · Mi · Fr: Tag A oder B (ca. 12 Min) · Di · Do · Sa: Kurztag (7 Min) · So: Ruhetag oder Nachhol-Tag</li><li>Tag A: Stuhl oder Hocker · Tag A und B: normales Handtuch (ca. 50 × 100 cm)</li><li>Sonntag: 🧩 Wunsch-Workout – bis zu 10 Übungen selbst zusammenstellen</li></ul></details>
 <details><summary>⚡ Challenges</summary><ul><li>Mo–Sa eine Tages-Challenge (+2), jede Woche eine Wochen-Challenge – für alle gleich, immer 3 × eine Übung.</li><li>Sonntag: eine verpasste Tages-Challenge der Woche nachholen (+1), danach Extra-Challenge (+1).</li><li>Woche 1 zählt Di–Sa, die letzte Woche Mo–Do.</li><li>Wochen-Challenge: Mo–Sa jeden Tag = +4, mit Sonntag +5. Verpassten Tag am nächsten Tag nachholen (dann zweimal machen).</li></ul></details>
 <details><summary>👥 Gruppe, Ranking &amp; Preise</summary><ul><li>Im Ranking steht, wer seit 1.12. mindestens 1 Workout gemacht hat.</li><li>🏅 Alle Aktiven an einem Tag durch = 1 Gruppenpunkt + Konfetti.</li><li>7 Tage nichts = Warnung · 14 Tage = raus (mit dem nächsten Workout wieder drin). Krank? „Mehr“ → „🤒 Krank / Pause“ – die −3 laufen weiter.</li><li>🟢 Sehen, wer online ist · 📣 Trainierende anfeuern.</li><li>🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</li></ul></details>
 <details><summary>⚔️ Duelle</summary><ul><li>Im Ranking auf einen Namen tippen → ⚔️ Herausfordern → Übung wählen → du legst vor, der andere hat 24 Std.</li><li>Sieger bekommt ein Abzeichen. Bei Punktgleichheit geht es um +1 (Ablehnen → Münzwurf oder Schere-Stein-Papier).</li><li>🎲 Just for fun: Schere-Stein-Papier, bis einer gewinnt.</li></ul></details>
 <details><summary>💬 Freunde &amp; Chat</summary><ul><li>Im Ranking auf einen Namen tippen → ➕ Freund hinzufügen. Danach im Tab 💬 Chat schreiben. Gruppenchat „Alle“ für jeden.</li><li>Eigene Nachricht antippen = löschen, fremde = melden. Nachrichten liegen unverschlüsselt bei Max.</li></ul></details>
 <details><summary>🎚️ Übungen anpassen &amp; steigern</summary><ul><li>In der Pause nach einer Halteübung: +10 / +20 / +30 s oder −10 s. Länger lässt sich mit 📌 merken (zurücksetzen unter „Mehr“). Kürzer zählt als „Leicht“.</li></ul></details>
-<details><summary>🏆 Rekorde &amp; Ausdauer (freiwillig)</summary><ul><li>Unter dem Workout „🏆 Rekorde &amp; Dehnen“: Rekordversuche, Dehnen, Joggen/Rad/Schwimmen/Schritte eintragen. Keine Punkte – nur Abzeichen.</li></ul></details>
+<details><summary>👑 Rekorde &amp; Ausdauer (freiwillig)</summary><ul><li>Unter dem Workout „👑 Rekorde &amp; Dehnen“: Rekordversuche, Dehnen, Joggen/Rad/Schwimmen/Schritte eintragen. Keine Punkte – nur Abzeichen.</li></ul></details>
 <details><summary>🔐 Anmelden &amp; Erinnerungen</summary><ul><li>Benutzername + 4-stellige PIN. E-Mail freiwillig.</li><li>„Mehr“ → „🔔 Erinnerungen“: keine, 1 oder 2 Mails am Tag oder Alarm aufs Handy.</li><li>Tipp: Browser-Menü ⋮ → „Zum Startbildschirm“ – dann ist es wie eine App.</li></ul></details>
 <details><summary>🏋️ Die Übungen</summary><p class="sub" style="margin-bottom:8px">Tippe auf eine Übung für die Erklärung.</p><div class="exl" id="exList"></div></details>
 <details><summary>⚠️ Sicherheit</summary><ul><li>Beim Drücken ausatmen, Luft nie anhalten.</li><li>Brennen im Muskel ist okay, stechender Gelenkschmerz nicht → abbrechen.</li><li>Bei Bluthochdruck, Herzproblemen oder Verletzungen vorher ärztlich abklären.</li></ul></details>
@@ -408,7 +415,7 @@ const START="2026-11-23";
 const CH_START="2026-12-01",CH_END="2026-12-31";
 let todayW="K",curChal=null,easy=0,noPts=false;
 const XMAS=k=>k>="2026-12-24"&&k<="2026-12-26";
-const DESC={A:"🪑 Stuhl + Handtuch (ca. 1 m) · Oberkörper und Beine im Wechsel: Liegestütz · Wandsitzen · Ausfallschritt · Hände pressen · Bridge · Dips · Handtuch ziehen · Pike · Reverse Plank · Plank · ca. 12 Min.",B:"Handtuch (ca. 1 m) · Bursts · Ellbogen-Drücken · Handtuch-Rudern · Y/W-Halten · Bizeps · Hollow · Dead Bug · Seitstütz · Bird-Dog · Plank · ca. 13 Min.",K:"Plank · Kniebeuge · Waden · Hüftbeuger- und Brustdehnung · ca. 6 Min."};
+const DESC={A:"🪑 Stuhl + Handtuch (ca. 1 m) · Oberkörper und Beine im Wechsel: Liegestütz · Wandsitzen · Ausfallschritt · Hände pressen · Bridge · Dips · Handtuch ziehen · Pike · Reverse Plank · Plank · ca. 12 Min",B:"Handtuch (ca. 1 m) · Bursts · Ellbogen-Drücken · Handtuch-Rudern · Y/W-Halten · Bizeps · Hollow · Dead Bug · Seitstütz · Bird-Dog · Plank · ca. 13 Min",K:"Plank · Kniebeuge · Waden · Hüftbeuger- und Brustdehnung · ca. 6 Min"};
 // Ab 1.12. starten alle bei 0: nichts vor dem 1.12. zählt oder muss nachgeholt werden
 const MYS=()=>{const s0=state.start||START;return (todayK()>=CH_START&&s0<CH_START)?CH_START:s0};
 const rnd=n=>Math.floor(Math.random()*n);
@@ -425,13 +432,6 @@ const isRest=k=>parse(k).getDay()===0;
 function ls(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let state={days:{},ms:[],ch:{},name:"",start:""};
-// Umzug: Anmeldung von der alten Adresse mitnehmen (#t=… im Link), danach aus der Adresszeile entfernen
-const NEW_URL="https://challenge-your-friends.github.io/",OLD_SITE=location.host==="bobby983983.github.io";
-try{const m=location.hash.match(/^#t=([\w-]+)(?:&p=([^&]+))?$/);if(m){lsSet("token",m[1]);if(m[2]){const o=JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[2])))));Object.keys(o).forEach(k=>{if(/^pv_/.test(k)&&!ls(k,null))lsSet(k,o[k])})}history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
-// 1.12.2026 0 Uhr: alle einmal abmelden – nur wer sich ab dann anmeldet, ist dabei
-const LO_T=Date.parse("2026-12-01T00:00:00+01:00");
-try{if(/^#t=/.test(location.hash))lsSet("tokAt",Date.now());if(Date.now()>=LO_T&&ls("tokAt",0)<LO_T&&ls("token","")){lsSet("token","");lsSet("state",{})}}catch(e){}
-setInterval(()=>{if(Date.now()>=LO_T&&ls("tokAt",0)<LO_T&&ls("token",""))location.reload()},60000);
 let token=ls("token",""),email="",mp=2,others=[],online=false;
 state=Object.assign(state,ls("state",{}));
 // App-Version: der Server lehnt Anfragen ohne/alter Version ab → Hinweis „neu laden“
@@ -492,31 +492,33 @@ $("lgGo").onclick=async()=>{
     if(regMode&&!r.ok&&/vergeben/.test(r.err||"")){r=await api("login",{name,pin});if(!r.ok)r={ok:false,err:"Name ist schon vergeben – falls du das bist: PIN prüfen und oben auf „Anmelden“ tippen."}}
     if(!r.ok){$("lgErr").textContent=(!regMode&&/falsch/.test(r.err||""))?"Name oder PIN falsch. Noch nicht registriert? Oben auf „Registrieren“ tippen.":(r.err||"Fehler");return}
     lsSet("hadLogin",1);
+    {const prev=ls("state",{}).name||ls("lastUser","");if(prev&&prev.toLowerCase()!==String(r.name||name).toLowerCase())clearUsr();lsSet("lastUser",r.name||name)}
     if(regMode)pvFromForm("rg",name);
     token=r.token;lsSet("token",token);lsSet("tokAt",Date.now());$("login").style.display="none";if(regMode||!ls("helpSeen",0))showHelp();applyServer(r);online=true;setSync("☁️ synchronisiert");loadRank();
   }catch(e){$("lgErr").textContent="Keine Verbindung zum Server"}
 };
-$("bAcc").onclick=()=>{if(!token){showLogin();return}$("accName").textContent="Angemeldet als "+state.name;$("acc").style.display="flex"};
+$("bAcc").onclick=()=>{if(!token){showLogin();return}ask("🚪 <b>Abmelden?</b><br>Angemeldet als <b></b>",()=>$("accOut").onclick(),null,"Abmelden","Abbrechen");const b=$("mTxt").querySelector("b:last-child");if(b)b.textContent=state.name};
 $("accX").onclick=()=>$("acc").style.display="none";
-$("accOut").onclick=()=>{token="";lsSet("token","");lsSet("state",{});state={days:{},ms:[],ch:{},name:"",start:""};$("acc").style.display="none";showLogin();renderMenu()};
+const USR_KEYS=["rek","rekT","zl","aus","pend"];function clearUsr(){USR_KEYS.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}})}
+$("accOut").onclick=()=>{token="";lsSet("token","");lsSet("state",{});clearUsr();state={days:{},ms:[],ch:{},name:"",start:""};$("acc").style.display="none";showLogin();renderMenu()};
 
 // ---------- Punkte ----------
 // Flammen erst ab 3 Workouts in Folge: "4🔥"
 const flame=n=>n>=3?n+"🔥":String(n);
 // Flammen verloren – einmal melden (Nachholen rettet die Serie noch)
 function lostCheck(st){const L=st.lost;if(!L||L.k<addDays(todayK(),-2)||ls("lostSeen","")===L.k||st.streak>=3)return;lsSet("lostSeen",L.k);
-  setTimeout(()=>ask("😢 <b>Flammen verloren!</b><br>Deine Serie von <b>"+L.n+"🔥</b> ist gerissen."+(canMkSoon(L.k)?"<br><br>💡 Noch zu retten: heute dein Workout machen und danach eins zum Nachholen – dann brennt die Serie weiter.":"<br><br>Kopf hoch – nach 3 Workouts in Folge brennt sie wieder. 💪"),()=>{},null,"Los geht's","Schließen"),600)}
+  setTimeout(()=>autoTry(()=>ask("😢 <b>Flammen verloren!</b><br>Deine Serie von <b>"+L.n+"🔥</b> ist gerissen."+(canMkSoon(L.k)?"<br><br>💡 Noch zu retten: heute dein Workout machen und danach eins zum Nachholen – dann brennt die Serie weiter.":"<br><br>Kopf hoch – nach 3 Workouts in Folge brennt sie wieder. 💪"),()=>{},null,"Los geht's","Schließen")),600)}
 const canMkSoon=k=>addDays(k,1)===todayK();
 // Wertung: Frauen bekommen auf "Leicht" die vollen Punkte; bei Punktgleichheit zählen zuerst die Normal-Workouts der Frauen, dann alle Normal-Workouts
 function askG(){if(!state||!state.name||state.g)return;if($("modal").style.display==="flex"){setTimeout(askG,3000);return}
-  ask("⚖️ <b>Für die faire Wertung:</b> Bist du eine Frau oder ein Mann?<br><small>Frauen bekommen auf „Leicht“ die vollen Punkte. Sonst wird nichts gespeichert.</small>",()=>setG("w"),()=>setG("m"),"Frau","Mann")}
+  APOP=true;ask("⚖️ <b>Für die faire Wertung:</b> Bist du eine Frau oder ein Mann?<br><small>Frauen bekommen auf „Leicht“ die vollen Punkte. Sonst wird nichts gespeichert.</small>",()=>setG("w"),()=>setG("m"),"Frau","Mann")}
 function setG(v){state.g=v;lsSet("state",state);save();renderMenu()}
 function compute(S){
   S=S||state;const tt=todayK();const t=tt>CH_END?CH_END:tt;let st0=S.start||START;if(tt>=CH_START&&st0<CH_START)st0=CH_START;let pts=0,streak=0,best=0,total=0,bonus=0,weekRun=0,lost=null,hard=0,owed=false,cbC=0,cbWk="",cbLast="";
   const log={};
   let k=st0;
   while(k<=t){
-    const d=(S.days||{})[k],rest=isRest(k),past=k<t;
+    const d=(S.days||{})[k],rest=isRest(k),past=k<t||tt>CH_END;
     if(d&&d.done){
       total++;
       const ez=d.e&&S.g!=="w"?1:0;if(!d.e&&d.at===k&&!rest)hard++;
@@ -545,7 +547,7 @@ function ptsHist(S){
   const ev=[],add=(k,p,l,c)=>{if(p||c==="x")ev.push({k,p,l,c})},WN={A:"Workout Tag A",B:"Workout Tag B",K:"Kurztag-Workout",C:"Workout"},CH=S.ch||{};
   let streak=0,weekRun=0,owed=false,cbWk="",wkMiss=false;
   for(let k=st0;k<=t;k=addDays(k,1)){
-    const d=(S.days||{})[k],rest=isRest(k),past=k<t,X=XMAS(k)?2:1;let open=false;
+    const d=(S.days||{})[k],rest=isRest(k),past=k<t||tt>CH_END,X=XMAS(k)?2:1;let open=false;
     if(d&&d.done){const ez=d.e&&S.g!=="w"?1:0,wn=(WN[d.w]||"Workout")+(ez?" (leicht)":"");
       if(rest)add(k,1,"Sonntags-Workout","w");
       else if(d.at===k)add(k,(3-ez)*X,wn+(X>1?" · 🎄 doppelt":""),"w");
@@ -560,7 +562,7 @@ function ptsHist(S){
   }
   const CN={"d:":"Tages-Challenge","w:":"Wochen-Challenge","e:":"Easter Egg","du":"Duell","g:":"Gruppen-Challenge"};
   Object.keys(CH).forEach(x=>{const c=CH[x];if(!c||!c.p||!c.at)return;const pre=x.slice(0,2),day=pre==="d:"?x.slice(2):c.at;if(day<st0||day>CH_END)return;
-    const m=pre==="d:"&&XMAS(day)?2:1,ty=CN[pre]||"Challenge";
+    const m=pre==="d:"&&XMAS(c.at)?2:1,ty=CN[pre]||"Challenge";
     add(day,c.p*m,ty+(c.n&&!/^Duell/.test(c.n)?": "+c.n:c.n?" – "+c.n.replace(/^Duell-Extrapunkt\s*/,""):"")+(pre==="d:"&&c.at!==day?" – am "+wd(c.at)+" nachgeholt":"")+(m>1?" · 🎄 doppelt":""),pre==="du"?"d":"c")});
   return ev.sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
 }
@@ -597,7 +599,7 @@ const MS=[
 function checkMs(st){const neu=[];MS.forEach(m=>{if(m.t(st)&&!state.ms.includes(m.id)){state.ms.push(m.id);neu.push(m)}});return neu}
 
 // ---------- Kalender & Menü ----------
-let calM=new Date();calM.setDate(1);
+let calM=new Date();calM.setDate(1);let calFull=false;
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function renderMenu(){
   const st=compute(),t=todayK(),y=addDays(t,-1);
@@ -614,12 +616,11 @@ function renderMenu(){
   else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
   else{cls="good";b="😴 Sonntag = Ruhetag. Lust? Stell dir dein eigenes Workout zusammen (+1) – die 🔥-Serie reißt so oder so nicht."}
   if(XMAS(t))b+=" 🎄 Heute doppelte Punkte!";
-  if(OLD_SITE){cls="bad";b='📲 <b>CYF ist umgezogen!</b> <a href="'+NEW_URL+(token?"#t="+encodeURIComponent(token)+pvHash():"")+'" style="color:inherit">Hier zur neuen Adresse</a> – du bleibst angemeldet. Danach dort die Verknüpfung auf dem Startbildschirm neu anlegen.'}
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
-  let svb=(t>="2026-11-30"&&t<="2026-12-07"&&!ls("svDone",0))?'<div class="banner info" id="svBan" style="cursor:pointer">📝 <b>Kurze Umfrage zur Testphase</b> (2 Min.) – welche Übungen sind zu schwer, zu leicht? Hier antippen.</div>':"";
-  const showB=t<CH_START||cls==="bad"||XMAS(t)||OLD_SITE;
+  let svb=(t>="2026-11-30"&&t<="2026-12-07"&&!ls("svDone",0))?'<div class="banner info" id="svBan" style="cursor:pointer">📝 <b>Kurze Umfrage zur Testphase</b> (2 Min) – welche Übungen sind zu schwer, zu leicht? Hier antippen.</div>':"";
+  const showB=t<CH_START||cls==="bad"||XMAS(t);
   const jsvb=jsvOn()?'<button class="wbtn today ch" id="jsvBan" style="padding:14px 18px"><b style="font-size:18px">🗓️ Feedback geben – bist du im Januar dabei?</b><span>2 Minuten · hilft enorm, Danke!</span></button>':"";
-  $("banners").innerHTML=jsvb+(showB?'<div class="banner '+cls+'">'+b+'</div>':'')+svb;if($("jsvBan"))$("jsvBan").onclick=jsvOpen;jsvPop();
+  $("banners").innerHTML=jsvb+(showB?'<div class="banner '+cls+'">'+b+'</div>':'')+svb;if($("jsvBan"))$("jsvBan").onclick=jsvOpen;if(jsvOn()&&todayK()>="2026-12-28")jsvPop();else autoTry(jsvPop);
   if($("svBan"))$("svBan").onclick=svOpen;
   {NEXT=nextUp();const bt=$("bToday");bt.className="wbtn today"+(NEXT.k==="c"?" ch":"");
   if(NEXT.k==="w")todayW=NEXT.w;$("bTodayT").textContent=NEXT.lab;$("bTodayS").textContent=NEXT.sub;
@@ -627,12 +628,14 @@ function renderMenu(){
   {const el=$("lvl");el.innerHTML="";[0,1].forEach(v=>{const c=document.createElement("button");c.className="chip"+(v===easy?" on":"");c.textContent=v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)";c.onclick=()=>{easy=v;renderMenu()};el.appendChild(c)})}
   $("wkPlan").textContent="Diese Woche: Mo "+planFor(weekKey(t))+" · Mi "+planFor(addDays(weekKey(t),2))+" · Fr "+planFor(addDays(weekKey(t),4))+" (A und B wechseln jede Woche) · Di, Do, Sa = Kurztag";
   // Kalender
-  const yv=calM.getFullYear(),mv=calM.getMonth();$("calTitle").textContent=MON[mv]+" "+yv;
+  // 13.12.2026: standardmäßig nur die aktuelle Woche, ganzer Monat zum Aufklappen
+  const yv=calM.getFullYear(),mv=calM.getMonth(),wk0=weekKey(t),wk6=addDays(wk0,6);$("calTitle").textContent=calFull?MON[mv]+" "+yv:"Diese Woche";
+  $("calPrev").style.visibility=$("calNext").style.visibility=calFull?"":"hidden";$("calTog").textContent=calFull?"Nur diese Woche ▴":"Ganzer Monat ▾";
   let h=["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>'<div class="dow">'+x+'</div>').join("");
-  const off=(new Date(yv,mv,1).getDay()+6)%7;for(let i=0;i<off;i++)h+='<div class="d empty"></div>';
-  const days=new Date(yv,mv+1,0).getDate();
+  const off=calFull?(new Date(yv,mv,1).getDay()+6)%7:0;for(let i=0;i<off;i++)h+='<div class="d empty"></div>';
+  const days=calFull?new Date(yv,mv+1,0).getDate():7;
   for(let i=1;i<=days;i++){
-    const k=key(new Date(yv,mv,i));let cls="d",ic="";
+    const k=calFull?key(new Date(yv,mv,i)):addDays(wk0,i-1);let cls="d",ic="";
     const L=st.log[k],d=state.days[k];
     if(k<MYS()){cls+=" fut"}
     else if(L==="done"){cls+=" done";ic="✓"}
@@ -641,27 +644,28 @@ function renderMenu(){
     else if(L==="rest"){cls+=" rest";ic="·"}
     else if(k>t){cls+=" fut";if(isRest(k))ic="·"}
     if(k===t)cls+=" today";
-    h+='<div class="'+cls+'" data-k="'+k+'">'+i+'<i>'+ic+'</i></div>';
+    h+='<div class="'+cls+'" data-k="'+k+'">'+(calFull?i:+k.slice(8))+'<i>'+ic+'</i></div>';
   }
   $("cal").innerHTML=h;
   $("cal").querySelectorAll(".d[data-k]").forEach(el=>el.onclick=()=>dayTap(el.dataset.k));
   // Meilensteine
   renderChal();renderRank();
-  $("msList").innerHTML=MS.map(m=>{const on=state.ms.includes(m.id);return '<div class="ms'+(on?"":" lock")+'"><div class="ic">'+(on?m.ic:"🔒")+'</div><div><b>'+m.n+'</b> – '+m.d+'<small>'+m.r+'</small></div></div>'}).join("");
+  $("msList").innerHTML=MS.map(m=>{const on=state.ms.includes(m.id);return '<div class="ms'+(on?"":" lock")+'"><div class="ic">'+(on?m.ic:"🔒")+'</div><div><b>'+m.n+'</b> – '+m.d+'<small>'+m.r.replace(/^(Lob|Belohnung):\s*/,"")+'</small></div></div>'}).join("");if($("bAccS"))$("bAccS").textContent=state.name?"angemeldet als "+state.name:"";
 }
+$("calTog").onclick=()=>{calFull=!calFull;calM=new Date();calM.setDate(1);renderMenu()};
 $("calPrev").onclick=()=>{calM.setMonth(calM.getMonth()-1);renderMenu()};
 $("calNext").onclick=()=>{calM.setMonth(calM.getMonth()+1);renderMenu()};
 
 // ---------- Was ist als Nächstes dran? Workout → (Nachholen) → Tages-Challenge → Wochen-Challenge → fertig ----------
 let NEXT=null;
 function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
-  const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · Handtuch":"")+" · antippen für die Übersicht"},extra||{});
+  const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · 🧺 Handtuch":"")},extra||{});
   const cs=todaysChal(),dc=cs[0],wc=cs[1],E=k=>state.ch&&state.ch[k],ok=k=>!!(E(k)&&!E(k).failed);
   const cDay=!ok(dc.id)&&!dc.so?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
   const wn=weekCount(wc.id.slice(2)),mk=mkChal(),cWeek=!wdOk(t)&&weekOpen()&&weekPts(wc.id.slice(2))<5?{k:"c",c:wc,lab:"⚡ Wochen-Challenge: "+wc.n,sub:"Tag "+(wn+1)+" · Mo–Sa = +4, mit Sonntag +5 · "+wc.d}:null;
-  if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min.");
-  if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"3 Min Upper Body (11 Min.) oder eigenes Workout · danach noch eins = +1"};
-  if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"🔥 3 Min Upper Body (11 Min.) oder eigenes Workout · freiwillig – die 🔥-Serie reißt nicht"};
+  if(tw&&!tDone)return wo(tw,"▶ Workout starten · {m} Min");
+  if(!tw&&soMiss())return {k:"s",lab:"↺ "+wdName(soMiss())+" nachholen (+4 zurück)",sub:"Upper Body · 11 Min oder eigenes Workout"};
+  if(!tw&&!tDone)return {k:"s",lab:"🧩 Sonntag: dein Wunsch-Workout (+1)",sub:"Upper Body · 11 Min oder eigenes Workout · freiwillig"};
   if(cDay)return cDay;if(cWeek)return cWeek;
   if(!tw)return {k:"s",fin:1,lab:"▶ Jetzt aus Spaß weiter trainieren",sub:"✅ Sonntag erledigt · geile Workouts warten auf dich"};
   return wo(tw||"K","▶ Jetzt aus Spaß weiter trainieren",{fin:1,sub:"✅ Heute alles erledigt · geile Workouts warten auf dich"})}
@@ -685,13 +689,19 @@ function nhOpen(){let el=$("nhM");if(!el){el=document.createElement("div");el.id
   el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{const x=L.find(y=>y.id===b.dataset.g);el.style.display="none";x.go()});
   el.querySelectorAll("[data-s]").forEach(a=>a.onclick=()=>{const id=a.dataset.s,t=todayK();lsSet(id==="w"?"skipw:"+t:id==="m"?"skipm:"+t:"skipd:"+t,1);toast("Weggelassen 👍");renderMenu();nhOpen()})}
 function wMin(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s;let t=25;l.forEach((x,i)=>{t+=x[1]+(i<l.length-1?x[2]:0)});return Math.max(1,Math.round(t/60))}
+// 13.12.2026: Startknopf startet direkt. Nur wenn Stuhl/Handtuch gebraucht werden: eine kurze Frage, Übungsliste zum Aufklappen
+function exGroup(l){const g=[];l.forEach(x=>{const n=EX[x[0]].n.replace(/ – .*/,""),p=g[g.length-1];if(p&&p.n===n&&p.s===x[1])p.c++;else g.push({n,s:x[1],c:1})});return g}
 function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
-  if(W[w].chair)need.push("🪑 stabiler Stuhl oder Hocker");if(W[w].towel)need.push("🧺 normales Handtuch (ca. 50 × 100 cm, Große: Duschtuch)");
-  const li=l.map((x,i)=>'<li style="margin:3px 0">'+EX[x[0]].n+' <span style="color:var(--mut)">'+x[1]+' s</span></li>').join("");
-  ask('<b>'+W[w].t+' · ca. '+wMin(w)+' Min.</b>'+(easy?' <span style="color:var(--mut)">(leicht)</span>':'')+(need.length?'<div style="margin:8px 0 4px;color:var(--warn);font-size:14px">Du brauchst: '+need.join(" · ")+'</div>':'')+
-    '<ol style="text-align:left;margin:8px 0 0 20px;font-size:14px;line-height:1.35;max-height:46vh;overflow:auto">'+li+'</ol>'+
-    '<div class="note" style="margin-top:8px">Das Intro kannst du gleich überspringen.</div>',()=>start(w),null,"▶ Los geht's","Abbrechen")}
-function goNext(n){n=n||NEXT||nextUp();if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> – zählt für den Sonntagspunkt.<br><br>🔥 <b>"+ub.n+"</b>: 3 Runden, 11 Min., fester Ablauf im Takt – knallt ordentlich rein.<br><br>Oder bau dir dein eigenes aus allen Übungen.",()=>xwStart(ub,0,1),spOpen,"🔥 Upper Body (11 Min.)","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+  if(W[w].chair)need.push("🪑 Stuhl");if(W[w].towel)need.push("🧺 Handtuch (ca. 1 m)");
+  if(!need.length){start(w);return}
+  const li=exGroup(l).map(x=>'<li>'+x.n+' <span style="color:var(--mut)">'+(x.c>1?x.c+' × ':'')+x.s+' s</span></li>').join("");
+  ask('<b>'+W[w].t+' · '+wMin(w)+' Min'+(easy?' · leicht':'')+'</b><div style="margin:6px 0;color:var(--warn)">Du brauchst: '+need.join(" · ")+'</div>'+
+    '<details style="text-align:left;font-size:14px"><summary>Übungen anzeigen</summary><ol style="margin:6px 0 0 20px;line-height:1.35;max-height:40vh;overflow:auto">'+li+'</ol></details>',()=>start(w),null,"▶ Los","Abbrechen")}
+function goNext(n){n=n||NEXT||nextUp();if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> (+1)",()=>xwStart(ub,0,1),spOpen,"🏋️ Upper Body · 11 Min","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+// 13.12.2026: höchstens EIN Pop-up, das von selbst aufgeht, pro App-Start (Rest als Hinweis auf der Startseite)
+let APOP=false;const mVis=()=>getComputedStyle($("modal")).display!=="none"||!!($("duM")&&$("duM").style.display==="flex");
+function autoTry(fn){if(APOP||running||mVis())return;fn();if(mVis())APOP=true}
+window.autoTry=autoTry;
 function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly||"Ja";$("mNo").textContent=ln||"Abbrechen";$("modal").style.display="flex";$("mYes").onclick=()=>{$("modal").style.display="none";yes()};$("mNo").onclick=()=>{$("modal").style.display="none";if(no)no()}}
 function dayTap(k){return;
   const t=todayK(),y=addDays(t,-1);
@@ -765,7 +775,7 @@ function wkLabel(wk){const a=wkDays(wk),W=["So","Mo","Di","Mi","Do","Fr","Sa"],f
 function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?(c.mid||10):c.rest)])});return s}
 function wdOk(k){const e=state.ch&&state.ch["wd:"+k];return !!(e&&!e.failed)}
 // Wochen-Challenge-Regeln ab 29.11.2026: Mo–Sa Pflicht (+4), Sonntag Bonus (+5). Jeder verpasste Tag ist am Folgetag nachholbar – auch Sonntag am Montag.
-function mkChal(){const t=todayK(),y=addDays(t,-1);if(y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return null;
+function mkChal(){const t=todayK(),y=addDays(t,-1);if(t>CH_END||y<MYS()||wdOk(y))return null;const wk=weekKey(y);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return null;
   return {id:"m:"+y,type:"Wochen-Challenge · gestern nachholen",...weeklyFor(wk),wk}}
 function canMk(){return !!mkChal()}
 function weekOpen(){const t=todayK(),wk=weekKey(t),y=addDays(t,-1);for(let k=wk;k<y;k=addDays(k,1))if(!wkSkip(wk,k)&&!wdOk(k))return false;return true}
@@ -787,7 +797,7 @@ function soChalMiss(){const t=todayK();if(parse(t).getDay()!==0)return "";const 
   if(Object.keys(ch).some(x=>x.slice(0,2)==="d:"&&ok(x)&&ch[x].so&&ch[x].at===t))return "";
   for(let i=6;i>=1;i--){const k=addDays(t,-i);if(k<MYS()||k<CH_START)continue;if(!ok("d:"+k))return k}return ""}
 // ---------- Easter Egg: Dauer-Challenge für Gestörte (keine Punkte, nur Abzeichen) ----------
-const EGG={n:"Dauer-Plank für Gestörte",d:"2 Min. Plank am Stück. Jeden Tag. Warum? Weil du es kannst. Weil du es willst. Weil du ein bisschen gestört bist.",p:0,ex:"plank",sec:120,sets:1,rest:0};
+const EGG={n:"Dauer-Plank für Gestörte",d:"2 Min Plank am Stück. Jeden Tag. Warum? Weil du es kannst. Weil du es willst. Weil du ein bisschen gestört bist.",p:0,ex:"plank",sec:120,sets:1,rest:0};
 const EGGB=[{n:1,ic:"🥚",t:"Ei gefunden"},{n:7,ic:"🤪",t:"Leicht gestört"},{n:30,ic:"🌀",t:"Komplett gestört"},{n:100,ic:"🧱",t:"Plank-Psycho"}];
 function eggCount(ch){return Object.keys(ch||{}).filter(k=>k.slice(0,2)==="e:"&&ch[k]&&!ch[k].failed).length}
 function eggBadge(n){let b=null;EGGB.forEach(x=>{if(n>=x.n)b=x});return b}
@@ -795,8 +805,8 @@ function eggChal(){return {id:"e:"+todayK(),type:"🥚 Dauer-Challenge",...EGG}}
 function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.ch);
   if(!ls("egg",0)&&!n){el.innerHTML='<div style="text-align:center;margin:26px 0 6px"><span id="eggT" style="font-size:26px;opacity:.35;cursor:pointer;user-select:none">🥚</span></div>';$("eggT").onclick=()=>{lsSet("egg",1);renderEgg()};return}
   const c=eggChal(),e=state.ch&&state.ch[c.id],done=!!(e&&!e.failed),fail=!!(e&&e.failed),b=eggBadge(n),nx=EGGB.find(x=>x.n>n);
-  el.innerHTML='<div class="chal"><div class="t">🥚 EASTER EGG · KEINE PUNKTE · NUR EHRE</div><b>'+c.n+'</b><p>'+c.d+'</p><p><b>'+n+' '+(n===1?"Tag":"Tage")+'</b>'+(b?'<br>'+b.ic+' '+b.t:'')+(nx?'<br><small>Nächstes Abzeichen: '+nx.ic+' '+nx.t+' ab '+nx.n+' Tagen</small>':'')+'</p>'
-   +'<button id="eggGo" '+(done?"disabled":"")+'>'+(done?"✅ Heute erledigt – du bist gestört 🤪":fail?"↻ Nochmal versuchen":"▶ 2 Min. Plank starten")+'</button>'
+  el.innerHTML='<div class="chal"><div class="t">🥚 Easter Egg · keine Punkte · nur Ehre</div><b>'+c.n+'</b><p>'+c.d+'</p><p><b>'+n+' '+(n===1?"Tag":"Tage")+'</b>'+(b?'<br>'+b.ic+' '+b.t:'')+(nx?'<br><small>Nächstes Abzeichen: '+nx.ic+' '+nx.t+' ab '+nx.n+' Tagen</small>':'')+'</p>'
+   +'<button id="eggGo" '+(done?"disabled":"")+'>'+(done?"✅ Heute erledigt – du bist gestört 🤪":fail?"↻ Nochmal versuchen":"▶ 2 Min Plank starten")+'</button>'
    +(done&&e.at===todayK()?'<a class="undo" id="eggU">Doch nicht geschafft? Zurücknehmen oder erneut versuchen</a>':'')
    +'<div class="note" style="margin-top:8px">'+EGGB.map(x=>(n>=x.n?x.ic:"🔒")+" "+x.n).join(" · ")+'</div></div>';
   const g=$("eggGo");if(g)g.onclick=()=>{curChal=eggChal();W.C={t:curChal.n,s:chalSteps(curChal)};start("C")};
@@ -805,11 +815,12 @@ function renderChal(){const t=todayK(),mk0=mkChal(),mk=mk0&&!ls("skipm:"+t,0)?mk
   $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
     if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;
       const wl=wkDays(wk),so=!wkSkip(wk,addDays(wk,6)),WN=["So","Mo","Di","Mi","Do","Fr","Sa"],rg=WN[parse(wl[0]).getDay()]+"–"+WN[parse(wl[wl.length-1]).getDay()];
-      info='<p><b>Fortschritt: '+n+'/'+(wl.length+(so?1:0))+' Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>'+rg+' = +4'+(so?' · mit Sonntag +5':'')+(wp===4?' · '+rg+' geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche gibt es keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
+      info='<p><b>Fortschritt: '+n+'/'+(wl.length+(so?1:0))+' Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>'+rg+' = +4'+(so?' · mit Sonntag +5':'')+(wp===4?' · '+rg+' geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
     if(c.id[0]==="m"){done=false;info='<p>Gestern verpasst – heute zusätzlich machen, dann zählt der Tag noch.</p>'}
-    const lab=done===true?"✅ Geschafft (+"+pt+")":done==="today"?"✅ Heute erledigt – morgen wieder":c.id[0]==="m"?"↺ Gestern nachholen":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
+    const noPts=c.id[0]==="w"&&!weekPts(c.id.slice(2))&&!weekOpen()&&!done;// 13.12.2026: keine Wochenpunkte mehr → grauer Knopf
+    const lab=done===true?"✅ Geschafft (+"+pt+")":done==="today"?"✅ Heute erledigt – morgen wieder":noPts?"Ohne Punkte trainieren":c.id[0]==="m"?"↺ Gestern nachholen":fail?"↻ Nochmal versuchen":"▶ Challenge starten";
     const undo=(done===true&&E(c.id)&&E(c.id).at===t)||done==="today";
-    return '<div class="chal"><div class="t">'+c.type.toUpperCase()+' · +'+(c.id[0]==="d"?c.p:"4/5")+' PUNKTE</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done?"disabled":"")+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>':'')+((c.id[0]==="m"||c.so)&&!done?'<a class="undo" data-sk="'+c.id+'">Überspringen – freiwillig, kein Punktabzug</a>':'')+'</div>'}).join("");
+    return '<div class="chal"><div class="t">'+c.type+' · +'+(c.id[0]==="d"?c.p:"4/5")+' Punkte</div><b>'+c.n+'</b><p>'+c.d+'</p>'+info+'<button data-c="'+c.id+'" '+(done?"disabled":"")+(noPts?' style="background:#2a2e37;color:var(--fg)"':'')+'>'+lab+'</button>'+(undo?'<a class="undo" data-u="'+c.id+'">Doch nicht geschafft? Zurücknehmen</a>':'')+((c.id[0]==="m"||c.so)&&!done?'<a class="undo" data-sk="'+c.id+'">Überspringen – freiwillig, kein Punktabzug</a>':'')+'</div>'}).join("");
   $("chalBox").querySelectorAll("a[data-sk]").forEach(a=>a.onclick=()=>{lsSet((a.dataset.sk[0]==="m"?"skipm:":"skipd:")+t,1);toast("Übersprungen 👍");renderMenu()});
   $("chalBox").querySelectorAll("a[data-u]").forEach(a=>a.onclick=()=>undoChal(LIST.find(x=>x.id===a.dataset.u)));
   $("chalBox").querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{const c=LIST.find(x=>x.id===b.dataset.c);curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")});
@@ -824,7 +835,7 @@ function undoGo(c,retry){{const t=todayK();state.ch=state.ch||{};
   if(retry){setTimeout(()=>{curChal=c;W.C={t:c.n,s:chalSteps(c)};start("C")},300)}}}
 function chalDone(){const c=curChal,t=runDay();state.ch=state.ch||{};let txt;
   if(c.id[0]==="e"){const n0=eggCount(state.ch);state.ch[c.id]={p:0,n:c.n,at:t};const n=eggCount(state.ch),b=EGGB.find(x=>x.n===n&&n>n0);
-    txt="🤪 2 Min. Plank – einfach so. Tag <b>"+n+"</b>. Keine Punkte, aber Respekt."+(b?'<br><span style="font-size:20px">'+b.ic+'</span> <b>Neues Abzeichen: '+b.t+'</b>':'');
+    txt="🤪 2 Min Plank – einfach so. Tag <b>"+n+"</b>. Keine Punkte, aber Respekt."+(b?'<br><span style="font-size:20px">'+b.ic+'</span> <b>Neues Abzeichen: '+b.t+'</b>':'');
     return Object.assign(afterMark("chal"),{txt,egg:b})}
   if(c.id[0]==="d"){state.ch[c.id]=c.so?{p:c.p,n:c.n,at:t,so:1}:{p:c.p,n:c.n,at:t};txt=c.so?"↺ Tages-Challenge nachgeholt: <b>+1 Punkt</b><br><small>Noch eine Challenge heute = +1 extra</small>":"⚡ Challenge geschafft: <b>+"+c.p+(c.p===1?" Punkt":" Punkte")+"</b>"}
   else{const isM=c.id[0]==="m",dk=isM?c.id.slice(2):t,wk=isM?weekKey(dk):c.id.slice(2);state.ch["wd:"+dk]=isM?{p:0,at:t,mk:1}:{p:0,at:t};
@@ -835,13 +846,13 @@ function chalDone(){const c=curChal,t=runDay();state.ch=state.ch||{};let txt;
 // ---------- Ranking ----------
 function renderBoss(rows){const lead=rows.filter(r=>r.pl===1),meLead=lead.some(r=>r.me);
   const ms=lead.filter(r=>r.msg&&r.msg.t).sort((a,b)=>(b.msg.ts||"").localeCompare(a.msg.ts||""));
-  let h="";if(ms.length){const m=ms[0];h='<div class="boss"><div class="t">📣 ANSAGE VOM SPITZENREITER</div><q id="bossT"></q><small id="bossN"></small></div>'}
+  let h="";if(ms.length){const m=ms[0];h='<div class="boss"><div class="t">📣 Ansage vom Spitzenreiter</div><q id="bossT"></q><small id="bossN"></small></div>'}
   if(meLead)h+='<button class="wbtn" id="bBoss" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">👑 Du bist vorne – Ansage an alle schreiben</b></button>';
   ["bossBox","bossBox2"].forEach(id=>{const el=$(id);if(!el)return;el.innerHTML=id==="bossBox2"?(ms.length?h.replace(/<button[\s\S]*$/,"").replace('id="bossT"','class="bt"').replace('id="bossN"','class="bn"'):""):h;
     el.querySelectorAll("#bossT,.bt").forEach(q=>q.textContent=ms[0].msg.t);el.querySelectorAll("#bossN,.bn").forEach(s=>s.textContent="– "+ms[0].name+(lead.length>1?" (geteilter 1. Platz)":""))});
   const b=$("bBoss");if(b)b.onclick=()=>{const cur=(state.ch&&state.ch.msg&&state.ch.msg.t)||"";
     ask('<b>👑 Deine Ansage an alle</b> (max. 140 Zeichen):<textarea id="bossIn" maxlength="140" style="width:100%;margin-top:10px;min-height:80px;padding:10px;border-radius:10px;border:1px solid #333;background:#0f1115;color:#fff;font-size:16px"></textarea><span class="note">Motivieren, anstacheln, provozieren – aber fair bleiben. Sichtbar, solange du auf Platz 1 bist.</span>',()=>{
-      const v=($("bossIn")&&$("bossIn").value||"").trim().slice(0,140);state.ch=state.ch||{};if(v)state.ch.msg={p:0,t:v,ts:new Date().toISOString()};else delete state.ch.msg;save();renderMenu()});
+      const v=($("bossIn")&&$("bossIn").value||"").trim().slice(0,140);state.ch=state.ch||{};if(v)state.ch.msg={p:0,t:v,ts:new Date().toISOString()};else state.ch.msg=null;save();renderMenu()});
     setTimeout(()=>{const i=$("bossIn");if(i){i.value=cur;i.focus()}},50)}}
 let RK=[];
 // ---------- Aktive Gruppe (ab 1.12.): dabei ist, wer ab dem 1.12. mindestens ein Workout gemacht hat ----------
@@ -869,14 +880,14 @@ function renderRank(){
   ALLU.forEach(u=>{u.G=grpInfo(u,t)});MYG=(ALLU.find(u=>u.me)||{}).G||{in:true,idle:0,pz:false,cnt:true};GP=groupPts(ALLU,t);
   const list=ALLU.filter(u=>u.G.in);
   const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
-    // 1.12.2026: Platz nur nach Punkten (gleiche Punkte = gleicher Platz). Reihenfolge innerhalb: Steigerung (+s), schwer statt leicht, Serie, Workouts
+    // 13.12.2026: Platz nach Punkten, bei Gleichstand entscheiden die Extra-Sekunden (wie die Endstand-Mail)
     .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
-  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts?q.pl:i+1});
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});
   {const me=rows.find(r=>r.me);$("sRank").textContent=me&&others.length?me.pl+".":"–"}
   RK=rows;
   const med=["🥇","🥈","🥉"];
   renderBoss(rows);
-  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'</div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
+  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
   $("rankList").querySelectorAll(".rk b").forEach((b,i)=>b.textContent=rows[i].name);
 }
 document.querySelectorAll("#menu .tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#menu .tabs button").forEach(x=>x.classList.toggle("on",x===b));
@@ -932,12 +943,15 @@ function ttsSay(keys,interrupt){
     keys.forEach(k=>{const t=typeof k==="string"?TXT[k]:k.t;if(!t)return;const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:"de-DE";if(v)u.voice=v;u.rate=rate;u.pitch=1;u.onstart=()=>setDuck(true);u.onend=u.onerror=()=>setTimeout(()=>{if(!speechSynthesis.speaking)setDuck(false)},150);speechSynthesis.speak(u)});
   }catch(e){}
 }
-CLIPS.forEach(k=>fetch("a/"+k+".mp3?v=3").then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{}));
+// 13.12.2026: Ansage-Dateien nur laden, wenn keine Handy-Stimme genutzt wird (spart 2,6 MB); Dead Bug L/R nutzt dieselbe Aufnahme
+let clipsP=null;function loadClips(){if(!clipsP)clipsP=Promise.all(CLIPS.map(k=>fetch("a/"+k.replace(/^(n_|c_)deadbug[LR]$/,"$1deadbug")+".mp3?v=3").then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{})));return clipsP}
+setTimeout(()=>{if(!useTTS())loadClips()},2500);
 // iPhone: bei eigener Musik mischt sich die App-Stimme dazu, statt die Musik zu stoppen ("ambient")
 function audSess(){try{if(navigator.audioSession)navigator.audioSession.type=ls("extmus","")?"ambient":"auto"}catch(e){}}
 async function unlockAudio(){audSess();
   try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=="running")await ac.resume()}catch(e){}
   if(useTTS())return;
+  await loadClips();
   for(const k of Object.keys(raw)){if(!buf[k]){try{buf[k]=await ac.decodeAudioData(raw[k].slice(0))}catch(e){}}}
 }
 function decodeLate(k){if(!buf[k]&&raw[k]&&ac){ac.decodeAudioData(raw[k].slice(0)).then(b=>buf[k]=b).catch(()=>{})}}
@@ -1131,7 +1145,7 @@ Object.assign(INFO,{
  palms:{so:["Aufrecht stehen oder sitzen.","Handflächen vor der Brust aneinanderlegen, Ellbogen auf Brusthöhe.","Mit voller Kraft gegeneinander drücken und halten."],key:"Du spürst es in der <b>Brust</b>. Drück so fest, als wolltest du eine Walnuss knacken.",wi:["Schultern unten lassen","Ausatmen beim Drücken, nicht pressen"],fe:["Nur halbe Kraft","Schultern zu den Ohren ziehen"],lv:"Schwerer: Hände etwas weiter vom Körper weg."},
  dips:{so:["🪑 Stabiler Stuhl oder Hocker ohne Rollen, am besten an die Wand gestellt.","Hände auf die vordere Stuhlkante, Finger nach vorne, Po vor den Stuhl.","Füße vor dir aufstellen, Knie ca. 90°.","Langsam absenken, bis die Ellbogen ca. 90° haben – dort halten."],key:"Trainiert die <b>Rückseite der Arme</b>. Nur so tief, wie die Schultern es schmerzfrei mitmachen.",wi:["Ellbogen zeigen nach hinten, nicht nach außen","Schultern weg von den Ohren","Rücken nah am Stuhl"],fe:["Zu tief – drückt auf die Schulter","Stuhl rutscht weg"],lv:"Leichter: weniger tief oder Füße näher ran. Bei Schulterschmerz sofort abbrechen."},
  pike:{so:["Aus dem Vierfüßlerstand Knie strecken und Po hoch: umgedrehtes V.","Hände schulterbreit, Kopf zwischen den Armen.","Schultern aktiv vom Boden wegdrücken und halten."],key:"Das ist eine <b>Schulterübung</b>. Gewicht deutlich auf die Hände bringen.",wi:["Knie dürfen leicht gebeugt sein","Rücken gerade, kein Rundrücken","Weiteratmen"],fe:["Gewicht nur auf den Füßen","Kopf in den Nacken"],lv:"Schwerer: Füße näher an die Hände. Bei Schulter- oder Handgelenkschmerz abbrechen."},
- wallsit:{so:["Mit dem Rücken an die Wand stellen, Füße ca. 2 Fuß von der Wand.","Runterrutschen, bis die Oberschenkel waagerecht sind.","Halten."],key:"<b>Knie über den Füßen</b>, Rücken komplett an der Wand.",wi:["Gewicht auf den Fersen","Arme nicht auf den Oberschenkeln abstützen"],fe:["Knie fallen nach innen","Zu hoch sitzen"],lv:"Leichter: weniger tief. Schwerer: tiefer oder ein Fuß leicht anheben."},
+ wallsit:{so:["Mit dem Rücken an die Wand stellen, Füße etwa einen Schritt (ca. 50 cm) vor der Wand.","Runterrutschen, bis die Oberschenkel waagerecht sind.","Halten."],key:"<b>Knie über den Füßen</b>, Rücken komplett an der Wand.",wi:["Gewicht auf den Fersen","Arme nicht auf den Oberschenkeln abstützen"],fe:["Knie fallen nach innen","Zu hoch sitzen"],lv:"Leichter: weniger tief. Schwerer: tiefer oder ein Fuß leicht anheben."},
  squat:{so:["Füße schulterbreit, Zehen leicht nach außen.","Po nach hinten-unten, als würdest du dich auf einen Stuhl setzen.","So tief wie sauber möglich, Arme nach vorne – halten."],key:"<b>Brust hoch, Fersen am Boden</b>. In der tiefen Position bringt Halten am meisten.",wi:["Knie zeigen in Richtung Zehen","Rücken gerade"],fe:["Fersen heben ab","Rundrücken"],lv:"Leichter: an einem Türrahmen festhalten."},
  calf:{so:["Hände leicht an die Wand.","Ganz hoch auf die Zehenspitzen.","Oben halten."],key:"<b>So hoch wie möglich</b> – die oberste Position ist die, die zählt.",wi:["Knie gestreckt","Gewicht über dem großen Zeh"],fe:["Langsam absinken lassen"],lv:"Schwerer: einbeinig, oder auf einer Treppenstufe."},
  bridge1:{so:["Wie die normale Bridge: Rückenlage, Füße aufstellen.","Ein Bein gestreckt anheben.","Mit dem anderen Bein den Po hochdrücken, bis Schulter, Hüfte und das gestreckte Bein eine Linie sind.","Halten, Hüfte nicht seitlich abkippen lassen."],key:"Doppelt so viel Arbeit für <b>eine Po-Seite</b>. Hüfte gerade halten.",wi:["Über die Ferse drücken","Bauch fest"],fe:["Hüfte kippt zur Seite"],lv:"Leichter: gestrecktes Bein nur knapp über dem Boden."},
@@ -1146,17 +1160,22 @@ Object.assign(INFO,{
  curl:{so:["Normales Handtuch, ca. 1 m lang. Mit einem oder beiden Füßen mittig daraufstellen.","Die Enden mit beiden Händen greifen, Handflächen nach oben.","Ellbogen am Körper, Unterarme waagerecht (rechter Winkel).","Mit voller Kraft nach oben ziehen und halten."],key:"Der <b>Bizeps</b> arbeitet gegen dein eigenes Körpergewicht – das Handtuch gibt nicht nach.",wi:["Ellbogen bleiben eng am Körper","Aufrecht stehen, Bauch fest","Handgelenke gerade"],fe:["Schultern hochziehen","Ins Hohlkreuz lehnen"],lv:"Schwerer: Handtuch kürzer greifen. Auch einarmig möglich."},
  tpull:{so:["Normales Handtuch (ca. 1 m lang) schulterbreit greifen, Arme vor der Brust, Ellbogen leicht gebeugt.","Mit voller Kraft auseinanderziehen, als wolltest du es zerreißen.","Schulterblätter zusammenziehen und halten."],key:"Trainiert <b>hintere Schulter und oberen Rücken</b> – das Gegenstück zum Hände pressen.",wi:["Schultern unten lassen","Brust raus","Weiteratmen"],fe:["Nur mit den Händen ziehen statt aus dem Rücken","Schultern zu den Ohren"],lv:"Variante: Handtuch über dem Kopf auseinanderziehen."}
 });
-function renderExList(){const seen={};$("exList").innerHTML=Object.keys(EX).filter(k=>{if(EX[k].lib)return false;const s=SKMAP[k];if(seen[s])return false;return seen[s]=1}).map(k=>'<div data-k="'+k+'"><svg class="sk exsk" data-k="'+k+'" viewBox="0 0 200 110">'+skSvg(k,"s")+'</svg><b>'+EX[k].n.replace(/ – .*/,"")+'</b><small>Erklärung ›</small></div>').join("");
+function renderExList(){const seen={};$("exList").innerHTML=Object.keys(EX).filter(k=>{if(EX[k].lib)return false;const s=String(SKMAP[k]).replace(/_m$/,"");if(seen[s])return false;return seen[s]=1}).map(k=>'<div data-k="'+k+'"><svg class="sk exsk" data-k="'+k+'" viewBox="0 0 200 110">'+skSvg(k,"s")+'</svg><b>'+EX[k].n.replace(/ – .*/,"")+'</b><small>Erklärung ›</small></div>').join("");
   $("exList").querySelectorAll("div[data-k]").forEach(el=>el.onclick=()=>showDetail(el.dataset.k))}
 const li=a=>a.map(x=>'<li>'+x+'</li>').join("");
 let exdLoop=0;
-function exTimes(k){const fam=SKMAP[k],out=[];["A","B","K"].forEach(w=>{const s=W[w].s,hit=[];s.forEach((x,i)=>{if(SKMAP[x[0]]===fam)hit.push({sec:x[1],rest:i<s.length-1?x[2]:0,side:/[LR]$/.test(x[0])})});if(!hit.length)return;
+const poseFam=k=>String(SKMAP[k]||"").replace(/_m$/,"");
+function exTimes(k){const fam=poseFam(k),out=[];["A","B","K"].forEach(w=>{const s=W[w].s,hit=[];s.forEach((x,i)=>{if(poseFam(x[0])===fam)hit.push({sec:x[1],rest:i<s.length-1?x[2]:0,side:/[LR]$/.test(x[0])})});if(!hit.length)return;
   const side=hit[0].side,n=side?hit.length/2:hit.length,secs=[...new Set(hit.map(x=>x.sec))].join("/"),rs=[...new Set(hit.map(x=>x.rest).filter(r=>r>0))];
   out.push("<li><b>"+W[w].t+":</b> "+(n>1?n+" × ":"")+secs+" s"+(side?" pro Seite":"")+(rs.length?" · danach "+rs.join(" bzw. ")+" s Pause":" · letzte Übung, danach Schluss")+"</li>")});
   return out.length?'<h4>Dauer im Workout</h4><ul>'+out.join("")+'</ul><p class="note" style="font-size:13px">Leichte Variante: kürzer halten, länger Pause. Extra-Sekunden kommen obendrauf.</p>':""}
-function showDetail(k){const I=INFO[SKMAP[k]],e=EX[k];if(!I)return;
-  $("exdBody").innerHTML='<h2>'+e.n.replace(/ – .*/,"")+'</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px"><div><svg class="sk" id="exdSk" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">schräg</div></div><div><svg class="sk" id="exdSk2" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">von der Seite</div></div></div><div class="note" style="text-align:center">grün = rechter Arm/rechtes Bein · blasser = hinten · Nase = Blickrichtung</div>'+
-   '<div class="key">💡 '+I.key+'</div>'+exTimes(k)+'<h4>So geht\'s</h4><ol>'+li(I.so)+'</ol><h4>Darauf kommt es an</h4><ul>'+li(I.wi)+'</ul><h4>Typische Fehler</h4><ul>'+li(I.fe)+'</ul>'+(I.lv?'<h4>Varianten</h4><p class="note" style="font-size:14px">'+I.lv+'</p>':'');
+function showDetail(k){const e=EX[k];if(!e)return;let I=INFO[poseFam(k)];
+  // 13.12.2026: Workout-/Rekord-Übungen haben eigene Texte – nicht die Erklärung der Halte-Übung mit gleicher Figur zeigen
+  if(e.lib){if(!UBA[k]&&window.spInfo&&spInfo(k))return;I={own:1,key:"",so:[String(e.c||"").replace(/^So geht's:\s*/,"")],wi:[],fe:[]}}
+  if(!I)return;
+  const P0=POSE[SKMAP[k]],one=!UBA[k]&&P0&&(P0.fr||P0.top),l2=UBA[k]&&/^(ubpj|ubst|bb4|bb6)$/.test(k)?"von vorne":"von der Seite";
+  $("exdBody").innerHTML='<h2>'+e.n.replace(/ – .*/,"")+'</h2><div style="display:grid;grid-template-columns:'+(one?'1fr':'1fr 1fr')+';gap:6px"><div><svg class="sk" id="exdSk" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">'+(one?(P0.top?"von oben":"von vorne"):"schräg")+'</div></div>'+(one?'':'<div><svg class="sk" id="exdSk2" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">'+l2+'</div></div>')+'</div><div class="note" style="text-align:center">grün = rechter Arm/rechtes Bein · blasser = hinten · Nase = Blickrichtung</div>'+
+   (I.key?'<div class="key">💡 '+I.key+'</div>':'')+(I.own?'':exTimes(k))+'<h4>So geht\'s</h4>'+(I.so.length>1?'<ol>'+li(I.so)+'</ol>':'<p>'+I.so[0]+'</p>')+(I.wi.length?'<h4>Darauf kommt es an</h4><ul>'+li(I.wi)+'</ul>':'')+(I.fe.length?'<h4>Typische Fehler</h4><ul>'+li(I.fe)+'</ul>':'')+(I.lv?'<h4>Varianten</h4><p class="note" style="font-size:14px">'+I.lv+'</p>':'');
   $("exd").style.display="block";$("exd").scrollTop=0;
   cancelAnimationFrame(exdLoop);const P=POSE[SKMAP[k]],t0=performance.now();
   const f=now=>{if($("exd").style.display==="none")return;const x=loopX(now-t0);$("exdSk").innerHTML=UBA[k]?ubFrame(k,now):skDraw(P,lerpP(P.s,P.e,x),x>.99);if($("exdSk2"))$("exdSk2").innerHTML=UBA[k]&&window.ubFrameSide?ubFrameSide(k,now):P?(window.skDrawOld||skDraw)(P,lerpP(P.s,P.e,x),x>.99):"";exdLoop=requestAnimationFrame(f)};exdLoop=requestAnimationFrame(f)}
@@ -1170,8 +1189,9 @@ $("bSingle").onclick=()=>{renderPick();$("pick").style.display="block";$("pick")
 function loopX(t){const ms=t%4000;let x;if(ms<800)x=ms/800;else if(ms<2800)x=1;else if(ms<3600)x=1-(ms-2800)/800;else x=0;return x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2}
 let exLoop=0;
 function animExList(){cancelAnimationFrame(exLoop);const t0=performance.now();const els=[...document.querySelectorAll(".exsk")];
-  const f=now=>{if($("help").style.display==="none")return;const x=loopX(now-t0);
-    els.forEach(el=>{const P=POSE[SKMAP[el.dataset.k]];el.innerHTML=skDraw(P,lerpP(P.s,P.e,x),x>.99)});
+  let last=-1e9;const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+  const f=now=>{if($("help").style.display==="none")return;if(now-last>=50){last=now;const x=loopX(now-t0);
+    els.forEach(el=>{if(!vis(el))return;const P=POSE[SKMAP[el.dataset.k]];el.innerHTML=skDraw(P,lerpP(P.s,P.e,x),x>.99)})}
     exLoop=requestAnimationFrame(f)};exLoop=requestAnimationFrame(f)}
 function showHelp(){renderExList();$("help").style.display="block";animExList();$("help").scrollTop=0}
 $("bHelp").onclick=showHelp;$("helpX").onclick=$("helpX2").onclick=()=>{$("help").style.display="none";lsSet("helpSeen",1)};
@@ -1184,14 +1204,16 @@ function txtOf(k){return typeof k==="string"?(TXT[k]||""):(k.t||"")}
 function estSec(keys){return keys.reduce((a,k)=>a+txtOf(k).length/(13*rate)+.35,0)}
 function introKeys(k,ex){const C=k==="C",X=k==="X",nm=(state.name||"").trim(),ch=W[k]&&W[k].chair,tw=W[k]&&W[k].towel;
   if(X)return ["single","n_"+ex,"c_"+ex];
+  // 13.12.2026: wer das Intro schon 3× übersprungen hat, bekommt nur noch die erste Übung angesagt
+  if(ls("introSkip",0)>=3&&!(C&&curChal&&curChal.id[0]==="e"))return [{t:(ch?"Stuhl bereit? ":"")+(tw?"Handtuch bereit? ":"")+"Los geht's mit:",k:["ready"]},"n_"+ex,"c_"+ex];
   if(C&&curChal&&curChal.id[0]==="e")return [{t:"Hallo"+(nm?" "+nm:"")+"! Willkommen zur Dauer-Challenge für Gestörte. Zwei Minuten Plank. Einfach so. Weil du es kannst. Mach dich bereit:",k:["hiC","ready"]},"n_"+ex,"c_"+ex];
-  return [{t:"Hallo"+(nm?" "+nm:"")+"! Willkommen zu "+(C?"deiner heutigen Challenge":"deinem Workout"+(W[k]?", "+W[k].t:""))+"."+(ch?" Du brauchst einen stabilen Stuhl oder Hocker.":"")+(tw?" Leg dir ein Handtuch bereit, etwa einen Meter lang.":"")+(easy&&isPlan(k)?" Du trainierst heute die leichte Variante.":"")+" Wenn du möchtest, kannst du dich vorher ein wenig lockern oder warm machen. Dann drück kurz auf Pause. Sonst mach dich bereit für die erste Übung:",k:[C?"hiC":"hi"].concat(ch?["chair"]:[],["ready"])},"n_"+ex,"c_"+ex];
+  return [{t:"Hallo"+(nm?" "+nm:"")+"! Willkommen zu "+(C?"deiner heutigen Challenge":"deinem Workout"+(W[k]?", "+W[k].t:""))+"."+(ch?" Du brauchst einen stabilen Stuhl oder Hocker.":"")+(tw?" Leg dir ein Handtuch bereit, etwa einen Meter lang.":"")+(easy&&isPlan(k)?" Du trainierst heute die leichte Variante.":"")+" Mach dich bereit für die erste Übung:",k:[C?"hiC":"hi"].concat(ch?["chair"]:[],["ready"])},"n_"+ex,"c_"+ex];
 }
 const STOPMAX={t:"x".repeat(26)};
 function restKeys(st,stop){return [stop,"next","n_"+st.ex].concat(st.cue?["c_"+st.ex]:[])}
 function fitSpeech(s,from){
   for(let i=from||0;i<s.length;i++){const st=s[i];
-    if(st.type==="prep"){st.sec=Math.max(15,Math.ceil(estSec(introKeys(curW,st.ex))+4.5));continue}
+    if(st.type==="prep"){st.sec=Math.max(10,Math.ceil(estSec(introKeys(curW,st.ex))+3.5));continue}
     if(st.type!=="rest")continue;
     if(W[curW]&&W[curW].tight&&st.sec<15){st.cue=false;continue} // 20 s an / 10 s Pause: Pausen nicht verlängern
     if(st.cue===undefined)st.cue=st.sec>=15&&!(i>0&&s[i-1].ex===st.ex);
@@ -1243,6 +1265,10 @@ function finSid(it){const pp=String(it).split("|"),sid=pp[0];return api("finish"
   else{warnSync(res.err==="zu schnell"?"⚠️ Server: Workout war zu kurz und zählt nicht.":res.err==="abgelaufen"?"⚠️ Server: Workout-Sitzung abgelaufen, zählt nicht.":"⚠️ Server: "+res.err);api("me",{token}).then(m=>{if(m.ok)applyServer(m)}).catch(()=>{})}})
   .catch(()=>{const l=pendL();if(!l.includes(it)){l.push(it);lsSet("pend",l)}setSync("⚠️ offline – Workout wird nachgereicht")})}
 function runPend(){if(!token)return;pendL().forEach(finSid)}
+window.addEventListener("online",()=>setTimeout(runPend,1500));
+// 13.12.2026: nach längerer Pause erst den Stand vom Server holen (sonst überschreibt ein alter Tab neuere Daten)
+let hidAt=0;document.addEventListener("visibilitychange",async()=>{if(document.visibilityState==="hidden"){hidAt=Date.now();return}
+  if(!token||running||!hidAt||Date.now()-hidAt<120000)return;hidAt=0;try{const r=await api("me",{token});if(r&&r.ok){applyServer(r);loadRank()}}catch(e){}if(pendL().length)runPend()});
 // Extra-Sekunden dieses Workouts (Workout-Plus + gemerkte Übungs-Plus + Plus in der Pause) – zählt bei Punktgleichheit, nur auf "Normal"
 const xsOf=ez=>ez?0:(steps||[]).reduce((a,st)=>a+(st.type==="work"?Math.max(0,(st.xb||0)+(st.adj||0)+(st.xa||0)):0),0);
 const xsSum=(ch,st0)=>{const x=(ch&&ch.xs)||{},a=st0&&st0>CH_START?st0:CH_START;return Object.keys(x).filter(k=>k>=a&&k<=CH_END).reduce((s,k)=>s+(+x[k]||0),0)};
@@ -1269,9 +1295,9 @@ function enter(){
   const e=EX[st.ex];
   $("run").className=st.type;$("bSkip").style.display=st.type==="prep"&&st.sec>8?"block":"none";
   $("phase").textContent=st.type==="work"?"JETZT":st.type==="rest"?"PAUSE":"GLEICH GEHT'S LOS";
-  $("ex").textContent=e.n+(st.type==="work"&&W[curW]&&W[curW].reps?" · "+W[curW].reps+" Wdh.":"");if(st.type==="work"){if(typeof UBA!=="undefined"&&UBA[st.ex])ubRun($("runSk"),st.ex,()=>steps[idx]!==st||!running);else animSk(st.ex,"s","e",900)}else if(st.type==="rest"&&idx>0&&steps[idx-1].type==="work"&&!(typeof UBA!=="undefined"&&UBA[steps[idx-1].ex])){const pk=steps[idx-1].ex,me=st;animSk(pk,"e","s",700,()=>setTimeout(()=>{if(steps[idx]===me)demoLoop(me)},500))}else demoLoop(st);$("cue").textContent=e.c;
+  $("ex").textContent=e.n+(st.type==="work"&&W[curW]&&W[curW].reps?(e.hold?" · halten":" · "+W[curW].reps+" Wdh."):"");if(st.type==="work"){if(typeof UBA!=="undefined"&&UBA[st.ex])ubRun($("runSk"),st.ex,()=>steps[idx]!==st||!running);else animSk(st.ex,"s","e",900)}else if(st.type==="rest"&&idx>0&&steps[idx-1].type==="work"&&!(typeof UBA!=="undefined"&&UBA[steps[idx-1].ex])){const pk=steps[idx-1].ex,me=st;animSk(pk,"e","s",700,()=>setTimeout(()=>{if(steps[idx]===me)demoLoop(me)},500))}else demoLoop(st);$("cue").textContent=e.c;
   const works=steps.filter(x=>x.type==="work").length,done=steps.slice(0,idx).filter(x=>x.type==="work").length;
-  $("prog").textContent="Übung "+Math.min(done+(st.type==="work"?1:0),works)+" von "+works;
+  $("prog").textContent=(st.type==="prep"?"Gleich: 1":"Übung "+Math.min(done+(st.type==="work"?1:0),works))+" von "+works;
   const nx=steps.slice(idx+1).find(x=>x.type==="work");
   $("next").textContent=st.type==="work"?(nx?"Danach: "+EX[nx.ex].n:"Letzte Übung!"):"";
   if(st.type==="work")musWant=musFor(st);
@@ -1365,7 +1391,7 @@ function finish(){
   try{if(wl)wl.release()}catch(e){}
   const c0=compute(),p0=c0.pts,ez=easy&&isPlan(curW)?1:0;
   try{if(W[curW]&&W[curW].xw&&window.xwCount)xwCount(W[curW].xw)}catch(e){}
-  const r=(curW==="X"?{txt:W.X.dt||"🎯 Einzelübung – zählt nicht für Punkte."}:noPts?{txt:curW==="S"&&!spSun()?"🧩 Eigenes Workout geschafft – zählt nicht für Punkte, macht aber stark. 💪":curW==="S"&&spTotal()<SP_MIN?"🧩 Kurzes Wunsch-Workout – unter 6 Min. zählt es nicht für den Sonntagspunkt. Stark war es trotzdem.":"📡 Ohne Verbindung trainiert – zählt nicht für Punkte. Stark war es trotzdem."}:curW==="C"?chalDone():markDay(curW))||{};
+  const r=(curW==="X"?{txt:W.X.dt||"🎯 Einzelübung – zählt nicht für Punkte."}:noPts?{txt:curW==="S"&&!spSun()?"🧩 Eigenes Workout geschafft – zählt nicht für Punkte, macht aber stark. 💪":curW==="S"&&spTotal()<SP_MIN?"🧩 Kurzes Wunsch-Workout – unter 6 Min zählt es nicht für den Sonntagspunkt. Stark war es trotzdem.":"📡 Ohne Verbindung trainiert – zählt nicht für Punkte. Stark war es trotzdem."}:curW==="C"?chalDone():markDay(curW))||{};
   setTimeout(()=>syncFinish(ez),300);
   const st=compute(),gain=st.pts-p0,gs=(gain>=0?"+":"")+gain+(Math.abs(gain)===1?" Punkt":" Punkte");
   easy=0;
@@ -1378,11 +1404,11 @@ function finish(){
   else txt="Probelauf – ab "+MYS().split("-").reverse().join(".")+" zählen die Punkte.";
   if(st.cb.c>c0.cb.c)txt+="<br>🔁 <b>Comeback-Mission geschafft: +3 zurück!</b> (in den Punkten schon drin)";
   else if(st.cb.on&&(r.kind==="today"||r.kind==="nach"))txt+="<br>🔁 Comeback-Mission: <b>"+st.cb.n+" von 3</b> – dranbleiben, dann gibt's +3 zurück.";
-  txt+="<br>Punktestand: <b>"+st.pts+"</b> · Serie: <b>"+flame(st.streak)+"</b>"+(st.streak<3?" (ab 3 in Folge gibt’s 🔥)":"");
+  txt+="<br>Punktestand: <b>"+st.pts+"</b> · Serie: <b>"+flame(st.streak)+"</b>";
   voice.push(V("pr",pk("pr_")));
   if(r.egg)voice.push({t:"Neues Abzeichen: "+r.egg.t+"!",k:["ms"]});
   if(r.neu&&r.neu.length){voice.push("ms");
-    $("doneMs").innerHTML=r.neu.map(m=>'<div class="banner good" style="font-size:16px">'+m.ic+' <b>Meilenstein: '+m.n+'</b><br>'+m.r+'</div>').join("");
+    $("doneMs").innerHTML='<details class="banner good" style="font-size:15px"><summary>🏅 <b>'+(r.neu.length===1?'Neuer Meilenstein: '+r.neu[0].n:r.neu.length+' neue Meilensteine')+'</b></summary>'+r.neu.map(m=>'<div style="margin-top:6px">'+m.ic+' <b>'+m.n+'</b> – '+m.r.replace(/^(Lob|Belohnung):\s*/,"")+'</div>').join("")+'</details>';
   }else $("doneMs").innerHTML="";
   say(voice,true);
   if(curW==="C"&&curChal){const c=curChal;txt+='<br><a class="undo" id="bUndo">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>';setTimeout(()=>{const u=$("bUndo");if(u)u.onclick=()=>undoChal(c)},0)}
@@ -1404,7 +1430,7 @@ function spSteps(){const s=[];spSel.forEach((it,i)=>{const last=i===spSel.length
   const xs=spExs(it.id);xs.forEach((x,j)=>s.push([x,it.sec,j<xs.length-1?10:(last?0:20)]))});return s}
 function spTotal(){let t=25;spSteps().forEach(x=>t+=x[1]+x[2]);return t}
 const spSun=()=>isRest(todayK());
-function spOpen(){SP_MAX=spSun()?10:15;spSel=spSel.filter(x=>x&&SP_ITEMS.some(i=>i[0]===x.id)).slice(0,SP_MAX);$("spH").textContent=spSun()?"🧩 Dein Sonntags-Workout":"🧩 Eigenes Workout";$("spSub").textContent=spSun()?"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Für den Sonntagspunkt (+1) mind. 6 Min. Die 🔥-Serie reißt sonntags nie.":"1 bis 15 Übungen antippen – Halten, Wiederholungen, Cardio oder Dehnen, in deiner Reihenfolge. Zeit pro Übung: auf ⏱ tippen. Nur für dich, zählt nicht für Punkte.";spRender();$("spick").style.display="block";$("spick").scrollTop=0}
+function spOpen(){SP_MAX=spSun()?10:15;spSel=spSel.filter(x=>x&&SP_ITEMS.some(i=>i[0]===x.id)).slice(0,SP_MAX);$("spH").textContent=spSun()?"🧩 Dein Sonntags-Workout":"🧩 Eigenes Workout";$("spSub").textContent=spSun()?"Bis zu 10 Übungen antippen – in der Reihenfolge, wie du sie machen willst. Zeit pro Übung: auf ⏱ tippen. Für den Sonntagspunkt (+1) mind. 6 Min Die 🔥-Serie reißt sonntags nie.":"1 bis 15 Übungen antippen – Halten, Wiederholungen, Cardio oder Dehnen, in deiner Reihenfolge. Zeit pro Übung: auf ⏱ tippen. Nur für dich, zählt nicht für Punkte.";spRender();$("spick").style.display="block";$("spick").scrollTop=0}
 function spRender(){
   $("spList").innerHTML=SP_ITEMS.map(([id])=>{const n=spSel.findIndex(x=>x.id===id),it=spSel[n],x=spExs(id)[0];
     const need=/^(dips|x_dipsr|x_bss|x_bssh)$/.test(x)?" 🪑":x==="x_rdl"?" 🍺":["trow","curl","tpull"].includes(x)?" 🧺":"";
@@ -1416,13 +1442,13 @@ function spRender(){
     else{const n=spSel.findIndex(x=>x.id===id);if(n>=0)spSel.splice(n,1);else if(spSel.length>=SP_MAX){ask("Maximal "+SP_MAX+" Übungen – tippe erst eine gewählte an, um sie zu entfernen.",()=>{},null,"Okay","Schließen");return}else spSel.push({id,sec:spDef(id)})}
     lsSet("spSel",spSel);spRender()});
   const tot=spTotal(),n=spSel.length,ok=tot>=SP_MIN;
-  $("spGoT").textContent=n?"▶ Start · "+n+(n===1?" Übung":" Übungen")+" · ca. "+Math.max(1,ok?Math.round(tot/60):Math.floor(tot/60))+" Min.":"Übungen auswählen";
-  $("spGoS").textContent=!n?"0 von "+SP_MAX+" gewählt":!spSun()?n+" von "+SP_MAX+" · zählt nicht für Punkte":ok?(n+" von "+SP_MAX+" · zählt für den Sonntagspunkt"):"Noch zu kurz für den Punkt (mind. 6 Min.) – mehr Übungen oder Zeit ↻ antippen. Starten geht trotzdem.";
+  $("spGoT").textContent=n?"▶ Start · "+n+(n===1?" Übung":" Übungen")+" · ca. "+Math.max(1,ok?Math.round(tot/60):Math.floor(tot/60))+" Min":"Übungen auswählen";
+  $("spGoS").textContent=!n?"0 von "+SP_MAX+" gewählt":!spSun()?n+" von "+SP_MAX+" · zählt nicht für Punkte":ok?(n+" von "+SP_MAX+" · zählt für den Sonntagspunkt"):"Noch zu kurz für den Punkt (mind. 6 Min) – mehr Übungen oder Zeit ↻ antippen. Starten geht trotzdem.";
   $("spGo").className="wbtn today"+(n&&!ok&&spSun()?" ch":"")}
 $("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();moreOpen()};
 // 12.12.2026: nach dem Tagesworkout – freiwillig weitertrainieren: Upper Body, Zufall, eigenes Workout, Rekorde
 let moreN=null;
-function moreOpen(n){moreN=n||null;const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mBB").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb8")?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
+function moreOpen(n){moreN=n||null;if(typeof XW!=="undefined")document.querySelectorAll("#more [data-xw]").forEach(s=>{const w=XW.find(x=>x.id===s.dataset.xw);if(w&&!/Min$/.test(s.textContent))s.textContent+=" · "+Math.max(1,Math.round(xwSec(w)/60))+" Min"});const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mBB").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb8")?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
 const moreClose=()=>{$("more").style.display="none"};
 $("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreClose()};
 $("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
@@ -1465,7 +1491,6 @@ function pvSet(o,n){lsSet(pvKey(n),o);if(!n||String(n).trim().toLowerCase()===St
 function num(v){v=String(v||"").replace(",",".").trim();const x=parseFloat(v);return isFinite(x)&&x>0?Math.round(x*10)/10:null}
 function pvFromForm(px,n){const o=pvGet(n);o.sex=$(px+"Sex").value;["H","W0","Wz","B0"].forEach(k=>{o[k.toLowerCase()]=num($(px+k).value)});
   if($(px+"P0"))o.p0=num($(px+"P0").value);if(!o.d0&&(o.w0||o.b0||o.h||o.p0))o.d0=todayK();o.log=o.log||[];pvSet(o,n);return o}
-function pvHash(){try{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^pv_/.test(k))o[k]=ls(k,null)}if(!Object.keys(o).length)return"";return"&p="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))))}catch(e){return""}}
 const f1=x=>x==null?"–":String(x).replace(".",",");
 function pvDiff(a,b,u,goodDown){if(a==null||b==null)return"";const d=Math.round((b-a)*10)/10;if(!d)return' <span class="note">(±0)</span>';const good=goodDown?d<0:d>0;return' <b style="color:var(--'+(good?"acc":"warn")+')">('+(d>0?"+":"−")+f1(Math.abs(d))+" "+u+")</b>"}
 // Plank Start/Bestwert aus Fitness-Test (rek.js) bzw. Rekorden – keine manuelle Eingabe mehr nötig
@@ -1550,7 +1575,7 @@ function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CYF//DE","BEGIN:VEVENT","UID:cyf-"+Date.now()+"@cyf","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+ds+"T"+hh+mm+"00","DTEND:"+ds+"T"+et+"00",rr,"SUMMARY:CYF Workout","DESCRIPTION:Zeit fürs Workout: "+link,"URL:"+link,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:CYF Workout","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   if(/iPad|iPhone|iPod/.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="cyf-erinnerung.ics";document.body.appendChild(a);a.click();a.remove()}
-$("bSkip").onclick=()=>{if(!running||!steps[idx]||steps[idx].type!=="prep")return;remain=Math.min(remain,5);$("bSkip").style.display="none";say(["n_"+steps[idx].ex],true);if(paused)unpause();render();saveRun()};
+$("bSkip").onclick=()=>{if(!running||!steps[idx]||steps[idx].type!=="prep")return;lsSet("introSkip",ls("introSkip",0)+1);remain=Math.min(remain,5);$("bSkip").style.display="none";say(["n_"+steps[idx].ex],true);if(paused)unpause();render();saveRun()};
 
 
 // ---------- Eigene Musik (6.12.2026): Playlist in Spotify & Co. – App-Musik aus, Stimme optional, Piepen immer ----------
@@ -1582,14 +1607,14 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=17"></script>
-<script src="ub3d.js?v=9"></script>
+<script src="rek.js?v=18"></script>
+<script src="ub3d.js?v=10"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
-<script src="neu.js?v=2"></script>
-<script src="adj.js?v=2"></script>
-<script src="soc.js?v=22"></script>
+<script src="neu.js?v=3"></script>
+<script src="adj.js?v=3"></script>
+<script src="soc.js?v=23"></script>
 </body>
 </html>

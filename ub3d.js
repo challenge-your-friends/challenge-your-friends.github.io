@@ -30,9 +30,6 @@ const LG={low:[.42,.12,.86,.15],tuck:[.24,.42,.16,.14],high:[.34,.36,.62,.74],mi
 function SB(l,r,zl,zr){l=LG[l]||l;r=LG[r]||r;zl=zl||[.11,.09];zr=zr||[-.11,-.09];return {hd:V(-.44,.62,0),nk:V(-.36,.53,0),sL:V(-.34,.48,.2),sR:V(-.34,.48,-.2),
   eL:V(-.47,.24,.25),eR:V(-.47,.24,-.25),hL:V(-.58,0,.26),hR:V(-.58,0,-.26),gL:V(-.5,0,.27),gR:V(-.5,0,-.27),
   pv:V(0,.1,0),pL:V(0,.1,.11),pR:V(0,.1,-.11),kL:V(l[0],l[1],zl[0]),fL:V(l[2],l[3],zl[1]),kR:V(r[0],r[1],zr[0]),fR:V(r[2],r[3],zr[1])}}
-function pike(lo){const sy=lo?.24:.5;return {hd:V(lo?.63:.56,lo?.09:.36,0),nk:V(.48,sy+.02,0),sL:V(.42,sy,.2),sR:V(.42,sy,-.2),
-  gL:V(.68,0,.24),gR:V(.68,0,-.24),eL:V(lo?.38:.5,lo?.27:.25,lo?.33:.22),eR:V(lo?.38:.5,lo?.27:.25,-(lo?.33:.22)),hL:V(.58,0,.24),hR:V(.58,0,-.24),
-  pv:V(-.08,lo?.78:.86,0),pL:V(-.08,lo?.78:.86,.12),pR:V(-.08,lo?.78:.86,-.12),kL:V(-.38,.42,.12),kR:V(-.38,.42,-.12),fL:V(-.7,0,.12),fR:V(-.7,0,-.12)}}
 // Abläufe: [Pose, Dauer in Schlägen, Anteil der Bewegung (Rest = halten)]
 const SEQ={
  pj:()=>{const A=hi({fz:.07}),B=hi({fz:.5,py:.04});return [[A,1,.35],[B,1,.35]]},
@@ -64,7 +61,8 @@ const SEQ={
  pw:()=>{const F=fore(),H=hi(),hl=half("R"),hr=half("L");return [[F,1,.7],[hl,1,.7],[H,1,.7],[hr,1,.7]]}
 };
 const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
-function poseAt(id,ms){const S=SEQ[id]();const tot=S.reduce((a,x)=>a+x[1],0)*BEAT;let t=ms%tot,i=0;while(t>S[i][1]*BEAT){t-=S[i][1]*BEAT;i++}
+const SQC={};// Abläufe nur einmal berechnen
+function poseAt(id,ms){const S=SQC[id]||(SQC[id]=SEQ[id]());const tot=S.reduce((a,x)=>a+x[1],0)*BEAT;let t=ms%tot,i=0;while(t>S[i][1]*BEAT){t-=S[i][1]*BEAT;i++}
   const prev=S[(i+S.length-1)%S.length][0],cur=S[i][0],mv=S[i][2],x=Math.min(1,t/(S[i][1]*BEAT*mv));const e=ease(x),o={};
   for(const k in cur)o[k]=prev[k].map((v,j)=>v+(cur[k][j]-v)*e);return o}
 // Kamera: schräg von vorne-links, leicht von oben
@@ -87,13 +85,17 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
   const hd=P.hd;h+='<circle cx="'+hd[0].toFixed(1)+'" cy="'+hd[1].toFixed(1)+'" r="8" fill="currentColor" stroke="none"/>';
   return '<g fill="none" stroke-linecap="round" stroke-linejoin="round">'+h+'</g>'}
 ["b1","b2","b3","b4","b5","b6","b7","b8"].forEach(id=>CAMS[id]=[.55,.32,70,118,80]);
-["lk","lb","ld","lw","lp","lx","lf1","lf2","lf3","lr","lc"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
+["lk","ld","lw","lx","lf1","lf2","lf3","lr","lc"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
 const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
 // zweite Ansicht (von der Seite) für die Übungsdetails
-window.ubFrameSide=(k,ms)=>{CAM=[0,.12,64,104,84];const s=draw(poseAt(MAP[k],ms||0));CAM=null;return s};
+// Übungen mit seitlicher Bewegung: zweite Ansicht von vorne statt von der Seite
+const SIDE={bb4:[1.57,.35,62,104,72],bb6:[1.57,.35,62,104,72],ubpj:[-1.57,.6,62,100,74],ubst:[-1.57,.6,62,100,74]};window.ubSide=(k,c)=>{SIDE[k]=c};
+window.ubFrameSide=(k,ms)=>{CAM=SIDE[k]||[0,.12,64,104,84];const s=draw(poseAt(MAP[k],ms||0));CAM=null;return s};
 // Läuft im Takt (nutzt skAnim der App, damit jeder Wechsel die Animation sauber stoppt)
 window.ubRun=(el,k,stopIf)=>{cancelAnimationFrame(skAnim);const f=now=>{if(stopIf&&stopIf())return;el.innerHTML=ubFrame(k,now);skAnim=requestAnimationFrame(f)};skAnim=requestAnimationFrame(f)};
-let allR=0;window.ubAll=(sel,stopIf)=>{cancelAnimationFrame(allR);const f=now=>{if(stopIf())return;document.querySelectorAll(sel).forEach(el=>{el.innerHTML=ubFrame(el.dataset.ub,now)});allR=requestAnimationFrame(f)};allR=requestAnimationFrame(f)};
+// 13.12.2026: nur sichtbare Figuren, höchstens 20 Bilder/s
+const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.width>0};
+let allR=0;window.ubAll=(sel,stopIf)=>{cancelAnimationFrame(allR);let last=-1e9,first=true;const f=now=>{if(stopIf())return;if(now-last>=50){last=now;document.querySelectorAll(sel).forEach(el=>{if(first||vis(el))el.innerHTML=ubFrame(el.dataset.ub,now)});first=false}allR=requestAnimationFrame(f)};allR=requestAnimationFrame(f)};
 })();

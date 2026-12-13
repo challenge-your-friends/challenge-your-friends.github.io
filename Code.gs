@@ -82,7 +82,9 @@ function finish_(d, start0, s, t, easy) {
 }
 const HEAD = ['name','nameKey','pinHash','salt','token','email','start','data','created','updated'];
 
+let SH_ = null; // pro Ausführung nur einmal öffnen
 function sheet_() {
+  if (SH_) return SH_;
   const p = PropertiesService.getScriptProperties();
   let id = p.getProperty('SHEET_ID');
   let ss;
@@ -93,6 +95,7 @@ function sheet_() {
   }
   let sh = ss.getSheetByName('Users');
   if (!sh) { sh = ss.getSheets()[0]; sh.setName('Users'); sh.getRange(1,1,1,HEAD.length).setValues([HEAD]); sh.setFrozenRows(1); }
+  SH_ = sh;
   return sh;
 }
 
@@ -119,25 +122,25 @@ function today_() { return Utilities.formatDate(new Date(), 'Europe/Berlin', 'yy
 // Server-Auslastung pro Tag zählen: busy = Anfrage abgelehnt, slow = über 8 s gewartet (1.12.2026)
 function stat_(k, a) { try { const p = PropertiesService.getScriptProperties(), key = k + '_' + today_(), o = JSON.parse(p.getProperty(key) || '{"n":0,"t":[]}');
   o.n++; o.t = o.t.concat(Utilities.formatDate(new Date(), 'Europe/Berlin', 'HH:mm') + ' ' + (a || '')).slice(-15); p.setProperty(key, JSON.stringify(o)); } catch (e) {} }
+// Text, der in eine Tabellenzelle geschrieben wird, nie als Formel speichern (=, +, -, @ am Anfang)
+function safe_(s) { s = String(s == null ? '' : s); return /^[=+\-@]/.test(s) ? '\u200b' + s : s; }
 function validEmail_(e) { return !e || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
 
 function doGet() { return out_({ ok: true, app: 'workout-coach' }); }
-// Im Editor ausführen: wie oft hat sich eine alte App-Version gemeldet?
-function alteVersion() { const p = PropertiesService.getScriptProperties(); Logger.log('Anfragen alter Versionen: ' + (p.getProperty('oldHits') || 0) + ' · zuletzt: ' + (p.getProperty('oldLast') || '–')); }
-function alteVersionReset() { const p = PropertiesService.getScriptProperties(); p.deleteProperty('oldHits'); p.deleteProperty('oldLast'); }
 
 function doPost(e) {
   // Ranking nur lesen – braucht keine Sperre (sonst hängt das Ranking, wenn gerade ein anderer Vorgang läuft)
   let q0 = {}; try { q0 = JSON.parse(e.postData.contents || '{}'); } catch (x) {}
   // Alte App-Versionen (ohne av) ab 1.12.2026 0 Uhr sperren – vorher nur mitzählen
-  if (!q0.av) { try { const pp = PropertiesService.getScriptProperties(); pp.setProperty('oldHits', String((+pp.getProperty('oldHits') || 0) + 1)); pp.setProperty('oldLast', new Date().toISOString() + ' ' + (q0.a || '')); } catch (x) {}
-    if (new Date() >= new Date('2026-12-01T00:00:00+01:00')) return out_({ ok: false, err: 'update', msg: 'Diese App-Version ist veraltet. Bitte neu laden oder die neue App öffnen: ' + APP_LINK }); }
+  if (!q0.av) return out_({ ok: false, err: 'update', msg: 'Diese App-Version ist veraltet. Bitte neu laden oder die neue App öffnen: ' + APP_LINK });
   // Schnellweg für Online-Status & Anfeuern (ohne die ganze Tabelle zu lesen)
   if (q0.a === 'ping' || q0.a === 'cheer') {
     const c0 = CacheService.getScriptCache(), m0 = q0.token ? c0.get('tk_' + q0.token) : null;
     // 1.12.2026: ohne globale Sperre – Ping/Anfeuern nutzen nur den Cache und blockieren so keine Workouts mehr
     if (m0 && c0.get('allk')) return out_(live_(JSON.parse(m0), q0));
   }
+  // 13.12.2026: Ranking-Liste 20 s zwischenspeichern (jede schreibende Aktion löscht den Zwischenspeicher)
+  if (q0.a === 'list') { const lc = CacheService.getScriptCache().get('lst'); if (lc) return ContentService.createTextOutput(lc).setMimeType(ContentService.MimeType.JSON); }
   const lock = LockService.getScriptLock(), lw0 = Date.now();
   if (q0.a !== 'list' && !(q0.a === 'chat' && q0.do === 'sync') && !lock.tryLock(25000)) { stat_('busy', q0.a); return out_({ ok: false, err: 'Server gerade beschäftigt – bitte gleich nochmal versuchen' }); }
   if (Date.now() - lw0 > 8000) stat_('slow', q0.a);
@@ -145,7 +148,7 @@ function doPost(e) {
     const q = JSON.parse(e.postData.contents || '{}');
     const { sh, rows } = rows_();
     const byToken = t => rows.find(r => t && r.o.token === t);
-    const key = String(q.name || '').trim().toLowerCase();
+    const key = String(q.name || '').trim().slice(0, 20).toLowerCase();
     CacheService.getScriptCache().put('allk', JSON.stringify(rows.map(r => r.o.nameKey)), 21600);
     if (q.a === 'ping' || q.a === 'cheer') {
       const r = byToken(q.token);
@@ -160,6 +163,7 @@ function doPost(e) {
       const pin = String(q.pin || '');
       const email = String(q.email || '').trim().slice(0, 100);
       if (name.length < 2) return out_({ ok: false, err: 'Benutzername zu kurz' });
+      if (/^[=+\-@]/.test(name)) return out_({ ok: false, err: 'Benutzername darf nicht mit = + - @ beginnen' });
       if (!/^\d{4}$/.test(pin)) return out_({ ok: false, err: 'PIN muss 4 Ziffern haben' });
       if (!validEmail_(email)) return out_({ ok: false, err: 'E-Mail ungültig' });
       if (rows.some(r => r.o.nameKey === key)) return out_({ ok: false, err: 'Benutzername ist schon vergeben' });
@@ -167,12 +171,15 @@ function doPost(e) {
       const t = today_();
       const start = t < '2026-11-23' ? '2026-11-23' : t;
       const data = JSON.stringify({ days: {}, ms: [], ch: {} });
-      sh.appendRow([name, key, hash_(pin, salt), salt, token, email, start, data, new Date(), new Date()]);
+      sh.appendRow([name, key, hash_(pin, salt), salt, token, safe_(email), start, data, new Date(), new Date()]);
       return out_({ ok: true, token, name, email, start, data: JSON.parse(data) });
     }
     if (q.a === 'login') {
+      const cc = CacheService.getScriptCache(), fk = 'pf_' + key, fails = +(cc.get(fk) || 0);
+      if (fails >= 5) return out_({ ok: false, err: 'Zu viele falsche Versuche – bitte in 15 Minuten nochmal' });
       const r = rows.find(x => x.o.nameKey === key);
-      if (!r || hash_(String(q.pin || ''), r.o.salt) !== r.o.pinHash) return out_({ ok: false, err: 'Name oder PIN falsch' });
+      if (!r || hash_(String(q.pin || ''), r.o.salt) !== r.o.pinHash) { cc.put(fk, String(fails + 1), 900); return out_({ ok: false, err: 'Name oder PIN falsch' }); }
+      cc.remove(fk);
       return out_({ ok: true, v: 2, token: r.o.token, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o) });
     }
     if (q.a === 'me') {
@@ -189,13 +196,14 @@ function doPost(e) {
       if (Array.isArray(d.ms)) cur.ms = d.ms.slice(0, 60).map(x => String(x).slice(0, 10));
       if (typeof d.bx === 'number' && isFinite(d.bx)) cur.bx = Math.max(0, Math.min(30, Math.round(d.bx)));
       if (d.g === 'w' || d.g === 'm') cur.g = d.g; // Wertung: Frauen bekommen auf "Leicht" die vollen Punkte
+      // 13.12.2026: Ansage/Pause nur löschen, wenn das Handy es ausdrücklich schickt (null) – ein alter Tab löscht sonst fremde Änderungen
       if (cd.msg && cd.msg.t) cur.ch.msg = { p: 0, t: String(cd.msg.t).slice(0, 140), ts: String(cd.msg.ts || new Date().toISOString()).slice(0, 30) };
-      else delete cur.ch.msg;
+      else if (cd.msg === null) delete cur.ch.msg;
       // Krank / Pause: Liste [Start, Ende] (Ende leer = läuft noch)
       const okD = v => /^\d{4}-\d\d-\d\d$/.test(String(v || ''));
       if (Array.isArray(cd.pz)) cur.ch.pz = cd.pz.filter(z => Array.isArray(z) && okD(z[0])).slice(-10).map(z => [String(z[0]), okD(z[1]) ? String(z[1]) : '']);
-      else delete cur.ch.pz;
-      Object.keys(cd).forEach(k => { const v = cd[k]; if (k !== 'msg' && v && v.failed && v.at === t) cur.ch[k] = { p: 0, n: String((cur.ch[k] || {}).n || v.n || '').slice(0, 40), at: t, failed: true }; });
+      else if (cd.pz === null) delete cur.ch.pz;
+      Object.keys(cd).forEach(k => { const v = cd[k]; if (/^(d|w|wd|m|e):/.test(k) && v && v.failed && v.at === t) cur.ch[k] = { p: 0, n: String((cur.ch[k] || {}).n || v.n || '').slice(0, 40), at: t, failed: true }; });
       // Rekorde & Fitness-Test (freiwillig, keine Punkte) – nur Zahlen übernehmen
       const n_ = x => Math.max(0, Math.min(99999, Math.round(+x || 0))), d_ = x => String(x || '').slice(0, 10);
       if (cd.rec && typeof cd.rec === 'object') { const o = {}; Object.keys(cd.rec).slice(0, 80).forEach(k => { const v = cd.rec[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !v) return;
@@ -261,7 +269,7 @@ function doPost(e) {
       if (!r) return out_({ ok: false, err: 'auth' });
       const email = String(q.email || '').trim().slice(0, 100);
       if (!validEmail_(email)) return out_({ ok: false, err: 'E-Mail ungültig' });
-      sh.getRange(r.row, HEAD.indexOf('email') + 1).setValue(email);
+      sh.getRange(r.row, HEAD.indexOf('email') + 1).setValue(safe_(email));
       // Mails pro Tag: 0 = keine, 1 = nur 18 Uhr (falls offen), 2 = 7 + 18 Uhr (Standard)
       const mp = Number(q.mp);
       if (mp === 0 || mp === 1 || mp === 2) {
@@ -271,10 +279,12 @@ function doPost(e) {
       return out_({ ok: true, email, mp: (mp === 0 || mp === 1) ? mp : 2 });
     }
     if (q.a === 'list') {
-      return out_({ ok: true, users: rows.map(r => {
+      const lo = ({ ok: true, users: rows.map(r => {
         let d = {}; try { d = JSON.parse(r.o.data || '{}'); } catch (e) {}
         return { name: r.o.name, start: dstr_(r.o.start), days: d.days || {}, ch: d.ch || {}, bx: +d.bx || 0, g: d.g || '' };
-      }), rx: rxList_(rows), du: duelList_() });
+      }), rx: rxList_(rows), du: duelList_() }), js = JSON.stringify(lo);
+      if (js.length < 95000) try { CacheService.getScriptCache().put('lst', js, 20); } catch (x) {}
+      return ContentService.createTextOutput(js).setMimeType(ContentService.MimeType.JSON);
     }
     if (q.a === 'react') {
       const r = byToken(q.token);
@@ -300,6 +310,7 @@ function doPost(e) {
   } catch (err) {
     return out_({ ok: false, err: String(err) });
   } finally {
+    if (!/^(list|me|ping|cheer)$/.test(q0.a || '') && !(q0.a === 'chat' && q0.do === 'sync')) try { CacheService.getScriptCache().remove('lst'); } catch (x) {}
     lock.releaseLock();
   }
 }
@@ -320,7 +331,7 @@ function compute_(o, tt) {
   if (tt >= CH_START && start < CH_START) start = CH_START;
   let pts = 0, streak = 0, total = 0, weekRun = 0, owed = false, cbWk = '';
   for (let k = start; k <= t; k = addDays_(k, 1)) {
-    const d = days[k], rest = dow_(k) === 0, past = k < t;
+    const d = days[k], rest = dow_(k) === 0, past = k < t || tt > CH_END;
     let st = 'open';
     if (d && d.done) { total++; const ez = d.e && data.g !== 'w' ? 1 : 0; pts += rest ? 1 : (d.at === k) ? (3 - ez) * (xmas_(k) ? 2 : 1) : 1 - ez; st = 'done'; if (!rest) { streak++; weekRun++; if (owed && streak >= 3) { owed = false; const wk = weekKey_(k); if (wk !== cbWk) { cbWk = wk; pts += 3; } } } }
     else if (rest) st = 'rest';
@@ -367,8 +378,9 @@ function list_(a, max) { return a.slice(0, max).join(', ') + (a.length > max ? '
 function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
-  // gleiche Punkte = gleicher Platz (wie in der App)
-  const pl = 1 + act.filter(x => x.pts > me.pts).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
+  // 13.12.2026: bei gleichen Punkten entscheiden die Extra-Sekunden (wie in der App)
+  const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.xs || 0) > (x.xs || 0));
+  const pl = 1 + act.filter(x => ah(x, me)).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
   return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
     (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
 }
@@ -388,13 +400,13 @@ function extraTxt_(me, t) {
 // Ab 2.12.: Wer seit dem 1.12. kein einziges Workout gemacht hat, ist nicht dabei und bekommt keine Mails mehr (am 1.12. noch alle).
 function outM_(me, t) { return !!me.G.kick || (t > CH_START && !!me.G.never && (me.row.o.start || '') < CH_START); } // neu ab 1.12. Angemeldete bekommen weiter Mails
 function dailyReminder() {
+  try { duelSettleDaily(); } catch (e) {}
   const t = today_();
   const dow = dow_(t);
   if (dow === 0 || t > CH_END) return; // Sonntag Ruhetag / Challenge vorbei
   const y = addDays_(t, -1);
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
-  const medal = ['🥇', '🥈', '🥉'];
   rank.forEach(me => {
     const o = me.row.o;
     if (!o.email || me.mp < 1 || !o.start || t < o.start || me.done || me.G.pz || outM_(me, t)) return;
@@ -524,7 +536,7 @@ function duSheet_() {
 function duRows_(s) {
   const now = Date.now();
   return s.getDataRange().getValues().slice(1).map((r, i) => {
-    const o = { row: i + 2 }; DU_H.forEach((h, j) => o[h] = r[j]);
+    const o = { row: i + 2 }; DU_H.forEach((h, j) => o[h] = r[j]); o.st0 = o.status;
     o.ms = o.zeit instanceof Date ? o.zeit.getTime() : (Date.parse(o.zeit) || 0);
     if (o.status === 'open' && now - o.ms > 864e5) o.status = 'expired';
     // Neuer Ablauf (1.12.2026): Anfrage 'req' (24 Std. zum Annehmen), dann 'go' – beide machen die Übung blind, 24 Std. ab Annahme
@@ -543,8 +555,17 @@ function duPoint_(sh, rows, key, id, t, n) {
   sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
   sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
 }
+// 13.12.2026: „Gegner nicht angetreten“ fest speichern und den Extrapunkt vergeben (lief vorher nur in der Anzeige)
+function duSettle_(s, D, sh, rows) {
+  const t0 = today_(), t = t0 > CH_END ? CH_END : t0; D.filter(x => x.st0 === 'go' && x.status === 'done' && x.noshow).forEach(x => {
+    duSet_(s, x, { status: 'done', sieger: x.sieger, fertig: new Date() });
+    if (+x.extra) { const w = x.sieger === x.vonName ? x.von : x.an; duPoint_(sh, rows, w, x.id, t, 'Duell-Extrapunkt (' + x.exName + ', nicht angetreten)'); }
+    x.st0 = 'done'; });
+}
+function duelSettleDaily() { const lk = LockService.getScriptLock(); if (!lk.tryLock(20000)) return; try { const { sh, rows } = rows_(), s = duSheet_(); duSettle_(s, duRows_(s), sh, rows); } finally { lk.releaseLock(); } }
 function duel_(r, rows, sh, q) {
   const t = today_(), s = duSheet_(), D = duRows_(s), me = r.o, mk = me.nameKey;
+  duSettle_(s, D, sh, rows);
   const pair = (x, a, b) => (x.von === a && x.an === b) || (x.von === b && x.an === a);
   if (q.do === 'new') {
     const to = String(q.to || '').trim().toLowerCase(), o = rows.find(x => x.o.nameKey === to);
@@ -556,7 +577,7 @@ function duel_(r, rows, sh, q) {
       s.appendRow([sid, new Date(), mk, me.name, to, o.o.name, 'ssp', 'Schere-Stein-Papier', 'ssp', 0, '', 'ssp', '', 0, 'w' + weekKey_(t), '', '', q.h, 1]);
       return { ok: true, id: sid, tie: false };
     }
-    const ex = String(q.ex || '').slice(0, 20), exn = String(q.exn || '').slice(0, 40), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h';
+    const ex = String(q.ex || '').slice(0, 20), exn = safe_(String(q.exn || '').slice(0, 40)), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h';
     if (!/^[a-z0-9]+$/.test(ex)) return { ok: false, err: 'Ungültige Übung' };
     if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
     if (D.filter(x => /^(open|req|go)$/.test(x.status) && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
@@ -665,7 +686,7 @@ function chat_(r, rows, q) {
       inc: mine.filter(x => x.st === 'pending' && x.von !== mk).map(x => nm[x.k] || x.k),
       out: mine.filter(x => x.st === 'pending' && x.von === mk).map(x => nm[x.k] || x.k),
       bl: blk.map(k => nm[k] || k), adm: mk === ADMIN_KEY,
-      m: M.map(x => ({ id: String(x.id), z: x.zeit instanceof Date ? x.zeit.getTime() : Date.parse(x.zeit) || 0, von: String(x.vonName), an: x.an === '*' ? '*' : (nm[x.an] || String(x.an)), t: String(x.text) })) };
+      m: M.map(x => ({ id: String(x.id), z: x.zeit instanceof Date ? x.zeit.getTime() : Date.parse(x.zeit) || 0, von: String(x.vonName), an: x.an === '*' ? '*' : (nm[x.an] || String(x.an)), t: String(x.text).replace(/^\u200b/, '') })) };
   }
   if (q.do === 'send') {
     const t = String(q.t || '').replace(/\s+$/, '').slice(0, 500); if (!t.trim()) return { ok: false, err: 'Leere Nachricht' };
@@ -675,7 +696,7 @@ function chat_(r, rows, q) {
     if (n >= 15) return { ok: false, err: 'Kurz durchatmen – zu viele Nachrichten in einer Minute' };
     c.put(rk, String(n + 1), 60);
     const id = Utilities.getUuid().slice(0, 10);
-    shX_('Nachrichten', MSG_H).appendRow([id, new Date(), mk, me.name, an, t, '']); cvBump_();
+    shX_('Nachrichten', MSG_H).appendRow([id, new Date(), mk, me.name, an, safe_(t), '']); cvBump_();
     return { ok: true, id: id };
   }
   if (q.do === 'del' || q.do === 'report') {
@@ -755,7 +776,7 @@ function feedback_(o, q) {
   const ss = sheet_().getParent();
   let fs = ss.getSheetByName('Feedback');
   if (!fs) { fs = ss.insertSheet('Feedback'); fs.appendRow(['Zeit', 'Name', 'E-Mail', 'Art', 'Text', 'Note (1–5)', 'Workouts geschafft', 'Umfang', 'Zu schwer', 'Zu leicht', 'App/Anmerkungen']); fs.setFrozenRows(1); }
-  fs.appendRow([new Date(), o.name, o.email || '', FB_KIND[kind], text, sv ? sv.note || '' : '', sv ? sv.geschafft : '', sv ? sv.umfang : '', sv ? sv.schwer.join(', ') : '', sv ? sv.leicht.join(', ') : '', sv ? sv.app : '']);
+  fs.appendRow([new Date(), o.name, safe_(o.email || ''), FB_KIND[kind], safe_(text), sv ? sv.note || '' : '', safe_(sv ? sv.geschafft : ''), safe_(sv ? sv.umfang : ''), safe_(sv ? sv.schwer.join(', ') : ''), safe_(sv ? sv.leicht.join(', ') : ''), safe_(sv ? sv.app : '')]);
   let body = FB_KIND[kind] + ' von ' + o.name + (o.email ? ' (' + o.email + ')' : ' (keine E-Mail hinterlegt)') + '\n\n';
   if (sv) body += 'Note für die App: ' + (sv.note ? '⭐'.repeat(sv.note) + ' (' + sv.note + '/5)' : '–') + '\nWorkouts geschafft: ' + (sv.geschafft || '–') + '\nUmfang: ' + (sv.umfang || '–') +
     '\nZu schwer: ' + (sv.schwer.join(', ') || '–') + '\nZu leicht: ' + (sv.leicht.join(', ') || '–') + '\nApp / Anmerkungen: ' + (sv.app || '–') + '\n\n';
@@ -767,59 +788,8 @@ function feedback_(o, q) {
   return { ok: true };
 }
 
-// Einmalige Info an alle: neue Adresse der App, Verknüpfung neu anlegen
-const NEW_LINK = 'https://challenge-your-friends.github.io/';
-function linkNotice() {
-  const { rows } = rows_();
-  rows.forEach(r => {
-    const o = r.o; if (!o.email || !o.name) return;
-    const body = 'Hey ' + o.name + ',\n\nkleine Korrektur: Deine Verknüpfung zeigt noch auf die alte Adresse. CYF läuft ab sofort hier:\n👉 ' + NEW_LINK + (o.token ? '#t=' + o.token : '') + '\n\n' +
-      'Damit bist du direkt angemeldet (falls nicht: Name + PIN wie bisher). Danach:\n' +
-      '1. Android/Chrome: Menü ⋮ → „Zum Startbildschirm hinzufügen“. iPhone/Safari: Teilen → „Zum Home-Bildschirm“.\n' +
-      '2. Die alte Verknüpfung löschen.\nDeine Punkte und dein Konto bleiben erhalten.\n\n' +
-      'Kurze Bitte: Sag mir, ob du über den Link reinkommst – einfach auf diese Mail antworten oder in der App unter „Mehr“ → „💬 Feedback & Fragen“.\n\n' +
-      'Und: Mach diese Woche bitte 1–2 Test-Workouts. So sehen wir vor dem Start am 1.12., ob die Intensität für alle passt: zu schwer, zu leicht oder genau richtig? Auch das gern per Feedback.\n\n' +
-      'Ab 1.12. zählt\'s – zieh durch! 💪\nMax';
-    MailApp.sendEmail({ to: o.email, subject: '📲 CYF: Bitte neuen Link nutzen – und 1–2 Test-Workouts diese Woche', body: body, name: 'CYF Challenge' });
-  });
-  archiveCopies_();
-}
 // einmalig: alte Kopien der letzten 14 Tage aufräumen
 function aufraeumen() { archiveCopies_(14); }
-// Umzug vorgezogen: Mail jetzt senden und den geplanten Termin am 30.11. entfernen
-function umzugJetzt() {
-  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'linkNotice').forEach(t => ScriptApp.deleteTrigger(t));
-  linkNotice();
-}
-// einmal im Editor ausführen: plant linkNotice für Mo 30.11.2026, 9 Uhr
-function planLinkNotice() {
-  ScriptApp.newTrigger('linkNotice').timeBased().at(new Date('2026-11-30T09:00:00+01:00')).create();
-}
-
-// Start-Mail an alle (Mo 30.11.2026, 12 Uhr) – kurz und knackig. Wer Mails abgeschaltet hat (0), bekommt keine.
-function startMail() {
-  const t = today_();
-  const { rows } = rows_();
-  ranking_(rows, t).forEach(me => {
-    const o = me.row.o; if (!o.email || !o.name || me.mp === 0) return;
-    const body = 'Hey ' + o.name + ',\n\nmorgen startet die CYF Challenge – alle bei 0 Punkten. 💪\n\n' +
-      '✅ Mo–Sa jeden Tag ein Workout (7–12 Min.) = +3\n' +
-      '❌ Verpasst = −3\n' +
-      '↺ Nachholen am nächsten Tag oder am Sonntag: aus −3 wird +1\n' +
-      '⚡ Challenges = Extra-Punkte\n\n' +
-      '🏆 Platz 1: Wanderpokal + 20 € Gutschein Getränke Spitthoff\n🥈 Kiste nach Wahl · 🥉 Sixpack\n\n' +
-      'Neu: Duelle, Chat und Ausdauer-Rekorde – im Ranking auf einen Namen tippen.\n\n' +
-      '👉 ' + APP_LINK + (o.token ? '#t=' + o.token : '') + '\nAlle Details in der App unter „❓“.\n\nZieh durch!\nMax';
-    MailApp.sendEmail({ to: o.email, subject: '🏁 Morgen geht\'s los: CYF Challenge ab 1.12.', body: body, name: 'CYF Challenge' });
-  });
-  archiveCopies_();
-}
-// einmal im Editor ausführen: plant startMail für Mo 30.11.2026, 12 Uhr
-function planStartMail() {
-  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'startMail').forEach(x => ScriptApp.deleteTrigger(x));
-  ScriptApp.newTrigger('startMail').timeBased().at(new Date('2026-11-30T12:00:00+01:00')).create();
-}
-
 // ---------- Tagesbericht für Max, täglich 23:30 (1.12.2026) ----------
 function tagesberichtText_(t) {
   t = t || today_(); const { rows } = rows_(), P = PropertiesService.getScriptProperties(), props = P.getProperties();
