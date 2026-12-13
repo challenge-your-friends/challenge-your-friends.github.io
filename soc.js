@@ -498,8 +498,8 @@ function chPop(){const me=state.name;if(!me)return;chBadge();
   if(chFirst){chFirst=false;const n=chUnreadAll();if(n)toast("💬 "+n+" neue Nachricht"+(n>1?"en":"")+" im Chat")}}
 function chOpenTab(c){const b=document.querySelector('#menu .tabs button[data-t="chat"]');if(c!==undefined)chConv=c;if(b)b.click()}
 function openPtsHist(n){const S=userByName(n);if(!S)return;const el=duOverlay();
-  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1></h1><button class="chip" id="duX">✕</button></div><p class="sub" style="margin:2px 0 10px">Punkte-Verlauf – woher jeder Punkt kommt</p>'+ptsHistHtml(S)+'</div>';
-  el.querySelector("h1").textContent=n;$("duX").onclick=duClose;el.style.display="block";el.scrollTop=0}
+  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1></h1><button class="chip" id="duX">✕</button></div><p class="sub" style="margin:2px 0 10px">Punkte-Verlauf – woher jeder Punkt kommt</p>'+(n===state.name?shelfHtml(n):'')+ptsHistHtml(S)+'</div>';
+  el.querySelector("h1").textContent=n;$("duX").onclick=duClose;el.style.display="block";el.scrollTop=0;shelfShine()}
 function openProfile(name){if(!token){showLogin();return}const PS=ptState(name),el=duOverlay(),fr=CHAT.fr.includes(name),inc=CHAT.inc.includes(name),out=CHAT.out.includes(name),bl=CHAT.bl.includes(name),on=ONL[name];
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="pfN"></h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:4px 0 14px" id="pfS"></p><p class="note" style="margin:-8px 0 14px" id="pfW"></p>'
    +'<button class="wbtn" id="pfP" style="text-align:center"><b style="margin:0">📊 Punkte-Verlauf</b><span>Woher die Punkte kommen – Tag für Tag</span></button>'
@@ -510,8 +510,9 @@ function openProfile(name){if(!token){showLogin();return}const PS=ptState(name),
      :inc?'<button class="wbtn" id="pfA" style="text-align:center;border:1px solid var(--acc)"><b style="margin:0">🤝 Freundschaft annehmen</b><span>Möchte mit dir befreundet sein</span></button>'
      :out?'<button class="wbtn" style="text-align:center;opacity:.6"><b style="margin:0">⏳ Anfrage gesendet</b><span>Wartet auf Bestätigung</span></button>'
      :'<button class="wbtn" id="pfF" style="text-align:center"><b style="margin:0">➕ Freund hinzufügen</b><span>Danach könnt ihr euch schreiben</span></button>')
-   +'<button class="chip" id="pfG" style="margin-top:10px">💬 Zum Gruppenchat „Alle“</button>'+(fr?' <button class="chip" id="pfR" style="margin-top:10px">Freundschaft beenden</button>':'')+(!bl?' <button class="chip" id="pfB" style="margin-top:10px">🚫 Blockieren</button>':'')+'</div>';
+   +'<button class="chip" id="pfG" style="margin-top:10px">💬 Zum Gruppenchat „Alle“</button>'+(fr?' <button class="chip" id="pfR" style="margin-top:10px">Freundschaft beenden</button>':'')+(!bl?' <button class="chip" id="pfB" style="margin-top:10px">🚫 Blockieren</button>':'')+shelfHtml(name)+'</div>';
   $("pfN").textContent=name;{const w=duWins()[name]||{},ks=Object.keys(w);$("pfW").textContent=ks.length?"🏅 Duell-Siege: "+ks.map(k=>(k==="ssp"?"✂️ Schere-Stein-Papier":(duX(k)||{}).n||k)+" ×"+w[k]).join(" · "):"";if(!ks.length)$("pfW").remove()}const r=RK.find(x=>x.name===name);$("pfS").textContent=(r?r.pl+". Platz · "+r.pts+" Punkte":"")+(on?(r?" · ":"")+(on==="run"?"🏋️ trainiert gerade":"🟢 online"):"")+(fr?" · 🤝 Freunde":"");
+  shelfShine();
   $("duX").onclick=duClose;$("pfD").onclick=()=>{duClose();openDuel(name)};$("pfP").onclick=()=>openPtsHist(name);$("pfG").onclick=()=>{duClose();chOpenTab("*")};
   const b=(id,f)=>{const x=$(id);if(x)x.onclick=f};
   b("pfC",()=>{duClose();chOpenTab(name)});b("pfF",()=>{duClose();chAct({do:"req",who:name},r=>toast(r.st==="ok"?"🤝 Ihr seid jetzt Freunde":"➕ Anfrage an "+name+" gesendet"))});
@@ -565,4 +566,24 @@ setTimeout(chatSync,3000);
 {const _rm=renderMenu;renderMenu=function(){_rm.apply(this,arguments);try{renderWho();renderExtra();paintOnline()}catch(e){console.error(e)}};
  const _rr=renderRank;renderRank=function(){_rr.apply(this,arguments);try{trackRank();renderWho();renderExtra();renderRx();paintOnline();renderDuels()}catch(e){console.error(e)}}}
 try{renderMenu()}catch(e){}
+// ---------- 13.12.2026: Trophäenzimmer im Profil – Pokal Platz 1–3, Medaille ab Platz 4 ----------
+// Vergeben wird automatisch, sobald eine Monats-Challenge vorbei ist (Endstand wie in der App: Punkte, dann Extra-Sekunden)
+const TROPHY_M=[{m:"Dezember 2026",end:CH_END}];
+function trophyRank(end){const list=(typeof ALLU!=="undefined"?ALLU:[]).filter(u=>grpInfo(u,end).in);
+  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {name:u.name,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),hard:c.hard||0,streak:c.streak||0}})
+    .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak);
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});return rows}
+const tNow=()=>window.__tNow||todayK();// __tNow nur für Tests
+function trophiesOf(name){const t=tNow(),out=[];TROPHY_M.forEach(c=>{if(t<=c.end)return;const r=trophyRank(c.end).find(x=>x.name===name);if(r)out.push({pl:r.pl,m:c.m})});return out}
+function shelfHtml(name){if(!window.trophySvg)return "";const T=trophiesOf(name),next=TROPHY_M.find(c=>tNow()<=c.end);
+  const items=T.map(x=>trophySvg(x.pl,x.m,name));
+  let h='<h3 style="margin:18px 0 8px">🏆 Trophäenzimmer</h3>';
+  if(!items.length)h+='<div class="tshelf"><div class="tghost">'+(next?'🏆 Der erste Pokal wird nach der Challenge '+next.m+' vergeben.':'Noch keine Trophäen.')+'</div></div><div class="tboard"></div>';
+  for(let i=0;i<items.length;i+=3)h+='<div class="tshelf">'+items.slice(i,i+3).join("")+'</div><div class="tboard"></div>';
+  return '<div id="tRoom">'+h+'</div>'}
+function shelfShine(){const s=document.querySelectorAll("#tRoom .shine"),el=s[s.length-1];if(!el||!el.animate)return;
+  el.animate([{opacity:0,transform:"translateX(0px) skewX(-18deg)"},{opacity:1,offset:.25},{opacity:0,transform:"translateX(190px) skewX(-18deg)"}],{duration:1200,delay:400,easing:"ease-out"})}
+window.openProfile=openProfile;window.openPtsHist=openPtsHist;window.trophyRank=trophyRank;window.duClose=duClose;window.TROPHY_M=TROPHY_M;
+css.textContent+=".tshelf{display:flex;justify-content:space-around;align-items:flex-end;min-height:60px;padding:10px 4px 0;background:linear-gradient(#1a1d23,#15171c);border-radius:10px 10px 0 0}.tshelf .trophy{width:31%;max-width:120px;filter:drop-shadow(0 4px 6px #0009)}.tboard{height:13px;background:linear-gradient(#6b4a2f,#3e2a1a);border-radius:2px;box-shadow:0 6px 10px #0008;margin-bottom:16px}.tghost{color:var(--mut);font-size:14px;padding:12px;text-align:center}";
+
 })();
