@@ -200,7 +200,7 @@ select.txt{appearance:auto}
   <div style="text-align:center;margin-top:10px"><button class="chip" id="bMus">🎵 Eigene Musik</button>
   </div>
   <div style="display:flex;gap:8px"><button id="bSkip" class="easyb" style="display:none;color:var(--fg);flex:1">⏭ Intro überspringen</button>
-  <button id="bEasy" class="easyb" style="flex:1">🪶 Leichter (−1)</button></div>
+  <button id="bEasy" class="easyb" style="flex:1">🪶 Leichter (−1)</button><button id="bPz5" class="easyb" style="display:none;flex:1;color:var(--fg)">⏸ +5 s Pause</button></div>
 </div>
 
 <div id="done">
@@ -599,7 +599,7 @@ const MS=[
 function checkMs(st){const neu=[];MS.forEach(m=>{if(m.t(st)&&!state.ms.includes(m.id)){state.ms.push(m.id);neu.push(m)}});return neu}
 
 // ---------- Kalender & Menü ----------
-let calM=new Date();calM.setDate(1);let calFull=false;
+let calM=new Date();calM.setDate(1);let calFull=true;
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function renderMenu(){
   const st=compute(),t=todayK(),y=addDays(t,-1);
@@ -1283,7 +1283,7 @@ async function start(k,np){if(jsvOn()){ask("🗓️ <b>Erst kurz das Dezember-Fe
   curW=k;noPts=!!np;RUN_D=todayK();RUN_T=Date.now();
   const p=unlockAudio();
   steps=build(k);idx=0;usedL={};sidV=undefined;sidP=(needNet&&!np)?beginSess(k):null;if(sidP){const my=sidP;my.then(sid=>{if(sidP===my){sidV=sid;saveRun()}if(sidP===my&&running&&sid==="")offMid(k)})}
-  $("bEasy").style.display=isPlan(k)&&!easy?"block":"none";$("bPause").textContent="Pause";$("bStop").textContent=k==="C"?"❌ Nicht geschafft":"Stopp";running=true;paused=false;
+  $("bEasy").style.display=isPlan(k)&&!easy?"block":"none";pz5=0;setTimeout(pz5Paint,0);$("bPause").textContent="Pause";$("bStop").textContent=k==="C"?"❌ Nicht geschafft":"Stopp";running=true;paused=false;
   $("menu").style.display="none";$("done").style.display="none";$("run").style.display="block";
   lock();
   await p;
@@ -1355,7 +1355,7 @@ async function resumeRun(r){curW=r.k;steps=r.steps;idx=r.idx;easy=r.easy||0;noPt
   if(r.chal){curChal=r.chal;W.C={t:r.chal.n,s:chalSteps(r.chal)}}
   sidV=r.sid;sidP=r.sid?Promise.resolve(r.sid):null;if(!r.sid&&r.net&&r.sid!==null)noPts=true;
   const p=unlockAudio();
-  $("bEasy").style.display=isPlan(curW)&&!easy?"block":"none";$("bStop").textContent=curW==="C"?"❌ Nicht geschafft":"Stopp";
+  $("bEasy").style.display=isPlan(curW)&&!easy?"block":"none";pz5Paint();$("bStop").textContent=curW==="C"?"❌ Nicht geschafft":"Stopp";
   running=true;paused=true;$("bPause").textContent="Weiter ▶";
   $("menu").style.display="none";$("done").style.display="none";$("run").style.display="block";
   backGuard();lock();await p;
@@ -1575,6 +1575,9 @@ function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//CYF//DE","BEGIN:VEVENT","UID:cyf-"+Date.now()+"@cyf","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+ds+"T"+hh+mm+"00","DTEND:"+ds+"T"+et+"00",rr,"SUMMARY:CYF Workout","DESCRIPTION:Zeit fürs Workout: "+link,"URL:"+link,"BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:CYF Workout","TRIGGER:PT0M","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   if(/iPad|iPhone|iPod/.test(navigator.userAgent)){location.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(ics);return}
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));a.download="cyf-erinnerung.ics";document.body.appendChild(a);a.click();a.remove()}
+// 13.12.2026 (Max): fertige Workouts – kurze Pausen um 5 s verlängern, höchstens 2×; jedes Workout startet wieder mit der Originalzeit
+let pz5=0;function pz5Paint(){const b=$("bPz5");if(!b)return;const on=running&&W[curW]&&W[curW].xw&&pz5<2;b.style.display=on?"block":"none";b.textContent="⏸ +5 s Pause"+(pz5?" ("+pz5+"/2)":"")}
+$("bPz5").onclick=()=>{if(!running||pz5>=2)return;pz5++;steps.forEach((st,i)=>{if(i>=idx&&st.type==="rest"&&st.sec<30){st.sec+=5;if(i===idx){remain+=5;total+=5}}});toast("Pausen jetzt +"+pz5*5+" s");pz5Paint();render();saveRun()};
 $("bSkip").onclick=()=>{if(!running||!steps[idx]||steps[idx].type!=="prep")return;lsSet("introSkip",ls("introSkip",0)+1);remain=Math.min(remain,5);$("bSkip").style.display="none";say(["n_"+steps[idx].ex],true);if(paused)unpause();render();saveRun()};
 
 
