@@ -208,8 +208,11 @@ function askHealth(){if(ls("hOk",0))return;
 setTimeout(askHealth,2500);
 
 // ---------- Datenschutz & Kontakt ----------
-const LEGAL='<h2>Wer steckt dahinter?</h2><p>CYF – Challenge Your Friends ist ein privates, nicht kommerzielles Projekt von <b>Max Spitthoff</b> („Machermax“) für Freunde und Bekannte. Keine Werbung, kein Verkauf, kein Tracking.</p>'
- +'<p><b>Kontakt:</b> in der App unter „Mehr“ → „💬 Feedback &amp; Fragen“ oder direkt bei Max.</p>'
+const LEGAL='<h2>Impressum</h2><p>Angaben gemäß § 5 DDG</p><p><b>Max Spitthoff</b><br>CYF – Challenge Your Friends<br>Dreihausener Weg 41<br>59757 Arnsberg<br>Deutschland</p>'
+ +'<p>Telefon: <a href="tel:+491606038233" style="color:inherit">0160 6038233</a><br>E-Mail: <a href="mailto:m.spitthoff@gmail.com" style="color:inherit">m.spitthoff@gmail.com</a></p>'
+ +'<p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE336475146</p>'
+ +'<p>Die App ist kostenlos. Kein Verkauf, kein Tracking.</p>'
+ +'<h2>Datenschutz</h2><p>Verantwortlich ist Max Spitthoff, Anschrift und Kontakt siehe Impressum.</p>'
  +'<h2>Was wird gespeichert?</h2><ul><li><b>Benutzername</b> und <b>PIN</b> (die PIN nur verschlüsselt als Prüfwert, nicht lesbar)</li><li><b>E-Mail-Adresse</b> – nur wenn du sie einträgst, nur für Erinnerungen und Antworten auf dein Feedback</li><li><b>Trainingsdaten:</b> erledigte Tage, Challenges, Rekorde, Fitness-Test, Meilensteine, Extra-Sekunden</li><li><b>Angabe Frau/Mann</b> – nur für die faire Wertung</li><li><b>Krank / Pause</b> – nur ob und seit wann, kein Grund</li><li><b>Feedback und Umfragen</b>, die du abschickst</li></ul>'
  +'<h2>Was sehen die anderen?</h2><p>Alle Teilnehmenden sehen deinen Benutzernamen, Punkte, Serie, erledigte Tage, Challenges, Rekorde und ob du gerade pausierst. Die Rangliste ist nicht durch ein Passwort geschützt – wähl deshalb einen Benutzernamen, mit dem du dich wohlfühlst. Deine E-Mail-Adresse sieht nur Max als Betreiber, deine PIN niemand.</p>'
  +'<h2>Was ist privat?</h2><p>Alles unter „🔒 Meine Werte“ (Gewicht, Größe, Bauchumfang) sieht kein anderer Teilnehmer. Es wird mit deinen Trainingsdaten gesichert (Google-Tabelle des Betreibers), damit es beim Handywechsel nicht verloren geht. Deine Einstellungen bleiben nur auf dem Handy.</p>'
@@ -219,13 +222,13 @@ const LEGAL='<h2>Wer steckt dahinter?</h2><p>CYF – Challenge Your Friends ist 
  +'<h2>Warum und wie lange?</h2><p>Grundlage ist deine Einwilligung bei der Registrierung (Art. 6 Abs. 1 a DSGVO). Die Daten bleiben gespeichert, solange du mitmachst. Du kannst jederzeit widerrufen: Dann wird dein Konto mit allen Daten gelöscht.</p>'
  +'<h2>Deine Rechte</h2><p>Auskunft, Berichtigung, Löschung, Einschränkung und Widerruf – einfach bei Max melden. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren.</p>'
  +'<h2>Gesundheit</h2><p>CYF ersetzt keine ärztliche Beratung. Training auf eigene Verantwortung; bei Vorerkrankungen vorher ärztlich abklären, bei Schmerzen oder Schwindel aufhören.</p>'
- +'<p class="note" style="margin-top:14px">Stand: 28.11.2026</p>';
+ +'<p class="note" style="margin-top:14px">Stand: 15.12.2026</p>';
 function openLegal(){let el=$("legal");if(!el){el=document.createElement("div");el.id="legal";document.body.appendChild(el);
-  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>📄 Datenschutz &amp; Kontakt</h1><button class="chip" id="legalX">Schließen ✕</button></div>'+LEGAL+'<button class="wbtn" id="legalX2" style="text-align:center;margin-top:16px"><b style="margin:0">Schließen</b></button></div>';
+  el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>📄 Impressum &amp; Datenschutz</h1><button class="chip" id="legalX">Schließen ✕</button></div>'+LEGAL+'<button class="wbtn" id="legalX2" style="text-align:center;margin-top:16px"><b style="margin:0">Schließen</b></button></div>';
   $("legalX").onclick=$("legalX2").onclick=()=>{el.style.display="none"}}
   el.style.display="block";el.scrollTop=0;if(typeof backGuard==="function")backGuard()}
 {const acc=$("bAcc");if(acc){const b=document.createElement("button");b.className="wbtn";b.id="bLegal";b.style.cssText="text-align:center;padding:12px";
-  b.innerHTML='<b style="font-size:16px;margin:0">📄 Datenschutz &amp; Kontakt</b><span>Was gespeichert wird, wer es sieht, wie du löschen lässt</span>';acc.insertAdjacentElement("afterend",b);b.onclick=openLegal}
+  b.innerHTML='<b style="font-size:16px;margin:0">📄 Impressum &amp; Datenschutz</b><span>Wer dahintersteckt, was gespeichert wird, wie du löschen lässt</span>';acc.insertAdjacentElement("afterend",b);b.onclick=openLegal}
  if($("lgLegal"))$("lgLegal").onclick=openLegal}
 
 // Startseite: Gruppenkasten unter den großen Knopf (vor Rekorde)
