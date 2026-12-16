@@ -120,6 +120,9 @@ select.txt{appearance:auto}
 #menu>.tabs button{background:transparent;padding:6px 2px;font-size:12px;border-radius:8px}
 #menu>.tabs button.on{background:transparent;color:var(--acc)}
 .chip.on{background:#3ddc8422;color:var(--acc);border-color:var(--acc)}
+.fx-pillbox{position:relative;isolation:isolate}
+.fx-pill{position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fx-pill,#3ddc84);clip-path:inset(0 100% 0 0 round 10px)}
+#menu>.tabs{--fx-pill:rgba(61,220,132,.15)}#menu>.tabs button{transition:color .2s}#login .tabs{background:var(--card);border-radius:12px;padding:4px}#login .tabs button,#login .tabs button.on{background:transparent;transition:color .2s}
 </style>
 </head>
 <body>
@@ -1620,5 +1623,30 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="adj.js?v=3"></script>
 <script src="trophy.js?v=1"></script>
 <script src="soc.js?v=25"></script>
+<script>
+(function(){
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const FX=window.FX={};
+FX.pill=function(box,sel,o){
+o=o||{};box.classList.add('fx-pillbox');
+const p=document.createElement('span');p.className='fx-pill';p.setAttribute('aria-hidden','true');box.appendChild(p);
+let cur=null,an=null;
+const ins=(l,r,tp,bt)=>'inset('+tp+'px '+r+'px '+bt+'px '+l+'px round '+(o.r||10)+'px)';
+const place=jump=>{const a=box.querySelector(sel);if(!a||!box.offsetWidth)return;
+const B=p.getBoundingClientRect(),A=a.getBoundingClientRect();
+const n={l:A.left-B.left,r:B.right-A.right,t:A.top-B.top,b:B.bottom-A.bottom};
+if(cur&&Math.abs(cur.l-n.l)<.6&&Math.abs(cur.r-n.r)<.6)return;
+const to=ins(n.l,n.r,n.t,n.b),from=an&&an.playState==='running'?getComputedStyle(p).clipPath:p.style.clipPath;
+if(an)an.cancel();p.style.clipPath=to;
+if(cur&&!jump&&!calm()&&from){const right=n.l>cur.l;
+const mid=right?ins(cur.l+(n.l-cur.l)*.35,n.r,n.t,n.b):ins(n.l,cur.r+(n.r-cur.r)*.35,n.t,n.b);
+an=p.animate([{clipPath:from},{clipPath:mid,offset:.45},{clipPath:to}],{duration:340,easing:'cubic-bezier(.3,.7,.3,1)'})}
+cur=n};
+new MutationObserver(()=>place()).observe(box,{subtree:true,attributes:true,attributeFilter:['class','aria-checked','hidden']});
+new ResizeObserver(()=>{cur=null;place(true)}).observe(box);place(true);return place;
+};
+})();
+FX.pill(document.querySelector("#menu>.tabs"),"button.on",{r:12});FX.pill(document.querySelector("#login .tabs"),"button.on",{r:9});
+</script>
 </body>
 </html>
