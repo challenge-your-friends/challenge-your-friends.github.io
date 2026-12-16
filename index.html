@@ -119,7 +119,9 @@ select.txt{appearance:auto}
 #menu>.tabs{position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;gap:0;padding:6px max(8px,calc((100vw - 520px)/2)) calc(6px + env(safe-area-inset-bottom));background:#0f1115f2;border-top:1px solid #262a31;backdrop-filter:blur(6px)}
 #menu>.tabs button{background:transparent;padding:6px 2px;font-size:12px;border-radius:8px}
 #menu>.tabs button.on{background:transparent;color:var(--acc)}
-.chip.on{background:#3ddc8422;color:var(--acc);border-color:var(--acc)}
+.chip.on{background:#3ddc8422;color:var(--acc);border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}.chip.on::before{content:"✓ ";font-weight:800}
+.fe{color:#ff8f8f;font-size:14px;font-weight:600;line-height:1.35;margin:-6px 0 12px}.fe:empty{display:none}input.txt.bad{border-color:#ff8f8f;margin-bottom:12px}
+#undoBar{display:none;position:fixed;left:16px;right:16px;bottom:20px;max-width:480px;margin:0 auto;z-index:98;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:14px;background:#f2f2f2;color:#14171c;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.5)}#undoBar span{flex:1}#undoBar button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:#14171c;color:var(--acc);font-size:15px;font-weight:700;cursor:pointer}
 .fx-pillbox{position:relative;isolation:isolate}
 .fx-pill{position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--fx-pill,#3ddc84);clip-path:inset(0 100% 0 0 round 10px)}
 #menu>.tabs{--fx-pill:rgba(61,220,132,.15)}#menu>.tabs button{transition:color .2s}#login .tabs{background:var(--card);border-radius:12px;padding:4px}#login .tabs button,#login .tabs button.on{background:transparent;transition:color .2s}
@@ -229,6 +231,7 @@ select.txt{appearance:auto}
 <div class="pvg2"><div><label>Größe (cm)</label><input class="txt" id="rgH" inputmode="numeric" maxlength="3" placeholder="z. B. 180"></div><div><label>Startgewicht (kg)</label><input class="txt" id="rgW0" inputmode="decimal" maxlength="5" placeholder="z. B. 85"></div></div>
 <div class="pvg2"><div><label>Zielgewicht (kg)</label><input class="txt" id="rgWz" inputmode="decimal" maxlength="5" placeholder="optional"></div><div><label>Bauchumfang (cm)</label><input class="txt" id="rgB0" inputmode="decimal" maxlength="5" placeholder="optional"></div></div></details>
 <div id="lgErr" style="color:var(--bad);font-size:14px;min-height:20px;margin-bottom:8px"></div>
+<div id="lgWhy" class="note" style="min-height:18px;margin-bottom:6px"></div>
 <button class="wbtn" id="lgGo" style="text-align:center;background:var(--acc);color:#000;margin:0"><b>Anmelden</b></button>
 </div><p class="note">PIN vergessen? Bei Max melden. · <a id="lgLegal" style="color:inherit;text-decoration:underline;cursor:pointer">Impressum &amp; Datenschutz</a></p></div></div>
 <div id="acc" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px;z-index:6"><div class="card" style="max-width:380px;width:100%">
@@ -483,13 +486,19 @@ setInterval(()=>{if(token&&document.visibilityState==="visible"&&!running)loadRa
 // Login
 let regMode=false;
 function showLogin(){$("login").style.display="block";setMode(!ls("hadLogin",0))}
-function setMode(r){regMode=r;$("lgIn").classList.toggle("on",!r);$("lgReg").classList.toggle("on",r);$("regExtra").style.display=r?"block":"none";$("lgGo").innerHTML="<b>"+(r?"Registrieren":"Anmelden")+"</b>";$("lgErr").textContent=""}
+function setMode(r){regMode=r;$("lgIn").classList.toggle("on",!r);$("lgReg").classList.toggle("on",r);$("regExtra").style.display=r?"block":"none";$("lgGo").innerHTML="<b>"+(r?"Registrieren":"Anmelden")+"</b>";$("lgErr").textContent="";if($("lgWhy")&&typeof lgFe==="function"){["lgName","lgPin","lgMail","lgOk"].forEach(id=>lgFe(id,""));lgWhy()}}
 $("lgIn").onclick=()=>setMode(false);$("lgReg").onclick=()=>setMode(true);
+function lgFe(id,m){const i=$(id),at=id==="lgOk"?i.parentElement:i;let e=$(id+"E");if(!e){e=document.createElement("div");e.id=id+"E";e.className="fe";at.insertAdjacentElement("afterend",e);i.setAttribute("aria-describedby",e.id)}
+  e.textContent=m||"";i.classList.toggle("bad",!!m);i.setAttribute("aria-invalid",m?"true":"false")}
+function lgWhy(){const n=$("lgName").value.trim().length<2,p=!/^\d{4}$/.test($("lgPin").value.trim()),o=regMode&&!$("lgOk").checked,L=[n&&"Name",p&&"PIN",o&&"Einverständnis"].filter(Boolean);$("lgWhy").textContent=L.length?"Noch offen: "+L.join(", "):""}
+["lgName","lgPin","lgMail","lgOk"].forEach(id=>$(id).addEventListener(id==="lgOk"?"change":"input",()=>{lgFe(id,"");lgWhy()}));
 $("lgGo").onclick=async()=>{
   const name=$("lgName").value.trim(),pin=$("lgPin").value.trim(),mail=$("lgMail").value.trim();
-  if(name.length<2){$("lgErr").textContent="Benutzername eingeben";return}
-  if(!/^\d{4}$/.test(pin)){$("lgErr").textContent="PIN = 4 Ziffern";return}
-  if(regMode&&!$("lgOk").checked){$("lgErr").textContent="Bitte Einverständnis bestätigen";return}
+  const F=[["lgName",name.length<2?(regMode?"Mindestens 2 Zeichen. So sehen dich die anderen im Ranking.":"Trag deinen Benutzernamen ein."):""],
+    ["lgPin",/^\d{4}$/.test(pin)?"":"Genau 4 Ziffern eingeben, keine Buchstaben."],
+    ["lgMail",regMode&&mail&&!/^\S+@\S+\.\S{2,}$/.test(mail)?"Da fehlt etwas. So sieht es richtig aus: name@beispiel.de":""],
+    ["lgOk",regMode&&!$("lgOk").checked?"Setz den Haken, ohne Einverständnis geht es nicht weiter.":""]];
+  F.forEach(f=>lgFe(f[0],f[1]));const f1st=F.find(f=>f[1]);if(f1st){$("lgErr").textContent="";$(f1st[0]).focus();return}
   $("lgErr").textContent="…";
   try{let r=await api(regMode?"register":"login",{name,pin,email:mail});
     if(regMode&&!r.ok&&/vergeben/.test(r.err||"")){r=await api("login",{name,pin});if(!r.ok)r={ok:false,err:"Name ist schon vergeben – falls du das bist: PIN prüfen und oben auf „Anmelden“ tippen."}}
@@ -893,12 +902,13 @@ function renderRank(){
   $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
   $("rankList").querySelectorAll(".rk b").forEach((b,i)=>b.textContent=rows[i].name);
 }
-document.querySelectorAll("#menu .tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#menu .tabs button").forEach(x=>x.classList.toggle("on",x===b));
-  ["train","chal","rank","chat","more"].forEach(t=>$("tab-"+t).style.display=t===b.dataset.t?"block":"none");renderMenu();if(b.dataset.t==="chat"&&typeof renderChat==="function")renderChat()});
+const tbY={};let tbC="train";
+document.querySelectorAll("#menu .tabs button").forEach(b=>b.onclick=()=>{const neuT=b.dataset.t!==tbC;if(neuT){tbY[tbC]=window.scrollY;tbC=b.dataset.t}document.querySelectorAll("#menu .tabs button").forEach(x=>x.classList.toggle("on",x===b));
+  ["train","chal","rank","chat","more"].forEach(t=>$("tab-"+t).style.display=t===b.dataset.t?"block":"none");renderMenu();if(b.dataset.t==="chat"&&typeof renderChat==="function")renderChat();if(neuT)window.scrollTo(0,tbY[tbC]||0)});
 
 // ---------- Einstellungen ----------
 let bonus=ls("bonus",0), rate=ls("rate",1.2), quiet=ls("quiet",0);
-function chips(id,vals,cur,lab,set){const el=$(id);el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="chip"+(v===cur?" on":"");b.textContent=lab(v);b.onclick=()=>{set(v);chips(id,vals,v,lab,set)};el.appendChild(b)})}
+function chips(id,vals,cur,lab,set){const el=$(id);el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="chip"+(v===cur?" on":"");b.setAttribute("aria-pressed",v===cur);b.textContent=lab(v);b.onclick=()=>{set(v);chips(id,vals,v,lab,set)};el.appendChild(b)})}
 chips("bonus",[0,5,10,15,20,30],bonus,v=>"+"+v+" s",v=>{bonus=v;lsSet("bonus",v);save();renderRank()});
 chips("quiet",[0,1],quiet,v=>v?"🔕 nur Piepen":"🗣️ Stimme",v=>{quiet=v;lsSet("quiet",v);unlockAudio().then(()=>v?beep(800,.12):say(["test"],true))});
 chips("rate",[1,1.1,1.2],rate,v=>v===1?"normal":v===1.1?"zügig":"schnell",v=>{rate=v;lsSet("rate",v);unlockAudio().then(()=>say(["test"],true))});
@@ -1329,6 +1339,9 @@ window.addEventListener("beforeunload",e=>{if(running){saveRun();e.preventDefaul
 let exitArm=null;
 function backGuard(){try{if(!(history.state&&history.state.cyf))history.pushState({cyf:1},"")}catch(e){}}
 function isOpen(id){const el=$(id);return !!el&&getComputedStyle(el).display!=="none"}
+function undoBar(t,fn){let el=$("undoBar");if(!el){el=document.createElement("div");el.id="undoBar";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.innerHTML='<span></span><button type="button">Rückgängig</button>';el.firstChild.textContent=t;el.style.display="flex";clearTimeout(undoBar.t);
+  const zu=()=>{el.style.display="none"};el.lastChild.onclick=()=>{clearTimeout(undoBar.t);zu();fn()};undoBar.t=setTimeout(zu,8000)}
 function toast(t){let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.style.cssText="position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2a2e37;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;z-index:99;box-shadow:0 4px 14px rgba(0,0,0,.5);transition:opacity .3s;pointer-events:none";document.body.appendChild(el)}
   el.textContent=t;el.style.opacity="1";clearTimeout(el._t);el._t=setTimeout(()=>el.style.opacity="0",2200)}
 function backStep(){
@@ -1511,8 +1524,9 @@ function pvRender(){const o=pvGet(),L=o.log||[],last=k=>{for(let i=L.length-1;i>
     if(o.wz&&cw)s+='<p class="note" style="margin:8px 0 0">🎯 Ziel '+f1(o.wz)+' kg – '+(Math.abs(cw-o.wz)<0.25?"erreicht! 🎉":"noch "+f1(Math.round(Math.abs(cw-o.wz)*10)/10)+" kg")+'</p>';
     if(o.h&&cw)s+='<p class="note" style="margin:4px 0 0">BMI: '+f1(Math.round(cw/((o.h/100)**2)*10)/10)+' (bei viel Muskeln nur grob aussagekräftig)</p>'}
   $("pvSum").innerHTML=s;
-  $("pvLog").innerHTML=L.length?'<table class="pvt">'+L.slice().reverse().map((e,i)=>'<tr><td>'+e.d.split("-").reverse().slice(0,2).join(".")+'</td><td>'+(e.w!=null?f1(e.w)+" kg":"")+'</td><td>'+(e.b!=null?f1(e.b)+" cm":"")+'</td><td>'+(e.p!=null?f1(e.p)+" s":"")+'</td><td><button class="chip" data-i="'+(L.length-1-i)+'" style="padding:2px 8px">✕</button></td></tr>').join("")+'</table>':'<p class="note" style="margin:0">Noch keine Messwerte.</p>';
-  $("pvLog").querySelectorAll("button[data-i]").forEach(bt=>bt.onclick=()=>{const o2=pvGet();o2.log.splice(+bt.dataset.i,1);pvSet(o2);pvRender()})}
+  $("pvLog").innerHTML=L.length?'<table class="pvt">'+L.slice().reverse().map((e,i)=>'<tr><td>'+e.d.split("-").reverse().slice(0,2).join(".")+'</td><td>'+(e.w!=null?f1(e.w)+" kg":"")+'</td><td>'+(e.b!=null?f1(e.b)+" cm":"")+'</td><td>'+(e.p!=null?f1(e.p)+" s":"")+'</td><td><button class="chip" data-i="'+(L.length-1-i)+'" style="padding:8px 10px;font-size:14px;color:#ff8f8f;border-color:transparent">Löschen</button></td></tr>').join("")+'</table>':'<p class="note" style="margin:0">Noch keine Messwerte.</p>';
+  $("pvLog").querySelectorAll("button[data-i]").forEach(bt=>bt.onclick=()=>{const o2=pvGet(),x=o2.log.splice(+bt.dataset.i,1)[0],kd=pvKey();pvSet(o2);pvRender();
+    if(x)undoBar("Messwert gelöscht",()=>{if(pvKey()!==kd)return;const o=pvGet();o.log=(o.log||[]).filter(y=>y.d!==x.d);o.log.push(x);o.log.sort((a,b)=>a.d<b.d?-1:1);pvSet(o);pvRender()})})}
 $("bPv").onclick=()=>{$("pvMsg").textContent="";["pvNW","pvNB"].forEach(i=>$(i).value="");pvRender();$("pv").style.display="block";$("pv").scrollTop=0};
 $("pvX").onclick=()=>$("pv").style.display="none";
 ["pvSex","pvH","pvW0","pvWz","pvB0"].forEach(i=>$(i).onchange=()=>{pvFromForm("pv");pvRender()});
