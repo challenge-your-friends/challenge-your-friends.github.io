@@ -89,6 +89,8 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
 const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
+// 17.12.2026: Gelenke für die neue Figur (kbfig.js)
+window.ubPose=(k,ms)=>({p:poseAt(MAP[k],ms||0),c:CAMS[MAP[k]]||[YAW,PIT,SC,CX,CY]});
 // zweite Ansicht (von der Seite) für die Übungsdetails
 // Übungen mit seitlicher Bewegung: zweite Ansicht von vorne statt von der Seite
 const SIDE={bb4:[1.57,.35,62,104,72],bb6:[1.57,.35,62,104,72],ubpj:[-1.57,.6,62,100,74],ubst:[-1.57,.6,62,100,74]};window.ubSide=(k,c)=>{SIDE[k]=c};

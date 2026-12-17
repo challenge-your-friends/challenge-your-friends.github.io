@@ -113,12 +113,12 @@ LN.push([.42,[[.1,3.1416],[.2,3.1416],[.32,3.1416],[.45,3.1416]]]);
 function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),W=r.width,H=r.height;if(!W||!H)return;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
   const g=cv.getContext("2d");g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
-  const K=Math.min(W/F.w,H/F.h)*.97,p=q=>{const a=proj(q,F.cam);return [W/2+(a[0]-F.x)*K,H/2+(a[1]-F.y)*K,a[2]]};
+  const u=W/200,K=F.fix?F.K*u:Math.min(W/F.w,H/F.h)*.97,p=F.fix?q=>{const a=proj(q,F.cam);return [F.cx*u+a[0]*K,F.cy*u+a[1]*K,a[2]]}:q=>{const a=proj(q,F.cam);return [W/2+(a[0]-F.x)*K,H/2+(a[1]-F.y)*K,a[2]]},SM=W<300,TS=J.ts||1;
   const cC=Math.cos(F.cam[0]),cD=Math.sin(F.cam[0]),cp=Math.cos(F.cam[1]),sp=Math.sin(F.cam[1]),VW=[cD*cp,sp,cC*cp],RT=[cC,0,-cD],UPV=[-cD*sp,cp,-cC*sp];
   const LT=add(add(RT.map(v=>v*-.42),UPV,.62),VW,.66),lit=n=>.72+.42*Math.max(0,dot(n,LT))+.05*dot(n,UPV);
   // Boden
   const fl=(x,z,rx,rz,col)=>{g.beginPath();for(let i=0;i<=40;i++){const a=i/40*6.2832,q=p([x+rx*Math.cos(a),0,z+rz*Math.sin(a)]);i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])}g.fillStyle=col;g.fill()};
-  const mx=(J.f0_[0]+J.f1_[0]+J.nk[0])/3;fl(mx,0,.95,.75,"#1b2027");fl((J.pv[0]+J.nk[0])/2,0,.36+Math.abs(J.nk[0]-J.pv[0])*.5,.3,"#0c0f1399");fl(J.kb[0]+J.kd[0]*.19,J.kb[2]+J.kd[2]*.19,.13,.13,"#0c0f1399");
+  const mx=(J.f0_[0]+J.f1_[0]+J.nk[0])/3;fl(mx,0,.95,.75,"#1b2027");fl((J.pv[0]+J.nk[0])/2,0,.36+Math.abs(J.nk[0]-J.pv[0])*.5,.3,"#0c0f1399");if(J.kb)fl(J.kb[0]+J.kd[0]*.19,J.kb[2]+J.kd[2]*.19,.13,.13,"#0c0f1399");
   const L=[];
   // Gliedmaße mit Muskelprofil: pr = Radien von A nach B
   const tube=(A,B,pr,col,bias=0,hem)=>{const a=p(A),b=p(B);L.push([(a[2]+b[2])/2+bias,()=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),r0=pr[0]*K,r1=pr[pr.length-1]*K,ux=l>.01?dx/l:1,uy=l>.01?dy/l:0,nx=-uy,ny=ux,an=Math.atan2(uy,ux),s=nx*-.5+ny*-.8>0?1:-1,m=Math.max(...pr)*K,cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;
@@ -131,8 +131,8 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
     const d=nrm(sub(t,f));tube(add(add(f,d,-.04),[0,-.018,0]),t,[.034,.041,.038,.028],SHOE,.004)});
   // Rumpf
   const ax=h=>{const t=Math.max(0,Math.min(1,(h-.02)/.4));return [nrm(mix(J.f0,J.fw,t)),nrm(mix(J.sd0,J.sd,t))]},up=nrm(J.up);
-  const surf=(T,h,a,o=1)=>{const [f,s]=ax(h),[w,d,off]=crv(T,h),c=Math.cos(a),q=Math.sin(a);return {p:add(add(add(J.pv,up,h),f,off+d*c*o),s,w*q*o),n:nrm(add(f.map(v=>v*c/d),s,q/w))}};
-  const loft=(T,h0,h1,nr,col,zb)=>{const N=32;L.push([p(add(J.pv,up,(h0+h1)/2))[2]+zb,()=>{const rows=[];for(let i=0;i<=nr;i++){const h=h0+(h1-h0)*i/nr,row=[];for(let k=0;k<=N;k++){const q=surf(T,h,k/N*6.2832);row.push([p(q.p),q.n])}rows.push(row)}
+  const surf=(T,h,a,o=1)=>{const [f,s]=ax(h),[w,d,off]=crv(T,h),c=Math.cos(a),q=Math.sin(a);return {p:add(add(add(J.pv,up,h*TS),f,off+d*c*o),s,w*q*o),n:nrm(add(f.map(v=>v*c/d),s,q/w))}};
+  const loft=(T,h0,h1,nr,col,zb)=>{const N=SM?18:32;nr=SM?Math.ceil(nr/2):nr;L.push([p(add(J.pv,up,(h0+h1)/2*TS))[2]+zb,()=>{const rows=[];for(let i=0;i<=nr;i++){const h=h0+(h1-h0)*i/nr,row=[];for(let k=0;k<=N;k++){const q=surf(T,h,k/N*6.2832);row.push([p(q.p),q.n])}rows.push(row)}
       g.lineWidth=1.3;const od=dot(up,VW)>0;for(let m=0;m<nr;m++){const i=od?m:nr-1-m,A=rows[i],B=rows[i+1];for(let k=0;k<N;k++){const n=add(A[k][1],A[k+1][1]);if(dot(n,VW)<-.1)continue;const c=shade(col,Math.round(lit(nrm(n))*120)/120),a=A[k][0],b=A[k+1][0],d=B[k+1][0],e=B[k][0];
         g.fillStyle=g.strokeStyle=c;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill();g.stroke()}}}])};
   const bh=dot(up,VW);
@@ -141,7 +141,7 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
   const skin=()=>{tk[1]();LN.forEach(([al,q])=>line(R_SK,q,al,.0095,"120,66,38"));const nb=surf(R_SK,.152,0);if(dot(nb.n,VW)>.15){const a=p(nb.p);g.fillStyle="rgba(105,55,32,.65)";g.beginPath();g.arc(a[0],a[1],.0075*K,0,7);g.fill()}
     [-1,1].forEach(z=>{const q=surf(R_SK,.385,.52*z);if(dot(q.n,VW)>.15){const a=p(q.p);g.fillStyle="rgba(150,80,58,.7)";g.beginPath();g.arc(a[0],a[1],.01*K,0,7);g.fill()}})};
   const hose=()=>{ho[1]();const R=[];for(let k=0;k<=24;k++)R.push([.092,-3.1416+k/24*6.2832]);line(R_SH,R,.5,.014,"255,255,255")};
-  L.push([p(add(J.pv,up,.3))[2],skin],[p(add(J.pv,up,bh>0?.02:-.02))[2],hose]);
+  L.push([p(add(J.pv,up,.3*TS))[2],skin],[p(add(J.pv,up,bh>0?.02:-.02))[2],hose]);
   // Hose liegt immer über der Haut des Bauchs, wenn man von vorne oder unten schaut
   {const a=L[L.length-2],b=L[L.length-1];if(Math.abs(a[0]-b[0])<.16){L.length-=2;const d=(a[0]+b[0])/2;L.push([d-.05,()=>{bh>.75?(hose(),skin()):(skin(),hose())}])}}
   // Hals und Arme
@@ -149,8 +149,8 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
   tube(add(J.nk,up,-.02),add(J.hd,up,-.05),[.062,.05,.05],SKIN,-.004);
   [0,1].forEach(i=>{const s=add(J["s"+i],up,-.035),e=J["e"+i],h=J["h"+i];tube(s,add(s,sub(e,s),.3),[.067,.068,.055],SKIN,.022);tube(s,e,[.058,.057,.056,.045,.04],SKIN,.012);tube(e,h,[.041,.048,.042,.033,.028],SKIN,.014);tube(h,add(h,nrm(sub(h,e)),.035),[.032,.038,.034],SKIN,.05)});
   // Kopf
-  {const tl=Math.min(.7,Math.hypot(up[0],up[2])*.75),hf=nrm(add(J.fw,up,tl)),hu=nrm(add(up,hf,-dot(up,hf))),hs=nrm(J.sd),O=J.hd,at=(f,u,s,k=1)=>add(add(add(O,hf,f*.093*k),hu,u*.112*k),hs,s*.079*k),vis=(f,u,s)=>dot(nrm(add(add(hf.map(v=>v*f),hu,u),hs,s)),VW);
-   L.push([p(O)[2]+.012,()=>{const N=22,M=15;g.lineWidth=1.3;const P=[];for(let i=0;i<=M;i++){const a=i/M*Math.PI,row=[];for(let k=0;k<=N;k++){const b=k/N*6.2832;const u=Math.cos(a),c=Math.sin(a),f=c*Math.cos(b),s=c*Math.sin(b),jw=u<0?1+u*.2:1;row.push([p(at(f*(u<0?1+u*.1:1),u,s*jw)),f,u,s])}P.push(row)}
+  {const tl=Math.min(.7,Math.hypot(up[0],up[2])*.75),hf=J.hf?nrm(add(J.hf,up,-dot(J.hf,up)*.5)):nrm(add(J.fw,up,tl)),hu=nrm(add(up,hf,-dot(up,hf))),hs=nrm(J.sd),O=J.hd,at=(f,u,s,k=1)=>add(add(add(O,hf,f*.093*k),hu,u*.112*k),hs,s*.079*k),vis=(f,u,s)=>dot(nrm(add(add(hf.map(v=>v*f),hu,u),hs,s)),VW);
+   L.push([p(O)[2]+.012,()=>{const N=SM?14:22,M=SM?9:15;g.lineWidth=1.3;const P=[];for(let i=0;i<=M;i++){const a=i/M*Math.PI,row=[];for(let k=0;k<=N;k++){const b=k/N*6.2832;const u=Math.cos(a),c=Math.sin(a),f=c*Math.cos(b),s=c*Math.sin(b),jw=u<0?1+u*.2:1;row.push([p(at(f*(u<0?1+u*.1:1),u,s*jw)),f,u,s])}P.push(row)}
      const ear=z=>{const v=vis(.0,0,z);if(v<-.25)return;const a=p(at(-.05,-.08,z*1.02));g.fillStyle=shade(SKIN,.86);g.beginPath();g.arc(a[0],a[1],.021*K,0,7);g.fill()};
      [-1,1].forEach(z=>vis(0,0,z)<.1&&ear(z));
      for(let i=0;i<M;i++)for(let k=0;k<N;k++){const A=P[i][k],B=P[i][k+1],C=P[i+1][k+1],D=P[i+1][k],f=(A[1]+C[1])/2,u=(A[2]+C[2])/2,s=(A[3]+C[3])/2,n=nrm(add(add(hf.map(v=>v*f),hu,u),hs,s));if(dot(n,VW)<-.08)continue;
@@ -160,12 +160,12 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
      [-1,1].forEach(z=>{dotm(.9,.06,.4*z,.0105,"#2b1c14");ln([[.93,.2,.2*z],[.88,.25,.4*z],[.78,.2,.6*z]],.011,HAIR)});
      ln([[.98,.06,0],[1.17,-.14,0],[1.0,-.2,0]],.016,shade(SKIN,.84));ln([[.87,-.46,-.2],[.93,-.48,0],[.87,-.46,.2]],.01,"#9c5a45")}])}
   // Kettlebell
-  {const b=add(J.kb,J.kd,.19),a=p(b),sd=nrm(add(J.sd,J.kd,-dot(J.sd,J.kd)));const q=(u,v)=>p(add(add(J.kb,J.kd,u),sd,v)),pts=[q(.13,-.07),q(.02,-.082),q(-.012,-.045),q(-.012,.045),q(.02,.082),q(.13,.07)];
+  if(J.kb){const b=add(J.kb,J.kd,.19),a=p(b),sd=nrm(add(J.sd,J.kd,-dot(J.sd,J.kd)));const q=(u,v)=>p(add(add(J.kb,J.kd,u),sd,v)),pts=[q(.13,-.07),q(.02,-.082),q(-.012,-.045),q(-.012,.045),q(.02,.082),q(.13,.07)];
    L.push([a[2],()=>{const R=.118*K,G=g.createRadialGradient(a[0]-R*.35,a[1]-R*.4,R*.1,a[0],a[1],R);G.addColorStop(0,"#ffd09a");G.addColorStop(.4,"#ff9f43");G.addColorStop(1,"#b85f10");g.fillStyle=G;g.beginPath();g.arc(a[0],a[1],R,0,7);g.fill()}]);
    L.push([p(J.kb)[2]+.015,()=>{g.strokeStyle="#d97a20";g.lineWidth=.036*K;g.lineJoin=g.lineCap="round";g.beginPath();pts.forEach((t,i)=>i?g.lineTo(t[0],t[1]):g.moveTo(t[0],t[1]));g.stroke()}])}
   L.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]())}
 const lerpFit=(a,b,t)=>mix(a,b,t);
-window.KBF={W,get EX(){return cw.ex},use(i){cw=W[i]},get cur(){return cw},get,solve,
+window.KBF={paintJ:paint,proj,W,get EX(){return cw.ex},use(i){cw=W[i]},get cur(){return cw},get,solve,
   draw(cv,E,t,n){paint(cv,solve(E.f(t,n)),fit(E,n))},
   // Übergang zur nächsten Übung, k 0..1
   blend(cv,A,ta,na,B,nb,k){k=k*k*(3-2*k);paint(cv,mix(solve(A.f(ta,na)),solve(B.f(0,nb)),k),lerpFit(fit(A,na),fit(B,nb),k))}};
