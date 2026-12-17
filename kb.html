@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYF Kettlebell-Workouts</title>
+<meta name="claude:search" content="Drei geführte Kettlebell-Workouts auf Deutsch (Ganzkörper, Kombi, Bauch): Übungen am Stück mit animierter Figur und Wiederholungszähler, drei Runden, dazwischen eine Pause mit Countdown-Empfehlung und Startknopf. Dunkle Handy-Ansicht, Workout-Timer, Trainings-App, Kettlebell Complex.">
+<style>
+:root{color-scheme:dark;--bg:#111418;--card:#1c2027;--line:#2d333d;--ink:#f1f3f5;--mut:#a7afba;--acc:#3ddc84;--kb:#ff9f43}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:520px;margin:0 auto;min-height:100dvh;padding:14px 16px 18px;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+h1{font-size:30px;line-height:1.08;margin:4px 0 4px}h2{font-size:30px;line-height:1.08;margin:0}p{margin:0}
+.mut{color:var(--mut)}.sm{font-size:14px}
+button{font:inherit;color:inherit;border:0;border-radius:14px;min-height:46px;padding:10px 16px;background:var(--card);cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.go{background:var(--acc);color:#06210f;font-weight:750;font-size:20px;min-height:62px;width:100%}
+.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}
+canvas{display:block;width:100%}
+</style></head><body><main>
+
+<style>
+#home canvas{height:270px}
+#list{list-style:none;margin:10px 0 14px;padding:0}
+#list button{width:100%;display:flex;justify-content:space-between;gap:12px;text-align:left;background:none;border-radius:0;border-top:1px solid var(--line);padding:9px 4px;min-height:44px}
+#list button[aria-pressed=true]{color:var(--kb);font-weight:700}#list b{white-space:nowrap;font-weight:600}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:10px}
+.seg button{flex:1;background:none;min-height:44px;padding:6px;border-radius:11px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:#39414d;color:#fff;font-weight:650}
+</style>
+<section id="home">
+ <button id="zu" hidden style="width:100%;margin-bottom:10px">← Zurück zu CYF</button>
+ <div class="seg" id="wk"><button data-v="0">Ganzkörper</button><button data-v="1">Kombi</button><button data-v="2">Bauch</button></div>
+ <h1 id="ttl">Kettlebell am Stück</h1>
+ <p class="mut" id="est"></p>
+ <canvas id="c0" aria-label="Animierte Vorschau der ausgewählten Übung"></canvas>
+ <p id="pcue" class="sm" style="text-align:center;min-height:42px"></p>
+ <ul id="list"></ul>
+ <div class="seg" id="lv"><button data-v="n">Normal</button><button data-v="l">Leicht</button></div>
+ <div class="seg" id="tp"><button data-v="0.8">Langsam</button><button data-v="1">Mittel</button><button data-v="1.25">Schnell</button></div>
+ <div class="seg" id="vo"><button data-v="1">Stimme an</button><button data-v="0">Nur Töne</button></div>
+ <button class="go" id="start">Runde 1 starten</button>
+ <p id="last" class="mut sm" style="text-align:center;margin-top:10px"></p>
+</section>
+
+<style>
+#work{flex:1;display:flex;flex-direction:column}
+#bar{display:flex;gap:5px;margin:10px 0 12px}#bar i{height:7px;border-radius:4px;background:var(--line);overflow:hidden}#bar i b{display:block;height:100%;width:0;background:var(--acc)}
+body.w main{height:100dvh;min-height:540px;padding-bottom:10px}#work{min-height:0}#work canvas{flex:1 1 0;min-height:170px;height:0}
+#cnt{font-size:72px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}#cnt small{font-size:30px;color:var(--mut);font-weight:600}
+#cue{text-align:center;min-height:46px;margin:6px 0 10px}
+</style>
+<section id="work" hidden>
+ <div class="row"><p id="rd" style="font-weight:650"></p><p id="clk" class="mut" style="text-align:right;font-variant-numeric:tabular-nums"></p></div>
+ <div id="bar"></div>
+ <h2 id="nm" style="text-align:center"></h2>
+ <canvas id="c1" aria-label="Animierte Figur macht die Übung vor"></canvas>
+ <p id="cnt"></p><p id="cue"></p>
+ <p id="nx" class="mut sm" style="text-align:center;margin-bottom:10px"></p>
+ <div class="row"><button id="pz">Anhalten</button><button id="sk">Weiter</button></div>
+ <button id="ab" class="mut sm" style="background:none;margin-top:4px;width:100%">Abbrechen</button>
+</section>
+
+<style>
+#rest{flex:1;display:flex;flex-direction:column;justify-content:space-between;text-align:center;gap:18px}
+#dial{position:relative;width:min(290px,78vw);margin:0 auto}#dial svg{display:block;width:100%;transform:rotate(-90deg)}
+#dial div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
+#rt{font-size:72px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+#rest.over #rt{color:var(--kb)}
+</style>
+<section id="rest" hidden>
+ <div><h2 id="rh" style="margin-top:12px"></h2><p id="rs" class="mut" style="margin-top:6px"></p></div>
+ <div id="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#2d333d" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>
+ <div><p id="rt"></p><p id="rl" class="mut"></p></div></div>
+ <div><p id="rn" style="margin-bottom:14px"></p><button class="go" id="nextR"></button>
+ <button id="quit" class="mut" style="background:none;margin-top:6px;width:100%">Für heute reicht es</button></div>
+</section>
+
+<style>#res{list-style:none;padding:0;margin:22px 0}#res li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:13px 2px;font-size:18px}#res b{font-variant-numeric:tabular-nums}</style>
+<section id="done" hidden>
+ <h1 id="dh" style="margin-top:30px"></h1><p id="ds" class="mut"></p>
+ <ul id="res"></ul>
+ <button class="go" id="fin">Fertig</button>
+ <button id="bonus" style="width:100%;margin-top:10px">Noch eine Runde dranhängen</button>
+</section>
+</main>
+<script src="kbflow.js?v=1"></script>
+<script src="kbapp.js?v=1"></script>
+</body></html>
