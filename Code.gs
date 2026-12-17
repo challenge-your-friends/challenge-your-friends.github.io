@@ -893,8 +893,8 @@ function testMailVorschau() {
 
 // ---------- Push-Erinnerungen (17.12.2026) ----------
 // Wer Push eingeschaltet hat, bekommt Mo–Sa Push statt Mail. Klappt kein Push, geht automatisch die Mail raus.
-// Freigabe: Liste der Benutzer (nameKey, klein geschrieben). Für alle freischalten: const PUSH_FOR = ['*'];
-const PUSH_FOR = ['machermax'];
+// Freigabe: '*' = alle (seit 17.12.2026), sonst Liste der Benutzer (nameKey, klein geschrieben).
+const PUSH_FOR = ['*'];
 const PU_H = ['nameKey', 'endpoint', 'modus', 'zeit'];
 const PU_HOST = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)\/\S+$/i;
 function pushOk_(key) { return PUSH_FOR.indexOf('*') >= 0 || PUSH_FOR.indexOf(String(key)) >= 0; }
