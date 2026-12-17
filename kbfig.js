@@ -27,6 +27,12 @@ function skJ(P,p){const fr=!!P.fr,W=fr?(x,y)=>[0,(100-y)/PX,(x-100)/PX]:(x,y,z)=
   return build({nk,pv,hd,face,sd:fr?[0,0,1]:[0,0,1],arms:[A2,A],legs:[G2,G]})}
 const aff=(cam,W)=>{const o=KBF.proj(W(0,0),cam),ax=KBF.proj(W(1,0),cam),ay=KBF.proj(W(0,1),cam),k=.98*PX;return 'matrix('+[(ax[0]-o[0])*k,(ax[1]-o[1])*k,(ay[0]-o[0])*k,(ay[1]-o[1])*k,100+o[0]*k,99+o[1]*k].map(v=>v.toFixed(4)).join(",")+')'};
 const MS=aff(CAM_S,(x,y)=>[(x-100)/PX,(100-y)/PX,0]),MF=aff(CAM_F,(x,y)=>[0,(100-y)/PX,(x-100)/PX]);
+// ---------- Liegende Drehung (alt von oben gezeichnet) – direkt in 3D ----------
+function twistJ(P,p,m){let t=0;["g","g2"].forEach(k=>{const a=P.s[k],b=P.e[k];if(a&&b&&b[3]!==a[3])t=Math.max(t,(p[k][3]-a[3])/(b[3]-a[3]))});t=Math.max(0,Math.min(1,t));
+  const z=m?-1:1,Z=v=>[v[0],v[1],v[2]*z],mix=(a,b,u)=>a.map((v,i)=>v+(b[i]-v)*u),pth=(A,u)=>u<.5?mix(A[0],A[1],u*2):mix(A[1],A[2],u*2-1);
+  const pv=[.25,.1,0],nk=[-.3,.1,0],ka=pth([[.69,.07,.1],[.5,.45,0],[.45,.12,-.3]],t),fa=pth([[1.12,.06,.1],[.85,.14,.05],[.7,.08,-.05]],t);
+  return build({nk:Z(nk),pv:Z(pv),hd:Z([-.47,.12,0]),face:[0,1,0],sd:[0,0,z],arms:[[Z([-.3,.1,-.19]),Z([-.32,.05,-.48]),Z([-.34,.04,-.75])],[Z([-.3,.1,.19]),Z([-.32,.05,.48]),Z([-.34,.04,.75])]],
+    legs:[[Z([.25,.1,-.1]),Z([.69,.06,-.1]),Z([1.12,.06,-.1])],[Z([.25,.1,.1]),Z(ka),Z(fa)]]})}
 // ---------- 3D-Figuren aus ub3d ----------
 const ik=(S,T,a,b,hint)=>{const v=sub(T,S),d=Math.max(.05,Math.min(len(v),a+b-.004)),u=nrm(v),x=(a*a+d*d-b*b)/(2*d),hh=Math.sqrt(Math.max(0,a*a-x*x));let p=nrm(sub(hint,u.map(w=>w*dot(hint,u))));if(!isFinite(p[0]))p=[0,1,0];return {e:add(add(S,u,x),p,hh),h:add(S,u,d)}};
 // ub3d hat einen sehr langen Rumpf: auf menschliche Länge kürzen, Hände am Boden bleiben stehen
@@ -55,8 +61,9 @@ Object.defineProperty(Element.prototype,"innerHTML",{configurable:true,get(){ret
   if(this.__kb)this.__kb=null;D.set.call(this,v)}});
 // ---------- Einhängen ----------
 const oldSk=skDraw;
-skDraw=function(P,p,showD2){if(!on()||!P||P.top)return oldSk.apply(this,arguments);
-  try{const u=window.ubFor&&ubFor(P);if(u&&window.ubPose)return window.ubFrame(u,performance.now());
+skDraw=function(P,p,showD2){if(!on()||!P)return oldSk.apply(this,arguments);
+  try{if(P.top){if((P===POSE.twist||P===POSE.twist_m)&&p)return reg({J:twistJ(P,p,P===POSE.twist_m),F:{fix:1,cam:CAM_S,K:1.3*PX,cx:76,cy:78}});return oldSk.apply(this,arguments)}
+    const u=window.ubFor&&ubFor(P);if(u&&window.ubPose)return window.ubFrame(u,performance.now());
     const fr=!!P.fr,M=fr?MF:MS;return reg({J:skJ(P,p),F:{fix:1,cam:fr?CAM_F:CAM_S,K:.98*PX,cx:100,cy:99},props:P.d?'<g transform="'+M+'">'+P.d+'</g>':"",over:showD2&&P.d2?'<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="'+M+'">'+P.d2+'</g>':""})}
   catch(e){console.error(e);return oldSk.apply(this,arguments)}};
 const oldUb=window.ubFrame;
