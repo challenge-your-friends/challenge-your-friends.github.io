@@ -43,7 +43,7 @@ function skJ(P,p,key){const fr=!!P.fr,W=fr?(x,y)=>[0,(100-y)/PX,(x-100)/PX]:(x,y
   // seitlich: Ankerpunkt (bei Wand/Stuhl) oder Bildmitte beibehalten
   const an=ANCH[key&&key.replace(/_m$/,"")];let dx;
   const ext=q=>{const v=q.map(x=>x[ax]);return (Math.min(...v)+Math.max(...v))/2};
-  if(an==="pv")dx=0;else if(an==="back")dx=Math.min(pv0[0],nk0[0])-Math.min(pv[0],nk[0])-.04;else if(an==="h"){const k=A0[1][2][ax]>=A0[0][2][ax]?1:0;dx=A0[k][2][ax]-arms[k].H[ax]}
+  if(an==="pv")dx=0;else if(an==="back")dx=Math.min(pv0[0],nk0[0])-Math.min(pv[0],nk[0])-.1;else if(an==="h"){const k=A0[1][2][ax]>=A0[0][2][ax]?1:0;dx=A0[k][2][ax]-arms[k].H[ax]}
   else if(an==="f"||an==="fb"){const hi=L0[0][2][1]>L0[1][2][1]?0:1,k=an==="fb"?hi:1-hi;dx=L0[k][2][ax]-legs[k].F[ax]}
   else dx=ext([pv0,nk0,hd0].concat(A0.flat(),L0.flat()))-ext(all().map(x=>x[0]));
   let dyy=dy;if(an==="hc"){const T=chT(A0[1][2]);dx=T[0]-arms[1].H[0];dyy=T[1]-arms[1].H[1]}
@@ -111,7 +111,7 @@ const K0=.98*PX,FITS=new Map();
 function fit(P,key){let f=FITS.get(P);if(f)return f;const cam=P.fr?CAM_F:CAM_S;let a=1e9,b=-1e9,c=1e9,d=-1e9;
   const ps=[P.s,P.e].concat((P.seq||[]).map(x=>x[0])).filter(x=>x&&x.t);
   ps.forEach(p=>{const J=skJ(P,p,key);["hd","nk","pv","h0","h1","e0","e1","k0","k1","f0_","f1_","t0","t1"].forEach(k=>{const q=KBF.proj(J[k],cam),x=100+q[0]*K0,y=99+q[1]*K0,r=(k==="hd"?.15:.09)*K0;a=Math.min(a,x-r);b=Math.max(b,x+r);c=Math.min(c,y-r);d=Math.max(d,y+r)})});
-  const z=Math.max(1,Math.min(P.d?(P.fr?1.12:1.3):2,184/(b-a),96/(d-c)));f={z,bx:(a+b)/2,by:(c+d)/2};FITS.set(P,f);return f}
+  const top=P.d2&&!TOWEL[key&&key.replace(/_m$/,"")]?16:0,z=Math.max(1,Math.min(P.d?(P.fr?1.12:1.3):2,184/(b-a),(96-top)/(d-c)));f={z,bx:(a+b)/2,by:(c+d)/2-top/2/z};FITS.set(P,f);return f}
 const oldSk=skDraw;
 skDraw=function(P,p,showD2){if(!on()||!P)return oldSk.apply(this,arguments);
   try{if(P.top){if((P===POSE.twist||P===POSE.twist_m)&&p)return reg({J:twistJ(P,p,P===POSE.twist_m),F:{fix:1,cam:CAM_S,K:1.3*PX,cx:76,cy:78}});return oldSk.apply(this,arguments)}
