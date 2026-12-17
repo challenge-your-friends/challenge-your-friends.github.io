@@ -139,6 +139,8 @@ function doPost(e) {
     // 1.12.2026: ohne globale Sperre – Ping/Anfeuern nutzen nur den Cache und blockieren so keine Workouts mehr
     if (m0 && c0.get('allk')) return out_(live_(JSON.parse(m0), q0));
   }
+  // 17.12.2026: Push-Text fürs Handy – nur aus dem Cache, ohne Sperre (beim Versand fragen viele gleichzeitig)
+  if (q0.a === 'pushtext') { const pt = q0.token ? CacheService.getScriptCache().get('pt_' + q0.token) : null; return out_(pt ? Object.assign({ ok: true }, JSON.parse(pt)) : { ok: false }); }
   // 13.12.2026: Ranking-Liste 20 s zwischenspeichern (jede schreibende Aktion löscht den Zwischenspeicher)
   if (q0.a === 'list') { const lc = CacheService.getScriptCache().get('lst'); if (lc) return ContentService.createTextOutput(lc).setMimeType(ContentService.MimeType.JSON); }
   const lock = LockService.getScriptLock(), lw0 = Date.now();
@@ -172,7 +174,7 @@ function doPost(e) {
       const start = t < '2026-11-23' ? '2026-11-23' : t;
       const data = JSON.stringify({ days: {}, ms: [], ch: {} });
       sh.appendRow([name, key, hash_(pin, salt), salt, token, safe_(email), start, data, new Date(), new Date()]);
-      return out_({ ok: true, token, name, email, start, data: JSON.parse(data) });
+      return out_({ ok: true, token, name, email, start, data: JSON.parse(data), push: pushInfo_(key) });
     }
     if (q.a === 'login') {
       const cc = CacheService.getScriptCache(), fk = 'pf_' + key, fails = +(cc.get(fk) || 0);
@@ -180,12 +182,12 @@ function doPost(e) {
       const r = rows.find(x => x.o.nameKey === key);
       if (!r || hash_(String(q.pin || ''), r.o.salt) !== r.o.pinHash) { cc.put(fk, String(fails + 1), 900); return out_({ ok: false, err: 'Name oder PIN falsch' }); }
       cc.remove(fk);
-      return out_({ ok: true, v: 2, token: r.o.token, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o) });
+      return out_({ ok: true, v: 2, token: r.o.token, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o), push: pushInfo_(key) });
     }
     if (q.a === 'me') {
       const r = byToken(q.token);
       if (!r) return out_({ ok: false, err: 'auth' });
-      return out_({ ok: true, v: 2, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o) });
+      return out_({ ok: true, v: 2, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o), push: pushInfo_(r.o.nameKey) });
     }
     if (q.a === 'save') {
       const r = byToken(q.token);
@@ -262,6 +264,7 @@ function doPost(e) {
       if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = tF; d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
+      try { if (d.days[today_()] && d.days[today_()].done && cache.get('pt_' + q.token)) cache.put('pt_' + q.token, JSON.stringify({ t: '✅ Workout erledigt', b: 'Für heute bist du durch. Stark!' }), 21600); } catch (x) {}
       return out_({ ok: true, kind: kind, data: d });
     }
     if (q.a === 'email') {
@@ -301,6 +304,11 @@ function doPost(e) {
       if (!r) return out_({ ok: false, err: 'auth' });
       return out_(chat_(r, rows, q));
     }
+    if (q.a === 'push') {
+      const r = byToken(q.token);
+      if (!r) return out_({ ok: false, err: 'auth' });
+      return out_(push_(r.o, q));
+    }
     if (q.a === 'feedback') {
       const r = byToken(q.token);
       if (!r) return out_({ ok: false, err: 'auth' });
@@ -310,7 +318,7 @@ function doPost(e) {
   } catch (err) {
     return out_({ ok: false, err: String(err) });
   } finally {
-    if (!/^(list|me|ping|cheer)$/.test(q0.a || '') && !(q0.a === 'chat' && q0.do === 'sync')) try { CacheService.getScriptCache().remove('lst'); } catch (x) {}
+    if (!/^(list|me|ping|cheer|push)$/.test(q0.a || '') && !(q0.a === 'chat' && q0.do === 'sync')) try { CacheService.getScriptCache().remove('lst'); } catch (x) {}
     lock.releaseLock();
   }
 }
@@ -407,10 +415,17 @@ function dailyReminder() {
   const y = addDays_(t, -1);
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
+  const PM = pushModes_();
   rank.forEach(me => {
     const o = me.row.o;
-    if (!o.email || me.mp < 1 || !o.start || t < o.start || me.done || me.G.pz || outM_(me, t)) return;
+    const pu = PM[o.nameKey];
+    if (((!o.email || me.mp < 1) && !pu) || !o.start || t < o.start || me.done || me.G.pz || outM_(me, t)) return;
     const missedY = dow_(y) !== 0 && y >= o.start && !(me.days[y] && me.days[y].done) && !(t >= CH_START && y < CH_START);
+    if (pu) {
+      const cnt = rank.filter(r => r.G.cnt), dn = cnt.filter(r => r.done).length;
+      const ok = pushTo_(o, '😢 ' + o.name + ', dein Workout ist noch offen!', planName_(t) + ' – sonst morgen −3.' + (missedY ? ' Gestern verpasst: heute 2× = 4 Punkte zurück.' : '') + (cnt.length > 1 ? '\nHeute schon durch: ' + dn + ' von ' + cnt.length + '.' : ''));
+      if (ok || !o.email || me.mp < 1) return; // Push hat nicht geklappt: Mail als Ersatz
+    }
     let body = 'Hey ' + o.name + ',\n\n' +
       'dein ' + planName_(t) + ' ist noch offen' + (t < CH_START ? ' (Testphase).' : ' – sonst morgen −3.') + ' 😢\n';
     if (missedY) body += '↺ Gestern verpasst: heute 2× trainieren = 4 Punkte zurück.\n';
@@ -454,9 +469,15 @@ function morningReminder() {
   if (dow === 0 || t > CH_END) return;
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
+  const PM = pushModes_();
   rank.forEach(me => {
     const o = me.row.o;
-    if (!o.email || me.mp < 2 || !o.start || t < o.start || me.G.pz || outM_(me, t)) return;
+    const pu = PM[o.nameKey];
+    if (((!o.email || me.mp < 2) && !pu) || !o.start || t < o.start || me.G.pz || outM_(me, t)) return;
+    if (pu) {
+      if (pu < 2) return; // nur der 18-Uhr-Push gewünscht
+      if (pushTo_(o, '☀️ Guten Morgen ' + o.name + '!', 'Heute: ' + planName_(t) + ' (max. 15 Min.).\n' + placeTxt_(me, act).trim()) || !o.email || me.mp < 2) return;
+    }
     const body = 'Guten Morgen ' + o.name + '! ☀️\n\nHeute: ' + planName_(t) + ' (max. 15 Min.).\n' +
       placeTxt_(me, act) + extraTxt_(me, t) + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
     MailApp.sendEmail({ to: o.email, subject: '☀️ Denk an dein Workout heute, ' + o.name + '!', body: body, name: 'Workout-Coach' });
@@ -869,3 +890,95 @@ function testMailVorschau() {
   const rank = ranking_(rows_().rows, t);
   Logger.log(rank.map((r, i) => (i + 1) + '. ' + r.name + ' ' + r.pts + ' Pkt, Serie ' + r.streak).join('\n') || 'noch keine Benutzer');
 }
+
+// ---------- Push-Erinnerungen (17.12.2026) ----------
+// Wer Push eingeschaltet hat, bekommt Mo–Sa Push statt Mail. Klappt kein Push, geht automatisch die Mail raus.
+// Freigabe: Liste der Benutzer (nameKey, klein geschrieben). Für alle freischalten: const PUSH_FOR = ['*'];
+const PUSH_FOR = ['machermax'];
+const PU_H = ['nameKey', 'endpoint', 'modus', 'zeit'];
+const PU_HOST = /^https:\/\/(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*notify\.windows\.com)\/\S+$/i;
+function pushOk_(key) { return PUSH_FOR.indexOf('*') >= 0 || PUSH_FOR.indexOf(String(key)) >= 0; }
+function puRows_() { return shRows_(shX_('Push', PU_H), PU_H).filter(x => x.nameKey !== ''); }
+function pushModes_() { const m = {}; try { puRows_().forEach(x => { if (pushOk_(x.nameKey)) m[x.nameKey] = +x.modus === 1 ? 1 : 2; }); } catch (e) { Logger.log('Push-Liste: ' + e); } return m; }
+function pushInfo_(key) {
+  if (!pushOk_(key)) return null;
+  try { const my = puRows_().filter(x => String(x.nameKey) === String(key)); return { k: vapid_().pub, n: my.length, m: my.length ? (+my[0].modus === 1 ? 1 : 2) : 0, e: my.map(x => String(x.endpoint).slice(-24)) }; } catch (e) { Logger.log('Push-Info: ' + e); return null; }
+}
+function push_(o, q) {
+  if (!pushOk_(o.nameKey)) return { ok: false, err: 'Push ist noch nicht freigeschaltet' };
+  const s = shX_('Push', PU_H), ep = String(q.ep || '').slice(0, 1000), m = +q.m === 1 ? 1 : 2;
+  const del = f => puRows_().filter(f).reverse().forEach(x => s.deleteRow(x.row));
+  if (q.do === 'on') {
+    if (!PU_HOST.test(ep)) return { ok: false, err: 'Push-Adresse unbekannt' };
+    del(x => String(x.endpoint) === ep); // ein Handy gehört immer nur zu einem Benutzer
+    const old = puRows_().filter(x => x.nameKey === o.nameKey); if (old.length >= 5) s.deleteRow(old[0].row);
+    s.appendRow([o.nameKey, ep, m, new Date()]);
+    puRows_().filter(x => x.nameKey === o.nameKey).forEach(x => s.getRange(x.row, 3).setValue(m));
+    return { ok: true, sent: q.test ? pushTo_(o, '✅ Push ist an', 'So sieht deine Erinnerung ab jetzt aus, ' + o.name + '.') : false };
+  }
+  if (q.do === 'off') { del(x => x.nameKey === o.nameKey && (!ep || String(x.endpoint) === ep)); return { ok: true }; }
+  if (q.do === 'mode') { puRows_().filter(x => x.nameKey === o.nameKey).forEach(x => s.getRange(x.row, 3).setValue(m)); return { ok: true }; }
+  if (q.do === 'test') return pushTo_(o, '💪 Test-Push', 'Klappt! So kommt deine Erinnerung an.') ? { ok: true } : { ok: false, err: 'Push kam nicht durch – bitte aus- und wieder einschalten' };
+  return { ok: false, err: 'unbekannt' };
+}
+// true = mindestens ein Handy hat die Nachricht angenommen. Abgemeldete Handys fliegen aus der Liste.
+function pushTo_(o, title, body) {
+  let ok = false;
+  try {
+    const my = puRows_().filter(x => x.nameKey === o.nameKey); if (!my.length) return false;
+    CacheService.getScriptCache().put('pt_' + o.token, JSON.stringify({ t: title, b: body }), 21600);
+    const s = shX_('Push', PU_H);
+    my.reverse().forEach(x => { try {
+      const c = pushSend_(String(x.endpoint));
+      if (c >= 200 && c < 300) ok = true; else Logger.log('Push ' + o.name + ': HTTP ' + c);
+      if (c === 404 || c === 410) s.deleteRow(x.row);
+    } catch (e) { Logger.log('Push ' + o.name + ': ' + e); } });
+  } catch (e) { Logger.log('Push ' + o.name + ': ' + e); }
+  return ok;
+}
+let PJ_ = {}; // Ausweis pro Push-Dienst, einmal je Ausführung
+function pushSend_(ep) {
+  const aud = ep.match(/^https:\/\/[^\/]+/)[0];
+  if (!PJ_[aud]) PJ_[aud] = vapidJwt_(aud);
+  return UrlFetchApp.fetch(ep, { method: 'post', headers: { Authorization: 'vapid t=' + PJ_[aud] + ', k=' + vapid_().pub, TTL: '14400', Urgency: 'high' }, payload: '', muteHttpExceptions: true, followRedirects: false }).getResponseCode();
+}
+// --- Schlüssel & Unterschrift (P-256). Der geheime Schlüssel entsteht auf dem Server und liegt nur in den Skripteigenschaften. ---
+const B_ = x => BigInt(x), EP_ = B_('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), EN_ = B_('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551');
+const EG_ = [B_('0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), B_('0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
+const O_ = B_(0), I_ = B_(1);
+function md_(a, m) { const r = a % m; return r < O_ ? r + m : r; }
+function inv_(a, m) { let r0 = m, r1 = md_(a, m), t0 = O_, t1 = I_; while (r1 > O_) { const q = r0 / r1; [r0, r1] = [r1, r0 - q * r1]; [t0, t1] = [t1, t0 - q * t1]; } return md_(t0, m); }
+function ecDbl_(p) { const [x, y, z] = p; if (y === O_ || z === O_) return [O_, I_, O_]; const P = EP_, d = md_(z * z, P), g = md_(y * y, P), b = md_(x * g, P), a = md_(B_(3) * (x - d) * (x + d), P), x3 = md_(a * a - B_(8) * b, P);
+  return [x3, md_(a * (B_(4) * b - x3) - B_(8) * g * g, P), md_(B_(2) * y * z, P)]; }
+function ecAdd_(p, q) { if (p[2] === O_) return q; if (q[2] === O_) return p; const P = EP_, a = md_(p[2] * p[2], P), b = md_(q[2] * q[2], P), u1 = md_(p[0] * b, P), u2 = md_(q[0] * a, P), s1 = md_(p[1] * q[2] * b, P), s2 = md_(q[1] * p[2] * a, P);
+  if (u1 === u2) return s1 === s2 ? ecDbl_(p) : [O_, I_, O_]; const h = md_(u2 - u1, P), r = md_(s2 - s1, P), h2 = md_(h * h, P), h3 = md_(h * h2, P), v = md_(u1 * h2, P), x = md_(r * r - h3 - B_(2) * v, P);
+  return [x, md_(r * (v - x) - s1 * h3, P), md_(h * p[2] * q[2], P)]; }
+function ecMul_(k) { let r = [O_, I_, O_], a = [EG_[0], EG_[1], I_]; while (k > O_) { if (k & I_) r = ecAdd_(r, a); a = ecDbl_(a); k >>= I_; } const i = inv_(r[2], EP_), i2 = md_(i * i, EP_); return [md_(r[0] * i2, EP_), md_(r[1] * i2 * i, EP_)]; }
+function hx_(n) { return n.toString(16).padStart(64, '0'); }
+function hb_(h) { const o = []; for (let i = 0; i < h.length; i += 2) { const v = parseInt(h.substr(i, 2), 16); o.push(v > 127 ? v - 256 : v); } return o; }
+function bn_(b) { return B_('0x' + b.map(x => ('0' + (x & 255).toString(16)).slice(-2)).join('')); }
+function b64u_(b) { return Utilities.base64EncodeWebSafe(b).replace(/=+$/, ''); }
+let VA_ = null;
+function vapid_() {
+  if (VA_) return VA_;
+  const p = PropertiesService.getScriptProperties(); let d = p.getProperty('VAPID_D'), pub = p.getProperty('VAPID_PUB');
+  if (!d || !pub) {
+    let seed = ''; for (let i = 0; i < 6; i++) seed += Utilities.getUuid();
+    d = hx_(md_(bn_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, seed, Utilities.Charset.UTF_8)), EN_ - I_) + I_);
+    const q = ecMul_(B_('0x' + d)); pub = b64u_(hb_('04' + hx_(q[0]) + hx_(q[1])));
+    p.setProperties({ VAPID_D: d, VAPID_PUB: pub });
+  }
+  return VA_ = { d: d, pub: pub };
+}
+function vapidJwt_(aud) {
+  const u = s => b64u_(Utilities.newBlob(s).getBytes()), m = u('{"typ":"JWT","alg":"ES256"}') + '.' + u(JSON.stringify({ aud: aud, exp: Math.floor(Date.now() / 1000) + 43200, sub: APP_LINK }));
+  const d = vapid_().d, db = hb_(d), D = B_('0x' + d), e = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, m, Utilities.Charset.UTF_8), z = bn_(e);
+  for (let c = 0; ; c++) { // Zufallszahl k fest aus Schlüssel + Nachricht abgeleitet, nie zweimal für verschiedene Nachrichten gleich
+    const k = bn_(Utilities.computeHmacSha256Signature(e.concat([c]), db)); if (k === O_ || k >= EN_) continue;
+    const r = md_(ecMul_(k)[0], EN_); if (r === O_) continue;
+    const s = md_(inv_(k, EN_) * (z + r * D), EN_); if (s === O_) continue;
+    return m + '.' + b64u_(hb_(hx_(r) + hx_(s)));
+  }
+}
+// einmal im Editor ausführen: holt die Google-Freigabe für den Push-Versand und legt den Schlüssel an (verschickt nichts)
+function pushEinrichten() { const c = UrlFetchApp.fetch('https://fcm.googleapis.com/', { muteHttpExceptions: true }).getResponseCode(); Logger.log('Push bereit. Dienst erreichbar: HTTP ' + c + ' · Schlüssel: ' + vapid_().pub.slice(0, 12) + '…'); }

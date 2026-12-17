@@ -625,7 +625,7 @@ function renderMenu(){
   else if(tDone&&yMiss){cls="bad";b="✅ Heute erledigt. Gestern fehlt noch (−3) – <b>jetzt nachholen holt 4 Punkte zurück.</b>"}
   else if(tDone){cls="good";b="✅ Heute erledigt. Stark, "+(state.name||"")+"!"}
   else if(yMiss){cls="bad";b="😢 Gestern verpasst (−3). Erst das heutige Workout, dann ein zweites zum Nachholen – das holt 4 Punkte zurück."}
-  else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
+  else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(window.pushOn&&pushOn()?" Um 18 Uhr kommt sonst ein Push.":email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
   else{cls="good";b="😴 Sonntag = Ruhetag. Lust? Stell dir dein eigenes Workout zusammen (+1) – die 🔥-Serie reißt so oder so nicht."}
   if(XMAS(t))b+=" 🎄 Heute doppelte Punkte!";
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
@@ -1637,6 +1637,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="adj.js?v=3"></script>
 <script src="trophy.js?v=1"></script>
 <script src="soc.js?v=25"></script>
+<script src="push.js?v=1"></script>
 <script>
 (function(){
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
