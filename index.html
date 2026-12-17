@@ -570,7 +570,7 @@ function ptsHist(S){
     // Tages-Challenge des Tages
     const dc=CH["d:"+k],df=typeof dailyFor==="function"?dailyFor(k):null;
     if(past&&df&&k>=CH_START){if(!dc||dc.failed||!dc.p)add(k,0,"Tages-Challenge „"+df.n+"“: +"+(df.p||2)*X,"x");else if(dc.at!==k)add(k,0,"Tages-Challenge am selben Tag: +"+(df.p||2)*X+" statt +"+dc.p*X,"x")}
-    if(parse(k).getDay()===6){if(weekRun>=6&&!open)add(k,3,"Volle Woche Mo–Sa","b");else if(past||k===t&&!open)add(k,0,"Volle Woche Mo–Sa: +3 (jeden Tag Mo–Sa trainieren)","x");weekRun=0;wkMiss=false}
+    if(parse(k).getDay()===6){if(weekRun>=6&&!open)add(k,3,"Volle Woche Mo–Sa","b");else if(addDays(k,-5)>=st0&&(past||k===t&&!open))add(k,0,"Volle Woche Mo–Sa: +3 (jeden Tag Mo–Sa trainieren)","x");weekRun=0;wkMiss=false}
   }
   const CN={"d:":"Tages-Challenge","w:":"Wochen-Challenge","e:":"Easter Egg","du":"Duell","g:":"Gruppen-Challenge"};
   Object.keys(CH).forEach(x=>{const c=CH[x];if(!c||!c.p||!c.at)return;const pre=x.slice(0,2),day=pre==="d:"?x.slice(2):c.at;if(day<st0||day>CH_END)return;
