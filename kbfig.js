@@ -39,10 +39,10 @@ const ik=(S,T,a,b,hint)=>{const v=sub(T,S),d=Math.max(.05,Math.min(len(v),a+b-.0
 function shorten(q){const L=len(sub(q.nk,q.pv)),W=.62;if(L<=W+.02)return q;const dl=nrm(sub(q.nk,q.pv)).map(v=>v*(W-L)),o=Object.assign({},q);
   ["nk","hd","sL","sR"].forEach(k=>o[k]=add(q[k],dl));
   ["L","R"].forEach(s=>{const H=q["h"+s],E=q["e"+s],S0=q["s"+s],ua=len(sub(E,S0)),fa=len(sub(H,E));
-    if(H[1]<.07){const r=ik(o["s"+s],H,ua,fa,sub(E,add(S0,sub(H,S0),.5)));o["e"+s]=r.e;o["h"+s]=r.h}else{o["e"+s]=add(E,dl);o["h"+s]=add(H,dl)}});
+    const dh=H[1]<.07?[dl[0],0,dl[2]]:dl;o["e"+s]=add(E,dh);o["h"+s]=add(H,dh);if(E[1]<.07)o["e"+s][1]=E[1]});
   return o}
 function ubJ(k,ms){const r=window.ubPose(k,ms),q=shorten(r.p),s=.95,S=v=>v?[v[0]*s,v[1]*s,v[2]*s]:null;
-  const J=build({nk:S(q.nk),pv:S(q.pv),hd:S(q.hd),sd:sub(S(q.sR),S(q.sL)),arms:[[S(q.sL),S(q.eL),S(q.hL)],[S(q.sR),S(q.eR),S(q.hR)]],legs:[[S(q.pL),S(q.kL),S(q.fL)],[S(q.pR),S(q.kR),S(q.fR)]]});
+  const J=build({nk:S(q.nk),pv:S(q.pv),hd:S(q.hd),sd:sub(S(q.sL),S(q.sR)),arms:[[S(q.sL),S(q.eL),S(q.hL)],[S(q.sR),S(q.eR),S(q.hR)]],legs:[[S(q.pL),S(q.kL),S(q.fL)],[S(q.pR),S(q.kR),S(q.fR)]]});
   return {J,F:{fix:1,cam:[r.c[0],r.c[1]],K:r.c[2]/s,cx:r.c[3],cy:r.c[4]}}}
 // ---------- Platzhalter im SVG → Zeichenfläche ----------
 const REG=new Map();let NID=0;
