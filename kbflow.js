@@ -100,7 +100,7 @@ function fit(E,n){const k=E.n+n;if(fits.has(k))return fits.get(k);let a=9,b=-9,c
 const shade=(hex,k)=>{const n=parseInt(hex.slice(1),16);return "rgb("+[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join()+")"};
 const SKIN="#dfa27a",RED="#e0263a",HAIR="#4b3527",SHOE="#cfd5dd";
 // Rumpf als runde Form: [Höhe über dem Becken, halbe Breite, halbe Tiefe, Versatz nach vorne]
-const R_SK=[[.06,.126,.1,0],[.14,.119,.095,0],[.22,.124,.1,.003],[.3,.146,.112,.009],[.37,.168,.126,.014],[.43,.172,.119,.008],[.475,.148,.096,0],[.505,.1,.074,-.004],[.535,.058,.056,0]];
+const R_SK=[[.06,.126,.1,0],[.14,.119,.095,0],[.22,.124,.1,.003],[.3,.148,.112,.009],[.37,.174,.126,.014],[.43,.19,.119,.008],[.475,.176,.098,0],[.505,.118,.076,-.004],[.535,.06,.056,0]];
 const R_SH=[[-.12,.045,.045,0],[-.105,.1,.085,0],[-.06,.143,.117,0],[0,.154,.125,0],[.05,.147,.117,0],[.1,.13,.104,0]];
 const crv=(T,h)=>{let i=0;while(i<T.length-2&&h>T[i+1][0])i++;const a=T[Math.max(0,i-1)],b=T[i],c=T[i+1],d=T[Math.min(T.length-1,i+2)],t=Math.max(0,Math.min(1,(h-b[0])/(c[0]-b[0])));return [1,2,3].map(k=>.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t*t*t))};
 const prof=(p,t)=>{const x=t*(p.length-1),i=Math.min(p.length-2,Math.floor(x)),u=x-i,s=u*u*(3-2*u);return p[i]+(p[i+1]-p[i])*s};
@@ -131,7 +131,7 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
     const d=nrm(sub(t,f));tube(add(add(f,d,-.04),[0,-.018,0]),t,[.034,.041,.038,.028],SHOE,.004)});
   // Rumpf
   const ax=h=>{const t=Math.max(0,Math.min(1,(h-.02)/.4));return [nrm(mix(J.f0,J.fw,t)),nrm(mix(J.sd0,J.sd,t))]},up=nrm(J.up);
-  const surf=(T,h,a,o=1)=>{const [f,s]=ax(h),[w,d,off]=crv(T,h),c=Math.cos(a),q=Math.sin(a);return {p:add(add(add(J.pv,up,h*TS),f,off+d*c*o),s,w*q*o),n:nrm(add(f.map(v=>v*c/d),s,q/w))}};
+  const surf=(T,h,a,o=1)=>{const [f,s]=ax(h),[w,d,of0]=crv(T,h),c=Math.cos(a),q=Math.sin(a),bu=Math.max(0,Math.min(1,h/.5)),off=of0+(J.bend||0)*4*bu*(1-bu);return {p:add(add(add(J.pv,up,h*TS),f,off+d*c*o),s,w*q*o),n:nrm(add(f.map(v=>v*c/d),s,q/w))}};
   const loft=(T,h0,h1,nr,col,zb)=>{const N=SM?18:32;nr=SM?Math.ceil(nr/2):nr;L.push([p(add(J.pv,up,(h0+h1)/2*TS))[2]+zb,()=>{const rows=[];for(let i=0;i<=nr;i++){const h=h0+(h1-h0)*i/nr,row=[];for(let k=0;k<=N;k++){const q=surf(T,h,k/N*6.2832);row.push([p(q.p),q.n])}rows.push(row)}
       g.lineWidth=1.3;const od=dot(up,VW)>0;for(let m=0;m<nr;m++){const i=od?m:nr-1-m,A=rows[i],B=rows[i+1];for(let k=0;k<N;k++){const n=add(A[k][1],A[k+1][1]);if(dot(n,VW)<-.1)continue;const c=shade(col,Math.round(lit(nrm(n))*120)/120),a=A[k][0],b=A[k+1][0],d=B[k+1][0],e=B[k][0];
         g.fillStyle=g.strokeStyle=c;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.lineTo(d[0],d[1]);g.lineTo(e[0],e[1]);g.closePath();g.fill();g.stroke()}}}])};
@@ -145,9 +145,8 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
   // Hose liegt immer über der Haut des Bauchs, wenn man von vorne oder unten schaut
   {const a=L[L.length-2],b=L[L.length-1];if(Math.abs(a[0]-b[0])<.16){L.length-=2;const d=(a[0]+b[0])/2;L.push([d-.05,()=>{bh>.75?(hose(),skin()):(skin(),hose())}])}}
   // Hals und Arme
-  [0,1].forEach(i=>tube(add(J.nk,up,.01),add(J['s'+i],up,-.03),[.05,.052,.06],SKIN,-.03));
-  tube(add(J.nk,up,-.02),add(J.hd,up,-.05),[.062,.05,.05],SKIN,-.004);
-  [0,1].forEach(i=>{const s=add(J["s"+i],up,-.035),e=J["e"+i],h=J["h"+i];tube(s,add(s,sub(e,s),.3),[.067,.068,.055],SKIN,.022);tube(s,e,[.058,.057,.056,.045,.04],SKIN,.012);tube(e,h,[.041,.048,.042,.033,.028],SKIN,.014);tube(h,add(h,nrm(sub(h,e)),.035),[.032,.038,.034],SKIN,.05)});
+  tube(add(J.nk,up,-.03),add(J.nk,sub(J.hd,J.nk),.62),[.058,.05,.047],SKIN,-.004);
+  [0,1].forEach(i=>{const s=add(J["s"+i],up,-.035),e=J["e"+i],h=J["h"+i];tube(s,add(s,sub(e,s),.3),[.067,.068,.055],SKIN,.022);tube(s,e,[.058,.057,.056,.045,.04],SKIN,.012);tube(e,h,[.041,.048,.042,.033,.028],SKIN,.014);tube(h,add(h,J['hv'+i]||nrm(sub(h,e)),.085),[.027,.04,.043,.038,.026],SKIN,.05)});
   // Kopf
   {const tl=Math.min(.7,Math.hypot(up[0],up[2])*.75),hf=J.hf?nrm(add(J.hf,up,-dot(J.hf,up)*.5)):nrm(add(J.fw,up,tl)),hu=nrm(add(up,hf,-dot(up,hf))),hs=nrm(J.sd),O=J.hd,at=(f,u,s,k=1)=>add(add(add(O,hf,f*.093*k),hu,u*.112*k),hs,s*.079*k),vis=(f,u,s)=>dot(nrm(add(add(hf.map(v=>v*f),hu,u),hs,s)),VW);
    L.push([p(O)[2]+.012,()=>{const N=SM?14:22,M=SM?9:15;g.lineWidth=1.3;const P=[];for(let i=0;i<=M;i++){const a=i/M*Math.PI,row=[];for(let k=0;k<=N;k++){const b=k/N*6.2832;const u=Math.cos(a),c=Math.sin(a),f=c*Math.cos(b),s=c*Math.sin(b),jw=u<0?1+u*.2:1;row.push([p(at(f*(u<0?1+u*.1:1),u,s*jw)),f,u,s])}P.push(row)}
@@ -159,6 +158,7 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
      const dotm=(f,u,s,r,col)=>{if(vis(f,u,s)<.12)return;const a=p(at(f,u,s));g.fillStyle=col;g.beginPath();g.arc(a[0],a[1],r*K,0,7);g.fill()},ln=(q,w,col)=>{if(vis(...q[1])<.15)return;g.strokeStyle=col;g.lineWidth=w*K;g.lineCap="round";g.beginPath();q.forEach((x,i)=>{const a=p(at(...x));i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.stroke()};
      [-1,1].forEach(z=>{dotm(.9,.06,.4*z,.0105,"#2b1c14");ln([[.93,.2,.2*z],[.88,.25,.4*z],[.78,.2,.6*z]],.011,HAIR)});
      ln([[.98,.06,0],[1.17,-.14,0],[1.0,-.2,0]],.016,shade(SKIN,.84));ln([[.87,-.46,-.2],[.93,-.48,0],[.87,-.46,.2]],.01,"#9c5a45")}])}
+  if(J.lines)J.lines.forEach(([A,B])=>{const a=p(A),b=p(B);L.push([(a[2]+b[2])/2,()=>{g.strokeStyle="#ffb020";g.lineWidth=.022*K;g.lineCap="round";g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}])});
   // Kettlebell
   if(J.kb){const b=add(J.kb,J.kd,.19),a=p(b),sd=nrm(add(J.sd,J.kd,-dot(J.sd,J.kd)));const q=(u,v)=>p(add(add(J.kb,J.kd,u),sd,v)),pts=[q(.13,-.07),q(.02,-.082),q(-.012,-.045),q(-.012,.045),q(.02,.082),q(.13,.07)];
    L.push([a[2],()=>{const R=.118*K,G=g.createRadialGradient(a[0]-R*.35,a[1]-R*.4,R*.1,a[0],a[1],R);G.addColorStop(0,"#ffd09a");G.addColorStop(.4,"#ff9f43");G.addColorStop(1,"#b85f10");g.fillStyle=G;g.beginPath();g.arc(a[0],a[1],R,0,7);g.fill()}]);
