@@ -462,7 +462,7 @@ try{renderMenu()}catch(e){}
   ask("📏 <b>Erst der Starttest!</b><br>Bevor die Challenge losgeht, einmal kurz testen, wo du stehst: 4 Übungen, jeweils so lange bzw. so oft du kannst – ca. 8 Min<br><br>Ab 27.12. kannst du freiwillig den Abschlusstest machen und siehst, um wie viel Prozent du besser geworden bist.",()=>rekOpen("t"),null,"Zum Starttest","Später");return}
   return _st.apply(this,arguments)}}
 // 13.12.2026: Links/Rechts – die Figur zeigt eine Seite; für die andere Seite wird sie gespiegelt (grün = rechts)
-(function(){const DEP={bridge1:"L",deadbug:"R",birddog:"L",split:"L",hip:"R",pigeon:"L",quad:"L",calfs:"R",twist:"R",shoulder:"L",sides:"R",bss:"L",rdl1:"L"};
+(function(){const DEP={bridge1:"L",deadbug:"R",birddog:"L",split:"L",hip:"R",pigeon:"L",quad:"L",calfs:"R",twist:"R",shoulder:"L",sides:"R",side:"L",bss:"L",rdl1:"L"};
   const fx=a=>Array.isArray(a)?a.map((v,i)=>i%2?v:200-v):a;
   const mir=(p,fr)=>{if(!p||!p.a)return p;const q=fr?Object.assign({},p,{t:fx(p.t),h:fx(p.h),a:fx(p.a),a2:fx(p.a2),g:fx(p.g),g2:fx(p.g2),f:p.f?[-p.f[0],p.f[1]]:p.f}):p;return Object.assign({},q,{a:q.a2,a2:q.a,g:q.g2,g2:q.g})};
   Object.keys(DEP).forEach(b=>{const P=POSE[b];if(!P)return;const M=Object.assign({},P,{s:mir(P.s,P.fr),e:mir(P.e,P.fr)});if(P.seq)M.seq=P.seq.map(x=>[mir(x[0],P.fr)].concat(x.slice(1)));POSE[b+"_m"]=M});

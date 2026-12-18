@@ -74,6 +74,31 @@ function twistJ(P,p,m){let t=0;["g","g2"].forEach(k=>{const a=P.s[k],b=P.e[k];if
   const pv=[.25,.1,0],nk=[-.3,.1,0],ka=pth([[.69,.07,.1],[.5,.45,0],[.45,.12,-.3]],t),fa=pth([[1.12,.06,.1],[.85,.14,.05],[.7,.08,-.05]],t);
   return build({nk:Z(nk),pv:Z(pv),hd:Z([-.47,.12,0]),face:[0,1,0],sd:[0,0,z],arms:[[Z([-.3,.1,-.19]),Z([-.32,.05,-.48]),Z([-.34,.04,-.75])],[Z([-.3,.1,.19]),Z([-.32,.05,.48]),Z([-.34,.04,.75])]],
     legs:[[Z([.25,.1,-.1]),Z([.69,.06,-.1]),Z([1.12,.06,-.1])],[Z([.25,.1,.1]),Z(ka),Z(fa)]]})}
+// ---------- Seitstütz (18.12.2026): direkt in 3D, Körper ganz seitlich, Brust zur Kamera ----------
+// m=false: linke Seite (linker Unterarm am Boden, Kopf links), m=true: rechte Seite gespiegelt
+function sideJ(P,p,m){const n=p.t.length,a=P.s.t[n-1],b=P.e.t[n-1];let u=b!==a?(a-p.t[n-1])/(a-b):1;u=Math.max(0,Math.min(1,u));
+  const X=v=>m?[-v[0],v[1],v[2]]:v;
+  const sB=[-.5,.36,0],eB=[-.5,.06,0],hB=[-.5,.04,.27];               // unterer Arm: Ellbogen unter der Schulter, Unterarm nach vorn
+  const nk=add(sB,[.06,.18,0]); // Körperlinie Kopf–Fuß
+  const pv0=add(nk,nrm(sub([.9,.12,0],nk)),TO);
+  const pv=add(pv0,[0,-.3*(1-u),0]);                                     // Start: Hüfte am Boden, dann hoch
+  const up=nrm(sub(nk,pv)),dn=nrm([-up[1]*-1,-up[0]*-1,0]);const sd=dn[1]>0?dn.map(v=>-v):dn; // sd zeigt zur unteren Seite
+  const hd=add(nk,nrm(sub(nk,pv0)),HD);
+  const sT=sub(nk,sd.map(v=>v*SW)),sBot=add(nk,sd,SW);
+  const pB=add(pv,sd,HW),pT=sub(pv,sd.map(v=>v*HW)),dir=nrm(sub([.9,.12,0],nk));
+  const fB=add(add(pv0,sd,HW),dir,TH+SH-.005),fT=add(fB,[.02,.13,0]);fB[1]=Math.max(fB[1],CL.f);
+  const kB=ik(pB,fB,TH,SH,[0,0,1]),kT=ik(pT,fT,TH,SH,[0,0,1]);
+  const eBot=add(sBot,[0,-UA,0]),hBot=add(eBot,[0,-.01,FA]);eBot[1]=Math.max(eBot[1],CL.e);
+  const aT={e:add(sT,[0,UA,0]),h:add(sT,[0,UA+FA-.005,0])};                 // oberer Arm gestreckt nach oben
+  const bot={s:sBot,e:eBot,h:hBot,p:pB,k:kB.e,f:fB},top={s:sT,e:aT.e,h:aT.h,p:pT,k:kT.e,f:fT};
+  const L=m?top:bot,R=m?bot:top;
+  const J=build({nk:X(nk),pv:X(pv),hd:X(hd),face:[0,0,1],sd:X(sub(L.s,R.s)),arms:[[X(L.s),X(L.e),X(L.h)],[X(R.s),X(R.e),X(R.h)]],
+    legs:[[X(L.p),X(L.k),X(L.f),X(add(L.f,[0,.02,.12]))],[X(R.p),X(R.k),X(R.f),X(add(R.f,[0,.02,.12]))]]});
+  J["hv"+(m?1:0)]=[0,0,1];J.arw=X(add(pv0,[.12,.3,0]));return J}
+function sideFit(m){const cam=CAM_S;let a=1e9,b=-1e9,c=1e9,d=-1e9;const P=m?POSE.side_m:POSE.side;
+  [P.s,P.e].forEach(p=>{const J=sideJ(P,p,m);["hd","nk","pv","h0","h1","e0","e1","k0","k1","f0_","f1_","t0","t1"].forEach(k=>{const q=KBF.proj(J[k],cam),r=k==="hd"?.15:.09;a=Math.min(a,q[0]-r);b=Math.max(b,q[0]+r);c=Math.min(c,q[1]-r);d=Math.max(d,q[1]+r)})});
+  const K=Math.min(184/(b-a),84/(d-c));return {fix:1,cam,K,cx:100-(a+b)/2*K,cy:64-(c+d)/2*K}}
+const SIDEF={};
 // ---------- 3D-Figuren aus ub3d ----------
 // ub3d hat einen sehr langen Rumpf: auf menschliche Länge kürzen, Hände am Boden bleiben stehen
 function shorten(q){const L=len(sub(q.nk,q.pv)),W=.56;if(L<=W+.02)return q;const dl=nrm(sub(q.nk,q.pv)).map(v=>v*(W-L)),o=Object.assign({},q);
@@ -116,6 +141,10 @@ function fit(P,key){let f=FITS.get(P);if(f)return f;const cam=P.fr?CAM_F:CAM_S;l
 const oldSk=skDraw;
 skDraw=function(P,p,showD2){if(!on()||!P)return oldSk.apply(this,arguments);
   try{if(P.top){if((P===POSE.twist||P===POSE.twist_m)&&p)return reg({J:twistJ(P,p,P===POSE.twist_m),F:{fix:1,cam:CAM_S,K:1.3*PX,cx:76,cy:78}});return oldSk.apply(this,arguments)}
+    {const k0=PKEY.get(P);if(k0==="side"||k0==="side_m"){const m=k0==="side_m",F=SIDEF[k0]||(SIDEF[k0]=sideFit(m)),J=sideJ(P,p,m);
+      let over="";if(showD2){const q=KBF.proj(J.arw,F.cam),x=(F.cx+q[0]*F.K).toFixed(1),y=(F.cy+q[1]*F.K).toFixed(1);
+        over='<g fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M'+x+' '+(+y+12)+' V'+(+y-4)+' M'+(x-5)+' '+(+y+1)+' L'+x+' '+(+y-5)+' L'+(+x+5)+' '+(+y+1)+'"/></g>'}
+      return reg({J,F,over})}}
     const u=window.ubFor&&ubFor(P);if(u&&window.ubPose)return window.ubFrame(u,performance.now());
     const fr=!!P.fr,key=PKEY.get(P),kb0=key&&key.replace(/_m$/,""),z=fit(P,key),J=skJ(P,p,key),cam=fr?CAM_F:CAM_S,W0=fr?[0,(100-p.t[p.t.length-1])/PX,(p.t[p.t.length-2]-100)/PX]:[(p.t[p.t.length-2]-100)/PX,(100-p.t[p.t.length-1])/PX,0],qa=KBF.proj(J.pv,cam),qb=KBF.proj(W0,cam),MO='translate('+((qa[0]-qb[0])*K0*z.z).toFixed(1)+','+((qa[1]-qb[1])*K0*z.z).toFixed(1)+') ',M='translate(100,60) scale('+z.z.toFixed(3)+') translate('+(-z.bx).toFixed(2)+','+(-z.by).toFixed(2)+') '+(fr?MF:MS);
     return reg({J,F:{fix:1,cam,K:K0*z.z,cx:100+(100-z.bx)*z.z,cy:60+(99-z.by)*z.z},props:P.d?'<g transform="'+M+(CHAIR[kb0]?' translate('+CHAIR[kb0]+',99) scale('+CS+') translate('+(-CHAIR[kb0])+',-99)':'')+'">'+P.d+'</g>':"",over:showD2&&P.d2&&!TOWEL[key&&key.replace(/_m$/,"")]?'<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="'+MO+M+'">'+P.d2+'</g>':""})}
