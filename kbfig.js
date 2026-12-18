@@ -99,6 +99,49 @@ function sideFit(m){const cam=CAM_S;let a=1e9,b=-1e9,c=1e9,d=-1e9;const P=m?POSE
   [P.s,P.e].forEach(p=>{const J=sideJ(P,p,m);["hd","nk","pv","h0","h1","e0","e1","k0","k1","f0_","f1_","t0","t1"].forEach(k=>{const q=KBF.proj(J[k],cam),r=k==="hd"?.15:.09;a=Math.min(a,q[0]-r);b=Math.max(b,q[0]+r);c=Math.min(c,q[1]-r);d=Math.max(d,q[1]+r)})});
   const K=Math.min(184/(b-a),84/(d-c));return {fix:1,cam,K,cx:100-(a+b)/2*K,cy:64-(c+d)/2*K}}
 const SIDEF={};
+// ---------- 18.12.2026: Übungen mit viel Armbewegung direkt in 3D (Türrahmen, Russenhocke, Kreuzheben mit Kiste, Balance) ----------
+const lerp=(a,b,u)=>Array.isArray(a)?a.map((v,i)=>v+(b[i]-v)*u):a+(b-a)*u,ease=u=>u*u*(3-2*u);
+// Fortschritt 0..1 zwischen alter Start- und Endpose
+function uOf(P,p){let n=0,d=0;["t","a","a2","g","g2","h"].forEach(k=>{const A=P.s[k],B=P.e[k],C=p[k];if(!A||!B||!C)return;for(let i=0;i<A.length;i++){const e=B[i]-A[i];n+=(C[i]-A[i])*e;d+=e*e}});return d?Math.max(0,Math.min(1,n/d)):1}
+// stehende/hockende Figur aus wenigen Angaben: o.F Blickrichtung, o.pv Becken, o.ln Vorlage (rad), Füße, Hände, Ellbogen-/Knie-Hinweise
+function mkJ(o){const F=nrm(o.F),Y=[0,1,0],up=nrm(add(Y.map(v=>v*Math.cos(o.ln||0)),F,Math.sin(o.ln||0))),Lf=nrm(crs(up,F));
+  const pv=o.pv,nk=add(pv,up,TO),hd=add(add(nk,up,HD*.95),F,.02);
+  const sL=add(nk,Lf,SW),sR=add(nk,Lf,-SW),pL=add(pv,Lf,HW),pR=add(pv,Lf,-HW);
+  const A=(S,T,h)=>{const r=ik(S,T,UA,FA,h);return [S,r.e,r.h]},Lg=(P0,T,h,ft)=>{const r=ik(P0,T,TH,SH,h);return [P0,r.e,r.h,add(r.h,ft||F,.13)]};
+  const hL=o.hL(nk,Lf,up,sL),hR=o.hR(nk,Lf,up,sR);
+  const J=build({nk,pv,hd,face:F,sd:Lf,arms:[A(sL,hL,o.eL||[0,-1,0]),A(sR,hR,o.eR||[0,-1,0])],legs:[Lg(pL,o.fL,o.kL||F,o.tL),Lg(pR,o.fR,o.kR||F,o.tR)]});
+  return J}
+const KISTE=[.2,.15,.15];
+const ARMX={
+ // Brustdehnung im Türrahmen (von vorn): Oberarme waagerecht, Unterarme senkrecht am Rahmen, kleiner Schritt nach vorn
+ chest:{cam:CAM_F,j:u=>{const v=ease(u),F=[-1,0,0];return mkJ({F,pv:[-.06*v,.94-.02*v,0],ln:.1*v,fL:[-.18*v,.05,.13],fR:[.02,.05,-.13],
+   hL:(nk,L,up,S)=>lerp(add(S,[0,-UA-FA+.02,.03]),add(add(S,L,UA),[0,FA,0]),v),hR:(nk,L,up,S)=>lerp(add(S,[0,-UA-FA+.02,-.03]),add(add(S,L,-UA),[0,FA,0]),v),
+   eL:[.4,-1,.6],eR:[.4,-1,-.6]})},
+   post:z=>[[.02,0,z],[.02,1.95,z],[.14,1.95,z],[.14,0,z]],props:1,txt:["Unterarme am Rahmen","kleiner Schritt nach vorne"]},
+ // Russenhocke (seitlich): tief in die Hocke, Hände vor der Brust zusammen, Ellbogen drücken die Knie nach außen
+ deep:{cam:CAM_S,j:u=>{const v=ease(u),F=[1,0,0];return mkJ({F,pv:lerp([0,.94,0],[-.17,.36,0],v),ln:.42*v,fL:[0,.05,.17],fR:[0,.05,-.17],tL:nrm([1,0,.35]),tR:nrm([1,0,-.35]),
+   kL:[1,0,.7],kR:[1,0,-.7],hL:(nk,L,up)=>add(add(nk,nrm(add([1,0,0],up,-.3)),.21),L,.025),hR:(nk,L,up)=>add(add(nk,nrm(add([1,0,0],up,-.3)),.21),L,-.025),
+   eL:[0,-.6,1],eR:[0,-.6,-1]})},txt:["Ellbogen drücken die Knie nach außen"]},
+ // Kreuzheben mit Getränkekiste (seitlich): Arme hängen senkrecht, Kiste bleibt in den Händen
+ rdl:{cam:CAM_S,j:u=>{const v=ease(u),F=[1,0,0],ln=1.15*v,pv=lerp([0,.94,0],[-.24,.7,0],v);
+   const J=mkJ({F,pv,ln,fL:[.06,.05,.13],fR:[.06,.05,-.13],kL:[1,0,0],kR:[1,0,0],hL:(nk,L,up,S)=>add(S,[0,-UA-FA+.01,-.04]),hR:(nk,L,up,S)=>add(S,[0,-UA-FA+.01,.04]),eL:[-1,0,0],eR:[-1,0,0]});
+   const c=add(lerp(J.h0,J.h1,.5),[0,-KISTE[1]-.01,0]),k=KISTE,P=[];for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1])P.push(add(c,[x*k[0],y*k[1],z*k[2]]));
+   const E=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];J.lines=E.map(([a,b])=>[P[a],P[b]]);
+   J.lines.push([J.h0,add(c,[0,k[1],-.06])],[J.h1,add(c,[0,k[1],.06])]);return J},txt:["Rücken gerade – Kiste nah am Körper"]},
+ // Balance (von vorn): auf einem Bein, Arme gestreckt seitlich, Augen zu
+ balance:{cam:CAM_F,j:u=>{const v=ease(u),F=[-1,0,0];return mkJ({F,pv:[0,.94,-.02*v],fR:[0,.05,-.12],fL:lerp([0,.05,.12],[-.22,.4,.08],v),kL:[-1,0,0],
+   hL:(nk,L,up,S)=>add(S,nrm(lerp([-.05,-1,.12],[0,0,1],v)),UA+FA-.01),hR:(nk,L,up,S)=>add(S,nrm(lerp([-.05,-1,-.12],[0,0,-1],v)),UA+FA-.01),eL:[.3,-1,0],eR:[.3,-1,0]})},txt:["Augen zu!"]}};
+const ARMF={};
+function armFit(k){if(ARMF[k])return ARMF[k];const X=ARMX[k],cam=X.cam;let a=1e9,b=-1e9,c=1e9,d=-1e9;const pts=[];
+  for(let i=0;i<=8;i++){const J=X.j(i/8);["hd","nk","pv","h0","h1","e0","e1","k0","k1","f0_","f1_","t0","t1"].forEach(n=>pts.push([J[n],n==="hd"?.15:.09]));(J.lines||[]).forEach(l=>pts.push([l[0],.02],[l[1],.02]))}
+  if(X.post)[.52,-.52].forEach(z=>X.post(z).forEach(q=>pts.push([q,.02])));
+  pts.forEach(([v,r])=>{const q=KBF.proj(v,cam);a=Math.min(a,q[0]-r);b=Math.max(b,q[0]+r);c=Math.min(c,q[1]-r);d=Math.max(d,q[1]+r)});
+  const top=X.txt.length>1||k!=="chest"?14:0,K=Math.min(184/(b-a),(96-top-(X.txt.length>1?10:0))/(d-c));
+  return ARMF[k]={fix:1,cam,K,cx:100-(a+b)/2*K,cy:(top?62:55)-(c+d)/2*K+(X.txt.length>1?-2:0)}}
+function armDraw(k,P,p,showD2){const X=ARMX[k],u=uOf(P,p),J=X.j(u),F=armFit(k),pr=v=>{const q=KBF.proj(v,F.cam);return (F.cx+q[0]*F.K).toFixed(1)+","+(F.cy+q[1]*F.K).toFixed(1)};
+  let props="";if(X.post)props=[.52,-.52].map(z=>'<polygon points="'+X.post(z).map(pr).join(" ")+'" fill="#7a6248" stroke="#5a4733" stroke-width="1"/>').join("");
+  let over="";if(showD2){const T=(t,y)=>'<text x="100" y="'+y+'" fill="var(--warn)" stroke="none" font-size="10" font-weight="700" text-anchor="middle">'+t+'</text>';over=T(X.txt[0],11)+(X.txt[1]?T(X.txt[1],108):"")}
+  return reg({J,F,props,over})}
 // ---------- 3D-Figuren aus ub3d ----------
 // ub3d hat einen sehr langen Rumpf: auf menschliche Länge kürzen, Hände am Boden bleiben stehen
 function shorten(q){const L=len(sub(q.nk,q.pv)),W=.56;if(L<=W+.02)return q;const dl=nrm(sub(q.nk,q.pv)).map(v=>v*(W-L)),o=Object.assign({},q);
@@ -141,6 +184,7 @@ function fit(P,key){let f=FITS.get(P);if(f)return f;const cam=P.fr?CAM_F:CAM_S;l
 const oldSk=skDraw;
 skDraw=function(P,p,showD2){if(!on()||!P)return oldSk.apply(this,arguments);
   try{if(P.top){if((P===POSE.twist||P===POSE.twist_m)&&p)return reg({J:twistJ(P,p,P===POSE.twist_m),F:{fix:1,cam:CAM_S,K:1.3*PX,cx:76,cy:78}});return oldSk.apply(this,arguments)}
+    {const k1=PKEY.get(P);if(ARMX[k1])return armDraw(k1,P,p,showD2)}
     {const k0=PKEY.get(P);if(k0==="side"||k0==="side_m"){const m=k0==="side_m",F=SIDEF[k0]||(SIDEF[k0]=sideFit(m)),J=sideJ(P,p,m);
       let over="";if(showD2){const q=KBF.proj(J.arw,F.cam),x=(F.cx+q[0]*F.K).toFixed(1),y=(F.cy+q[1]*F.K).toFixed(1);
         over='<g fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M'+x+' '+(+y+12)+' V'+(+y-4)+' M'+(x-5)+' '+(+y+1)+' L'+x+' '+(+y-5)+' L'+(+x+5)+' '+(+y+1)+'"/></g>'}
