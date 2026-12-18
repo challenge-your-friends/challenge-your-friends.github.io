@@ -1,8 +1,9 @@
-// Neue Figur (Mann in roter Hose) für alle bestehenden Übungen – 17.12.2026, erst nur im Konto von Max.
+// Neue Figur (Mann in roter Hose) für alle bestehenden Übungen – seit 18.12.2026 für alle Konten.
 // Übersetzt die alten Strichfiguren (POSE = Seitenansicht in 2D, ub3d = 3D) in Gelenke und zeichnet sie mit kbflow.js.
 (function(){
 if(!window.KBF||typeof skDraw!=="function")return;
-const WER=["machermax"],on=()=>{try{return !!state.name&&WER.includes(String(state.name).trim().toLowerCase())}catch(e){return false}};
+// 18.12.2026: für alle freigeschaltet. Zurück auf nur Max: ALLE=false.
+const ALLE=true,WER=["machermax"],on=()=>{try{return ALLE||(!!state.name&&WER.includes(String(state.name).trim().toLowerCase()))}catch(e){return false}};
 const add=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),nrm=a=>{const l=len(a)||1;return a.map(v=>v/l)},
   crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const SW=.19,HW=.1,PX=51;
