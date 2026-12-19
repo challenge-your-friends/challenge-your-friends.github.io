@@ -4,7 +4,7 @@ const WER=["machermax"],darf=()=>!!(state&&state.name)&&WER.includes(String(stat
 let el=null;
 function zu(){if(el){el.remove();el=null;document.body.style.overflow=""}}
 function auf(){if(el||running)return;el=document.createElement("div");el.id="ernW";el.style.cssText="position:fixed;inset:0;z-index:60;background:#111418";
-  el.innerHTML='<iframe src="ern.html?v=1" title="Ernährung" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
+  el.innerHTML='<iframe src="ern.html?v=2" title="Ernährung" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="ern-zu")zu()});
 function knopf(){let b=$("bErn");if(!darf()){if(b)b.remove();return}if(b)return;
   b=document.createElement("button");b.id="bErn";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🥗 Ernährung</b><span>Test · Kalorien, Eiweiß, Wochenplan</span>';b.onclick=auf;($("bKb")||$("bNach")).after(b)}

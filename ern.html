@@ -29,12 +29,14 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .bar{height:10px;background:#111418;border-radius:6px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
 .hint{border-left:3px solid var(--warn);padding:6px 10px;background:#2a2416;border-radius:8px;font-size:14px;margin:8px 0}
 [hidden]{display:none!important}
+details summary{cursor:pointer;color:var(--acc);font-size:14px;margin-top:4px}details ul{margin:6px 0;padding-left:18px;font-size:14px}details ol{margin:6px 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.it{display:flex;gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.it input{width:22px;height:22px;accent-color:var(--acc);flex:none}.it.ok span{text-decoration:line-through;color:var(--mut)}
 svg{display:block;width:100%}
 </style></head><body><main>
 <button id="zu" style="width:100%;margin-bottom:10px">← Zurück zu CYF</button>
 <h1>🥗 Ernährung <span class="mut sm">Test, nur für dich</span></h1>
 <p class="sm mut">Alles bleibt nur auf diesem Handy gespeichert. Grobe Richtwerte, kein ärztlicher Rat.</p>
-<div class="seg" id="tabs"><button data-t="pro">Ich</button><button data-t="ziel">Ziel</button><button data-t="plan">Plan</button><button data-t="kg">Gewicht</button></div>
+<div class="seg" id="tabs"><button data-t="pro">Ich</button><button data-t="ziel">Ziel</button><button data-t="plan">Plan</button><button data-t="ein">Einkauf</button><button data-t="kg">Gewicht</button></div>
 
 <section id="pro">
  <div class="card">
@@ -73,8 +75,18 @@ svg{display:block;width:100%}
 <section id="plan" hidden>
  <div class="seg" id="days"></div>
  <div class="card" id="tag"></div>
+ <div class="card"><p><b>Eigenes Essen</b> <span class="sm mut">(z. B. Werte vom Foto-Check)</span></p>
+  <div style="display:flex;gap:8px;align-items:center"><input id="ekN" placeholder="Was?" style="flex:1;font:inherit;color:inherit;background:#111418;border:1px solid var(--line);border-radius:10px;padding:8px"><input id="ekK" type="number" inputmode="numeric" placeholder="kcal" style="width:70px"><input id="ekP" type="number" inputmode="numeric" placeholder="Eiw. g" style="width:70px"><button id="ekAdd" style="background:var(--acc);color:#06210f;font-weight:700;padding:8px 12px">+</button></div></div>
  <div class="row" style="display:flex;gap:10px"><button id="neu" style="flex:1">🎲 Neu mischen</button></div>
  <p class="sm mut" style="margin-top:10px">Abhaken, was du gegessen hast – dann siehst du, wie nah du am Ziel warst. Portionen sind schon an dein Ziel angepasst.</p>
+</section>
+
+<section id="ein" hidden>
+ <div class="card"><label>Kochen für<select id="pers"><option value="1">1 Person</option><option value="2">2 Personen</option><option value="3">3 Personen</option><option value="4">4 Personen</option></select></label>
+ <label>Zeitraum<select id="rng"><option value="0-6">ganze Woche (Mo–So)</option><option value="0-2">Mo–Mi</option><option value="3-6">Do–So</option></select></label></div>
+ <div id="liste"></div>
+ <button id="einReset" style="width:100%;margin-top:4px">Haken zurücksetzen</button>
+ <p class="sm mut" style="margin-top:10px">Mengen aus deinem aktuellen Wochenplan, schon mit deinen Portionen. Beim Einkaufen abhaken.</p>
 </section>
 
 <section id="kg" hidden>
@@ -98,6 +110,36 @@ const G=[
  ["a","Ofenkartoffel mit Kräuterquark",520,30,10,75],["a","Thunfisch-Salat mit Brot",480,38,16,40],["a","Fladenbrot-Pizza mit Hähnchen & Mozzarella light",600,45,18,60],
  ["s","Skyr mit etwas Honig",200,22,0,26],["s","Apfel + Handvoll Nüsse",230,5,14,22],["s","Eiweißshake mit Milch",220,30,4,15],["s","Hüttenkäse mit Gurke",180,22,7,6]];
 const N=v=>Math.round(v).toLocaleString("de-DE");
+// Rezepte je Grundportion: Zutat|Menge|Einheit|Abteilung  (O Obst/Gemüse, K Kühlregal, F Fleisch/Fisch, T Trocken/Dosen, Z Tiefkühl, V Vorrat)
+const RZ={
+"Haferflocken mit Skyr & Beeren":[["Haferflocken|60|g|T","Skyr|200|g|K","TK-Beeren|100|g|Z","Honig|1|TL|V"],["Beeren am Vorabend in den Kühlschrank zum Auftauen.","Skyr mit Haferflocken verrühren, Beeren und Honig drauf."]],
+"Rührei (3 Eier) mit Vollkornbrot":[["Eier|3|Stk|K","Vollkornbrot|2|Scheiben|T","Butter|5|g|K","Schnittlauch|1|Prise|V"],["Eier verquirlen, salzen und pfeffern.","In etwas Butter bei mittlerer Hitze stocken lassen, dabei schieben.","Mit Brot und Schnittlauch servieren."]],
+"Magerquark mit Obst & Nüssen":[["Magerquark|250|g|K","Apfel|1|Stk|O","Walnüsse|15|g|T","Zimt|1|Prise|V"],["Quark mit einem Schuss Wasser cremig rühren.","Apfel klein schneiden, mit Nüssen und Zimt drüber."]],
+"Vollkornbrot mit Putenbrust & Frischkäse":[["Vollkornbrot|2|Scheiben|T","Putenbrust-Aufschnitt|80|g|K","Frischkäse light|30|g|K","Gurke|0.25|Stk|O"],["Brot mit Frischkäse bestreichen, Putenbrust und Gurkenscheiben drauf."]],
+"Hähnchen mit Reis & Gemüse":[["Hähnchenbrust|180|g|F","Reis|80|g|T","TK-Gemüsemischung|200|g|Z","Öl|1|TL|V","Sojasauce|1|EL|V"],["Reis nach Packung kochen.","Hähnchen in Streifen schneiden, in Öl 5–6 Min. scharf anbraten.","Gemüse dazu, 5 Min. mitbraten, mit Sojasauce abschmecken."]],
+"Chili con Carne mit Reis":[["Rinderhack mager|150|g|F","Kidneybohnen (Dose)|120|g|T","Mais (Dose)|50|g|T","Passierte Tomaten|200|g|T","Zwiebel|0.5|Stk|O","Reis|60|g|T","Chili & Paprikapulver|1|TL|V"],["Zwiebel würfeln, mit Hack krümelig anbraten.","Tomaten, Bohnen, Mais und Gewürze dazu, 15 Min. köcheln.","Mit Reis servieren. Doppelte Menge kochen = Essen für morgen."]],
+"Vollkornnudeln Bolognese (mageres Rind)":[["Vollkornnudeln|100|g|T","Rinderhack mager|150|g|F","Passierte Tomaten|200|g|T","Zwiebel|0.5|Stk|O","Knoblauch|1|Zehe|O"],["Nudeln nach Packung kochen.","Zwiebel und Knoblauch würfeln, mit Hack anbraten.","Tomaten dazu, 10 Min. köcheln, salzen, pfeffern, Oregano."]],
+"Lachs mit Kartoffeln & Brokkoli":[["Lachsfilet|150|g|F","Kartoffeln|250|g|O","Brokkoli|200|g|O","Zitrone|0.25|Stk|O"],["Kartoffeln 20 Min. kochen, Brokkoli die letzten 5 Min. mit in den Topf.","Lachs salzen, auf der Hautseite 4 Min., dann 2 Min. auf der anderen Seite braten.","Mit Zitrone beträufeln."]],
+"Linsen-Curry mit Reis":[["Rote Linsen|80|g|T","Kokosmilch light|100|ml|T","Passierte Tomaten|150|g|T","TK-Blattspinat|100|g|Z","Zwiebel|0.5|Stk|O","Reis|60|g|T","Currypulver|1|TL|V"],["Reis kochen.","Zwiebel anschwitzen, Curry kurz mitrösten.","Linsen, Tomaten, Kokosmilch und 150 ml Wasser dazu, 12 Min. köcheln.","Spinat unterrühren, salzen."]],
+"Putengeschnetzeltes mit Reis":[["Putenbrust|180|g|F","Reis|80|g|T","Champignons|150|g|O","Kochsahne 15 %|50|ml|K","Zwiebel|0.5|Stk|O"],["Reis kochen.","Pute in Streifen scharf anbraten, rausnehmen.","Zwiebel und Pilze braten, Sahne + etwas Wasser dazu, Pute wieder rein, abschmecken."]],
+"Bowl mit Thunfisch, Ei & Bohnen":[["Thunfisch im eigenen Saft|130|g|T","Eier|2|Stk|K","Kidneybohnen (Dose)|120|g|T","Mais (Dose)|50|g|T","Salat|50|g|O","Gurke|0.25|Stk|O","Joghurt 1,5 %|50|g|K"],["Eier 8 Min. kochen, abschrecken, halbieren.","Salat, Gurke, Bohnen, Mais und Thunfisch in eine Schüssel.","Joghurt mit Salz, Pfeffer und Zitrone als Dressing drüber."]],
+"Kartoffel-Hack-Pfanne mit Paprika":[["Rinderhack mager|150|g|F","Kartoffeln|250|g|O","Paprika|1|Stk|O","Zwiebel|0.5|Stk|O","Öl|1|TL|V"],["Kartoffeln würfeln, in Öl 15 Min. braten (Deckel drauf).","Hack und Zwiebel dazu, krümelig braten.","Paprika würfeln, 5 Min. mitbraten, würzen."]],
+"Omelett mit Gemüse & Feta":[["Eier|3|Stk|K","Feta light|40|g|K","Paprika|0.5|Stk|O","Tomate|1|Stk|O"],["Paprika und Tomate klein schneiden, kurz anbraten.","Verquirlte Eier drüber, Feta zerbröseln, Deckel drauf, 4 Min. stocken lassen."]],
+"Vollkornbrot mit Hüttenkäse & Tomate":[["Vollkornbrot|2|Scheiben|T","Hüttenkäse|200|g|K","Tomate|1|Stk|O"],["Brot mit Hüttenkäse und Tomatenscheiben belegen, pfeffern."]],
+"Wraps mit Hähnchen & Salat":[["Weizen-Wraps|2|Stk|T","Hähnchenbrust|150|g|F","Salat|50|g|O","Tomate|1|Stk|O","Joghurt 1,5 %|50|g|K"],["Hähnchen in Streifen braten, würzen.","Wraps kurz in der Pfanne warm machen.","Mit Joghurt bestreichen, Salat, Tomate und Hähnchen rein, einrollen."]],
+"Hack-Gemüse-Pfanne":[["Rinderhack mager|150|g|F","Zucchini|1|Stk|O","Paprika|1|Stk|O","Zwiebel|0.5|Stk|O"],["Hack mit Zwiebel anbraten.","Zucchini und Paprika würfeln, 6–8 Min. mitbraten, kräftig würzen."]],
+"Ofenkartoffel mit Kräuterquark":[["Kartoffeln|400|g|O","Magerquark|200|g|K","TK-Kräuter|1|EL|Z","Öl|1|TL|V"],["Kartoffeln halbieren, mit Öl und Salz bei 200 °C 35 Min. backen.","Quark mit Kräutern, Salz und einem Schuss Wasser verrühren."]],
+"Thunfisch-Salat mit Brot":[["Thunfisch im eigenen Saft|130|g|T","Salat|80|g|O","Tomate|1|Stk|O","Gurke|0.25|Stk|O","Vollkornbrot|1|Scheiben|T","Joghurt 1,5 %|50|g|K"],["Salat, Tomate und Gurke schneiden.","Thunfisch drauf, Joghurt-Dressing (Salz, Pfeffer, Zitrone) drüber, Brot dazu."]],
+"Fladenbrot-Pizza mit Hähnchen & Mozzarella light":[["Fladenbrot|0.5|Stk|T","Hähnchenbrust|120|g|F","Mozzarella light|60|g|K","Passierte Tomaten|80|g|T"],["Fladenbrot aufschneiden, mit Tomaten bestreichen.","Gebratene Hähnchenstreifen und Mozzarella drauf.","10 Min. bei 220 °C backen, Oregano drüber."]],
+"Skyr mit etwas Honig":[["Skyr|200|g|K","Honig|1|TL|V"],["Verrühren, fertig."]],
+"Apfel + Handvoll Nüsse":[["Apfel|1|Stk|O","Nüsse (gemischt)|20|g|T"],["Einpacken, mitnehmen."]],
+"Eiweißshake mit Milch":[["Eiweißpulver|30|g|T","Milch 1,5 %|250|ml|K"],["Im Shaker schütteln."]],
+"Hüttenkäse mit Gurke":[["Hüttenkäse|200|g|K","Gurke|0.5|Stk|O"],["Gurke würfeln, unter den Hüttenkäse, pfeffern."]]};
+const PK={"Skyr":[450,"Becher"],"Magerquark":[500,"Becher"],"Hüttenkäse":[200,"Becher"],"Rinderhack mager":[400,"Packung"],"Hähnchenbrust":[400,"Packung"],"Putenbrust":[400,"Packung"],"Lachsfilet":[250,"Packung"],"Kidneybohnen (Dose)":[250,"Dose"],"Mais (Dose)":[140,"Dose"],"Passierte Tomaten":[500,"Packung"],"Thunfisch im eigenen Saft":[130,"Dose"],"Eier":[10,"10er-Pack"],"Vollkornbrot":[10,"Brot (ca. 10 Scheiben)"],"Haferflocken":[500,"Packung"],"Reis":[1000,"Packung"],"Vollkornnudeln":[500,"Packung"],"Rote Linsen":[500,"Packung"],"Kartoffeln":[2000,"Netz"],"Joghurt 1,5 %":[500,"Becher"],"Milch 1,5 %":[1000,"Liter"],"Mozzarella light":[125,"Kugel"],"Feta light":[200,"Packung"],"Weizen-Wraps":[6,"6er-Pack"],"Putenbrust-Aufschnitt":[100,"Packung"],"Kokosmilch light":[400,"Dose"],"TK-Beeren":[750,"Beutel"],"TK-Gemüsemischung":[750,"Beutel"],"TK-Blattspinat":[450,"Packung"],"Champignons":[250,"Schale"],"Salat":[150,"Beutel"],"Frischkäse light":[200,"Packung"]};
+const AB={O:"🥦 Obst & Gemüse",F:"🥩 Fleisch & Fisch",K:"🧀 Kühlregal",T:"🥫 Trocken & Dosen",Z:"🧊 Tiefkühl",V:"🧂 Vorrat (meist da)"};
+const ZU=(n,f)=>RZ[n][0].map(x=>{const[a,m,e,k]=x.split("|");return{a,m:+m*f,e,k}});
+const fmt=(m,e)=>e==="g"||e==="ml"?N(Math.round(m/5)*5)+" "+e:(Math.round(m*2)/2).toLocaleString("de-DE")+" "+e;
+
 function calc(){const w=+st.kgw,h=+st.cm,a=+st.age,m=st.sex==="m";
  const bmr=10*w+6.25*h-5*a+(m?5:-161);
  const sport=(+st.spw)*5*w*0.75/7;           // ca. 5 MET, 45 Min. je Einheit, auf den Tag verteilt
@@ -118,17 +160,28 @@ function plan(){const r=calc(),R=rnd(st.seed*7919+11),fr=st.fr==="1";
  return T}
 const TAGE=["Mo","Di","Mi","Do","Fr","Sa","So"],TN={f:"Frühstück",m:"Mittag",a:"Abend",s:"Snack"};
 let tab="pro",tagI=(new Date().getDay()+6)%7;
-function show(t){tab=t;["pro","ziel","plan","kg"].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));if(t==="ziel")rZiel();if(t==="plan")rPlan();if(t==="kg")rKg();scrollTo(0,0)}
+function show(t){tab=t;["pro","ziel","plan","ein","kg"].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));if(t==="ziel")rZiel();if(t==="plan")rPlan();if(t==="ein")rEin();if(t==="kg")rKg();scrollTo(0,0)}
 function rZiel(){const r=calc();$("tdee").textContent=N(r.tdee)+" kcal";$("bmrTxt").textContent="Grundumsatz "+N(r.bmr)+" kcal · BMI "+r.bmi.toFixed(1).replace(".",",");
  $("def").value=st.def;$("defTxt").textContent=st.def+" kcal weniger";$("zielK").textContent=N(r.ziel)+" kcal";
  $("rate").textContent=r.def>0?"≈ "+(r.def*7/7700).toFixed(2).replace(".",",")+" kg pro Woche weniger (Richtwert)":"Gewicht halten";
  $("warn").innerHTML=r.warn?'<div class="hint">'+r.warn+"</div>":"";
  $("ep").value=st.ep;$("epTxt").textContent=(+st.ep).toFixed(1).replace(".",",")+" g pro kg";$("gP").textContent=N(r.P)+" g";$("gF").textContent=N(r.F)+" g";$("gC").textContent=N(r.C)+" g"}
 function rPlan(){const r=calc(),T=plan();$("days").innerHTML=TAGE.map((d,i)=>'<button data-i="'+i+'" aria-pressed="'+(i===tagI)+'">'+d+"</button>").join("");
- const ms=T[tagI],key="w"+st.seed+"_"+tagI,ate=st.ate[key]||{};let k=0,p=0;
- $("tag").innerHTML=ms.map((m,i)=>{if(ate[i]){k+=m.k;p+=m.p}return '<div class="meal"><input type="checkbox" data-m="'+i+'"'+(ate[i]?" checked":"")+' aria-label="gegessen"><div class="t"><span class="sm mut">'+TN[m.t]+"</span><br>"+m.n+(m.f!==1?' <span class="mut sm">· '+String(m.f).replace(".",",")+" Portionen</span>":"")+'</div><div class="k">'+N(m.k)+" kcal<br>"+N(m.p)+" g Eiweiß</div></div>"}).join("")+
-  '<h2 style="margin-top:14px">Heute gegessen</h2><p class="sm">'+N(k)+" von "+N(r.ziel)+' kcal</p><div class="bar"><i style="width:'+Math.min(100,k/r.ziel*100)+'%"></i></div><p class="sm">'+N(p)+" von "+N(r.P)+' g Eiweiß</p><div class="bar"><i style="width:'+Math.min(100,p/r.P*100)+'%;background:#4dabf7"></i></div>'+
+ const ms=T[tagI],key="w"+st.seed+"_"+tagI,ate=st.ate[key]||{};let k=0,p=0;const dk=dKey(),ek=(st.ek&&st.ek[dk])||[];ek.forEach(x=>{k+=x.k;p+=x.p});
+ $("tag").innerHTML=ms.map((m,i)=>{if(ate[i]){k+=m.k;p+=m.p}return '<div class="meal"><input type="checkbox" data-m="'+i+'"'+(ate[i]?" checked":"")+' aria-label="gegessen"><div class="t"><span class="sm mut">'+TN[m.t]+"</span><br>"+m.n+(m.f!==1?' <span class="mut sm">· '+String(m.f).replace(".",",")+" Portionen</span>":"")+(RZ[m.n]?'<details><summary>Rezept</summary><ul>'+ZU(m.n,m.f).map(z=>"<li>"+fmt(z.m,z.e)+" "+z.a+"</li>").join("")+"</ul><ol>"+RZ[m.n][1].map(x=>"<li>"+x+"</li>").join("")+"</ol></details>":"")+'</div><div class="k">'+N(m.k)+" kcal<br>"+N(m.p)+" g Eiweiß</div></div>"}).join("")+
+  (ek.length?'<h2 style="margin-top:14px;font-size:16px">Eigenes Essen heute</h2>'+ek.map((x,i)=>'<div class="meal"><div class="t">'+(x.n||"Essen")+'</div><div class="k">'+N(x.k)+" kcal<br>"+N(x.p)+' g Eiweiß</div><button data-ekdel="'+i+'" style="min-height:32px;padding:2px 10px" aria-label="löschen">✕</button></div>').join(""):"")+'<h2 style="margin-top:14px">Heute gegessen</h2><p class="sm">'+N(k)+" von "+N(r.ziel)+' kcal</p><div class="bar"><i style="width:'+Math.min(100,k/r.ziel*100)+'%"></i></div><p class="sm">'+N(p)+" von "+N(r.P)+' g Eiweiß</p><div class="bar"><i style="width:'+Math.min(100,p/r.P*100)+'%;background:#4dabf7"></i></div>'+
   (k>0?'<p class="sm mut">'+(k>r.ziel*1.05?"Etwas über dem Ziel – kein Drama, morgen ist ein neuer Tag.":k<r.ziel*0.9?"Noch "+N(r.ziel-k)+" kcal und "+N(Math.max(0,r.P-p))+" g Eiweiß offen.":p<r.P*0.8?"Kalorien ok – beim Eiweiß ist noch Luft. Ein Skyr oder Shake hilft.":"Passt gut 💪")+"</p>":"")}
+function dKey(){const d=new Date();d.setDate(d.getDate()+(tagI-((d.getDay()+6)%7)));return d.toISOString().slice(0,10)}
+function rEin(){const T=plan(),pe=+(st.pers||1),[a,b]=(st.rng||"0-6").split("-").map(Number),S={};
+ $("pers").value=pe;$("rng").value=st.rng||"0-6";
+ for(let d=a;d<=b;d++)T[d].forEach(m=>{if(!RZ[m.n])return;ZU(m.n,m.f*pe).forEach(z=>{const id=z.a+"|"+z.e;(S[id]=S[id]||{a:z.a,e:z.e,k:z.k,m:0}).m+=z.m})});
+ const hk=st.hk||{};let h="";
+ for(const k of Object.keys(AB)){const L=Object.values(S).filter(x=>x.k===k).sort((x,y)=>x.a.localeCompare(y.a));if(!L.length)continue;
+  h+='<div class="card"><p><b>'+AB[k]+"</b></p>"+L.map(x=>{const id=x.a+"|"+x.e,pk=PK[x.a];let t=fmt(x.m,x.e);
+   if(x.e==="Stk"||x.e==="Scheiben")t=Math.ceil(x.m-0.05)+" "+(x.e==="Stk"?"Stk":"Scheiben");
+   if(pk)t+='<br><span class="mut sm">→ '+Math.max(1,Math.ceil(x.m/pk[0]-0.1))+"× "+pk[1]+"</span>";
+   return '<label class="it'+(hk[id]?" ok":"")+'"><input type="checkbox" data-hk="'+id+'"'+(hk[id]?" checked":"")+'><span style="flex:1;min-width:7em">'+x.a+'</span><span style="text-align:right">'+t+"</span></label>"}).join("")+"</div>"}
+ $("liste").innerHTML=h||'<p class="mut">Erst unter „Plan“ einen Wochenplan erstellen.</p>'}
 function rKg(){const L=st.log.slice(-60);$("kgHeute").value="";if(!L.length){$("chart").innerHTML="";$("kgTxt").textContent="Noch keine Einträge. Am besten morgens nach dem Aufstehen wiegen.";return}
  const v=L.map(x=>x[1]),lo=Math.min(...v)-0.5,hi=Math.max(...v)+0.5,X=i=>10+i*(300/Math.max(1,L.length-1)),Y=y=>130-(y-lo)/(hi-lo)*115;
  const avg=v.map((_,i)=>{const s=v.slice(Math.max(0,i-6),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
@@ -143,10 +196,15 @@ $("def").oninput=e=>{st.def=+e.target.value;save();rZiel()};$("ep").oninput=e=>{
 $("zumPlan").onclick=()=>show("plan");
 $("days").onclick=e=>{const b=e.target.closest("button");if(b){tagI=+b.dataset.i;rPlan()}};
 $("tag").onchange=e=>{const c=e.target.closest("input[data-m]");if(!c)return;const key="w"+st.seed+"_"+tagI;st.ate[key]=st.ate[key]||{};st.ate[key][c.dataset.m]=c.checked;save();rPlan()};
-$("neu").onclick=()=>{st.seed++;save();rPlan()};
+$("ekAdd").onclick=()=>{const k=+$("ekK").value,p=+$("ekP").value||0;if(!(k>0&&k<5000))return;st.ek=st.ek||{};const d=dKey();(st.ek[d]=st.ek[d]||[]).push({n:$("ekN").value.trim().slice(0,40),k,p});$("ekN").value=$("ekK").value=$("ekP").value="";save();rPlan()};
+$("tag").addEventListener("click",e=>{const b=e.target.closest("[data-ekdel]");if(!b)return;st.ek[dKey()].splice(+b.dataset.ekdel,1);save();rPlan()});
+$("pers").onchange=e=>{st.pers=e.target.value;save();rEin()};$("rng").onchange=e=>{st.rng=e.target.value;save();rEin()};
+$("liste").onchange=e=>{const c=e.target.closest("[data-hk]");if(!c)return;st.hk=st.hk||{};st.hk[c.dataset.hk]=c.checked;save();rEin()};
+$("einReset").onclick=()=>{st.hk={};save();rEin()};
+$("neu").onclick=()=>{st.seed++;st.hk={};save();rPlan()};
 $("kgSave").onclick=()=>{const v=parseFloat(String($("kgHeute").value).replace(",","."));if(!(v>30&&v<300))return;const d=new Date().toISOString().slice(0,10);st.log=st.log.filter(x=>x[0]!==d);st.log.push([d,v]);st.log.sort();st.kgw=v;save();rKg()};
 $("zu").onclick=()=>{if(parent!==window)parent.postMessage("ern-zu",location.origin);else history.back()};
-window.ernBack=()=>{if(tab!=="pro"){show(tab==="ziel"?"pro":"ziel");return true}return false};
+window.ernBack=()=>{if(tab!=="pro"){show({ziel:"pro",plan:"ziel",ein:"plan",kg:"ziel"}[tab]);return true}return false};
 show(localStorage.getItem(K)?"ziel":"pro");
 </script>
 </body></html>
