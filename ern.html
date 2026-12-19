@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYF Ernährung (Test)</title>
+<style>
+:root{color-scheme:dark;--bg:#111418;--card:#1c2027;--line:#2d333d;--ink:#f1f3f5;--mut:#a7afba;--acc:#3ddc84;--warn:#ffb020;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;min-height:100dvh;padding:14px 16px 40px}
+h1{font-size:28px;line-height:1.1;margin:4px 0 8px}h2{font-size:20px;margin:18px 0 8px}p{margin:0 0 8px}
+.mut{color:var(--mut)}.sm{font-size:14px}
+button{font:inherit;color:inherit;border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--card);cursor:pointer}
+.go{background:var(--acc);color:#06210f;font-weight:750;width:100%}
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin:0 0 12px;gap:2px}
+.seg button{flex:1;background:none;min-height:40px;padding:6px 4px;border-radius:10px;color:var(--mut);font-size:15px}
+.seg button[aria-pressed=true]{background:#39414d;color:#fff;font-weight:650}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px}
+label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+label:first-child{border-top:0}
+input[type=number]{width:92px;font:inherit;color:inherit;background:#111418;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:right}
+select{font:inherit;color:inherit;background:#111418;border:1px solid var(--line);border-radius:10px;padding:8px;max-width:58%}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.big{font-size:34px;font-weight:800;line-height:1}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.grid div{background:#111418;border-radius:12px;padding:8px 4px}.grid b{display:block;font-size:20px}
+.meal{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.meal:first-of-type{border-top:0}
+.meal input{width:22px;height:22px;margin-top:3px;accent-color:var(--acc);flex:none}
+.meal .t{flex:1}.meal .k{white-space:nowrap;text-align:right;font-size:14px;color:var(--mut)}
+.bar{height:10px;background:#111418;border-radius:6px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--acc)}
+.hint{border-left:3px solid var(--warn);padding:6px 10px;background:#2a2416;border-radius:8px;font-size:14px;margin:8px 0}
+[hidden]{display:none!important}
+svg{display:block;width:100%}
+</style></head><body><main>
+<button id="zu" style="width:100%;margin-bottom:10px">← Zurück zu CYF</button>
+<h1>🥗 Ernährung <span class="mut sm">Test, nur für dich</span></h1>
+<p class="sm mut">Alles bleibt nur auf diesem Handy gespeichert. Grobe Richtwerte, kein ärztlicher Rat.</p>
+<div class="seg" id="tabs"><button data-t="pro">Ich</button><button data-t="ziel">Ziel</button><button data-t="plan">Plan</button><button data-t="kg">Gewicht</button></div>
+
+<section id="pro">
+ <div class="card">
+  <label>Geschlecht<select id="sex"><option value="m">männlich</option><option value="w">weiblich</option></select></label>
+  <label>Alter<input id="age" type="number" min="14" max="99" inputmode="numeric"></label>
+  <label>Größe (cm)<input id="cm" type="number" min="120" max="230" inputmode="numeric"></label>
+  <label>Gewicht (kg)<input id="kgw" type="number" min="35" max="250" step="0.1" inputmode="decimal"></label>
+  <label>Job<select id="job"><option value="1.4">Viel Sitzen (Büro, Auto)</option><option value="1.55">Gemischt, viel unterwegs</option><option value="1.7">Viel Stehen/Gehen</option><option value="1.9">Körperlich schwer</option></select></label>
+  <label>Sport pro Woche<select id="spw"><option value="0">kein extra Sport</option><option value="1">1× ca. 45 Min.</option><option value="2">2×</option><option value="3">3×</option><option value="4">4×</option><option value="5">5× und mehr</option></select></label>
+  <label>Frühstück<select id="fr"><option value="0">Ich frühstücke nicht</option><option value="1">Ich frühstücke</option></select></label>
+ </div>
+ <button class="go" id="weiter">Bedarf ausrechnen →</button>
+</section>
+
+<section id="ziel" hidden>
+ <div class="card">
+  <p class="mut sm">Dein Tagesbedarf (grob)</p><p class="big" id="tdee">–</p>
+  <p class="sm mut" id="bmrTxt"></p>
+ </div>
+ <div class="card">
+  <p><b>Defizit:</b> <span id="defTxt"></span></p>
+  <input type="range" id="def" min="0" max="500" step="50">
+  <p class="sm mut">100–300 kcal: langsam, Muskeln bleiben gut erhalten. 500 kcal: schneller, aber oberhalb davon wächst kaum noch Muskel.</p>
+  <div id="warn"></div>
+  <p class="mut sm" style="margin-top:8px">Dein Ziel pro Tag</p><p class="big" id="zielK">–</p>
+  <p class="sm mut" id="rate"></p>
+ </div>
+ <div class="card">
+  <p><b>Eiweiß:</b> <span id="epTxt"></span></p>
+  <input type="range" id="ep" min="1.6" max="2.2" step="0.1">
+  <div class="grid" style="margin-top:8px"><div>Eiweiß<b id="gP">–</b></div><div>Fett<b id="gF">–</b></div><div>Kohlenh.<b id="gC">–</b></div></div>
+ </div>
+ <button class="go" id="zumPlan">Wochenplan erstellen →</button>
+</section>
+
+<section id="plan" hidden>
+ <div class="seg" id="days"></div>
+ <div class="card" id="tag"></div>
+ <div class="row" style="display:flex;gap:10px"><button id="neu" style="flex:1">🎲 Neu mischen</button></div>
+ <p class="sm mut" style="margin-top:10px">Abhaken, was du gegessen hast – dann siehst du, wie nah du am Ziel warst. Portionen sind schon an dein Ziel angepasst.</p>
+</section>
+
+<section id="kg" hidden>
+ <div class="card">
+  <label>Gewicht heute (kg)<input id="kgHeute" type="number" step="0.1" inputmode="decimal"></label>
+  <button class="go" id="kgSave" style="margin-top:8px">Eintragen</button>
+ </div>
+ <div class="card"><svg id="chart" viewBox="0 0 320 140" aria-label="Gewichtsverlauf"></svg><p class="sm mut" id="kgTxt"></p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),K="cyf_ern1";
+const st=Object.assign({sex:"m",age:33,cm:180,kgw:90,job:"1.4",spw:"2",fr:"0",def:300,ep:1.8,seed:1,ate:{},log:[]},(()=>{try{return JSON.parse(localStorage.getItem(K))||{}}catch(e){return{}}})());
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+// Gerichte: kcal, Eiweiß, Fett, KH pro Grundportion
+const G=[
+ ["f","Haferflocken mit Skyr & Beeren",450,32,10,58],["f","Rührei (3 Eier) mit Vollkornbrot",480,28,26,32],["f","Magerquark mit Obst & Nüssen",380,35,12,30],["f","Vollkornbrot mit Putenbrust & Frischkäse",420,30,12,45],
+ ["m","Hähnchen mit Reis & Gemüse",650,50,14,75],["m","Chili con Carne mit Reis",620,42,18,60],["m","Vollkornnudeln Bolognese (mageres Rind)",700,42,20,85],["m","Lachs mit Kartoffeln & Brokkoli",650,40,26,55],
+ ["m","Linsen-Curry mit Reis",600,28,14,90],["m","Putengeschnetzeltes mit Reis",620,48,12,72],["m","Bowl mit Thunfisch, Ei & Bohnen",520,45,18,38],["m","Kartoffel-Hack-Pfanne mit Paprika",650,38,26,60],
+ ["a","Omelett mit Gemüse & Feta",450,32,30,10],["a","Vollkornbrot mit Hüttenkäse & Tomate",420,32,8,52],["a","Wraps mit Hähnchen & Salat",560,40,16,60],["a","Hack-Gemüse-Pfanne",480,40,26,18],
+ ["a","Ofenkartoffel mit Kräuterquark",520,30,10,75],["a","Thunfisch-Salat mit Brot",480,38,16,40],["a","Fladenbrot-Pizza mit Hähnchen & Mozzarella light",600,45,18,60],
+ ["s","Skyr mit etwas Honig",200,22,0,26],["s","Apfel + Handvoll Nüsse",230,5,14,22],["s","Eiweißshake mit Milch",220,30,4,15],["s","Hüttenkäse mit Gurke",180,22,7,6]];
+const N=v=>Math.round(v).toLocaleString("de-DE");
+function calc(){const w=+st.kgw,h=+st.cm,a=+st.age,m=st.sex==="m";
+ const bmr=10*w+6.25*h-5*a+(m?5:-161);
+ const sport=(+st.spw)*5*w*0.75/7;           // ca. 5 MET, 45 Min. je Einheit, auf den Tag verteilt
+ const tdee=bmr*(+st.job)+sport;
+ const bmi=w/((h/100)**2);
+ let def=+st.def,warn="";
+ if(a<18){def=0;warn="Unter 18 rechnen wir kein Defizit – lieber normal essen und trainieren."}
+ else if(bmi<20){def=0;warn="Dein BMI liegt unter 20 – hier kein Defizit, nur Bedarf halten."}
+ const floor=Math.max(bmr,m?1500:1200);let ziel=tdee-def;if(ziel<floor){ziel=floor;warn=warn||"Untergrenze erreicht: weniger als dein Grundumsatz ist nicht sinnvoll."}
+ const P=st.ep*w,F=Math.max(0.8*w,ziel*0.25/9),C=Math.max(0,(ziel-P*4-F*9)/4);
+ return {bmr,tdee,ziel,def:tdee-ziel,P,F,C,bmi,warn}}
+// Wochenplan
+function rnd(s){return()=>{s=(s*1103515245+12345)%2147483648;return s/2147483648}}
+function plan(){const r=calc(),R=rnd(st.seed*7919+11),fr=st.fr==="1";
+ const anteil=fr?{f:.25,m:.35,a:.30,s:.10}:{m:.45,a:.40,s:.15};
+ const pick=t=>{const L=G.filter(g=>g[0]===t);return L[Math.floor(R()*L.length)]};
+ const T=[];for(let d=0;d<7;d++){const meals=[];for(const t of Object.keys(anteil)){const g=pick(t);let f=r.ziel*anteil[t]/g[2];f=Math.max(.6,Math.min(1.6,Math.round(f*10)/10));meals.push({t,n:g[1],f,k:g[2]*f,p:g[3]*f})}T.push(meals)}
+ return T}
+const TAGE=["Mo","Di","Mi","Do","Fr","Sa","So"],TN={f:"Frühstück",m:"Mittag",a:"Abend",s:"Snack"};
+let tab="pro",tagI=(new Date().getDay()+6)%7;
+function show(t){tab=t;["pro","ziel","plan","kg"].forEach(x=>$(x).hidden=x!==t);document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));if(t==="ziel")rZiel();if(t==="plan")rPlan();if(t==="kg")rKg();scrollTo(0,0)}
+function rZiel(){const r=calc();$("tdee").textContent=N(r.tdee)+" kcal";$("bmrTxt").textContent="Grundumsatz "+N(r.bmr)+" kcal · BMI "+r.bmi.toFixed(1).replace(".",",");
+ $("def").value=st.def;$("defTxt").textContent=st.def+" kcal weniger";$("zielK").textContent=N(r.ziel)+" kcal";
+ $("rate").textContent=r.def>0?"≈ "+(r.def*7/7700).toFixed(2).replace(".",",")+" kg pro Woche weniger (Richtwert)":"Gewicht halten";
+ $("warn").innerHTML=r.warn?'<div class="hint">'+r.warn+"</div>":"";
+ $("ep").value=st.ep;$("epTxt").textContent=(+st.ep).toFixed(1).replace(".",",")+" g pro kg";$("gP").textContent=N(r.P)+" g";$("gF").textContent=N(r.F)+" g";$("gC").textContent=N(r.C)+" g"}
+function rPlan(){const r=calc(),T=plan();$("days").innerHTML=TAGE.map((d,i)=>'<button data-i="'+i+'" aria-pressed="'+(i===tagI)+'">'+d+"</button>").join("");
+ const ms=T[tagI],key="w"+st.seed+"_"+tagI,ate=st.ate[key]||{};let k=0,p=0;
+ $("tag").innerHTML=ms.map((m,i)=>{if(ate[i]){k+=m.k;p+=m.p}return '<div class="meal"><input type="checkbox" data-m="'+i+'"'+(ate[i]?" checked":"")+' aria-label="gegessen"><div class="t"><span class="sm mut">'+TN[m.t]+"</span><br>"+m.n+(m.f!==1?' <span class="mut sm">· '+String(m.f).replace(".",",")+" Portionen</span>":"")+'</div><div class="k">'+N(m.k)+" kcal<br>"+N(m.p)+" g Eiweiß</div></div>"}).join("")+
+  '<h2 style="margin-top:14px">Heute gegessen</h2><p class="sm">'+N(k)+" von "+N(r.ziel)+' kcal</p><div class="bar"><i style="width:'+Math.min(100,k/r.ziel*100)+'%"></i></div><p class="sm">'+N(p)+" von "+N(r.P)+' g Eiweiß</p><div class="bar"><i style="width:'+Math.min(100,p/r.P*100)+'%;background:#4dabf7"></i></div>'+
+  (k>0?'<p class="sm mut">'+(k>r.ziel*1.05?"Etwas über dem Ziel – kein Drama, morgen ist ein neuer Tag.":k<r.ziel*0.9?"Noch "+N(r.ziel-k)+" kcal und "+N(Math.max(0,r.P-p))+" g Eiweiß offen.":p<r.P*0.8?"Kalorien ok – beim Eiweiß ist noch Luft. Ein Skyr oder Shake hilft.":"Passt gut 💪")+"</p>":"")}
+function rKg(){const L=st.log.slice(-60);$("kgHeute").value="";if(!L.length){$("chart").innerHTML="";$("kgTxt").textContent="Noch keine Einträge. Am besten morgens nach dem Aufstehen wiegen.";return}
+ const v=L.map(x=>x[1]),lo=Math.min(...v)-0.5,hi=Math.max(...v)+0.5,X=i=>10+i*(300/Math.max(1,L.length-1)),Y=y=>130-(y-lo)/(hi-lo)*115;
+ const avg=v.map((_,i)=>{const s=v.slice(Math.max(0,i-6),i+1);return s.reduce((a,b)=>a+b,0)/s.length});
+ $("chart").innerHTML='<polyline fill="none" stroke="#5b6470" stroke-width="1.5" points="'+v.map((y,i)=>X(i)+","+Y(y)).join(" ")+'"/><polyline fill="none" stroke="#3ddc84" stroke-width="3" points="'+avg.map((y,i)=>X(i)+","+Y(y)).join(" ")+'"/>'+v.map((y,i)=>'<circle cx="'+X(i)+'" cy="'+Y(y)+'" r="2.5" fill="#a7afba"/>').join("")+'<text x="4" y="12" fill="#a7afba" font-size="11">'+hi.toFixed(1)+' kg</text><text x="4" y="138" fill="#a7afba" font-size="11">'+lo.toFixed(1)+" kg</text>";
+ const last=avg[avg.length-1],first=avg[0],days=(new Date(L[L.length-1][0])-new Date(L[0][0]))/864e5;
+ $("kgTxt").textContent="Grün = 7-Tage-Schnitt. Aktuell "+last.toFixed(1).replace(".",",")+" kg"+(days>=7?" · "+((last-first)/days*7).toFixed(2).replace(".",",")+" kg pro Woche":"")}
+// Ereignisse
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
+["sex","age","cm","kgw","job","spw","fr"].forEach(id=>{const e=$(id);e.value=st[id];e.onchange=()=>{st[id]=e.value;save()}});
+$("weiter").onclick=()=>{["age","cm","kgw"].forEach(id=>st[id]=$(id).value);save();show("ziel")};
+$("def").oninput=e=>{st.def=+e.target.value;save();rZiel()};$("ep").oninput=e=>{st.ep=+e.target.value;save();rZiel()};
+$("zumPlan").onclick=()=>show("plan");
+$("days").onclick=e=>{const b=e.target.closest("button");if(b){tagI=+b.dataset.i;rPlan()}};
+$("tag").onchange=e=>{const c=e.target.closest("input[data-m]");if(!c)return;const key="w"+st.seed+"_"+tagI;st.ate[key]=st.ate[key]||{};st.ate[key][c.dataset.m]=c.checked;save();rPlan()};
+$("neu").onclick=()=>{st.seed++;save();rPlan()};
+$("kgSave").onclick=()=>{const v=parseFloat(String($("kgHeute").value).replace(",","."));if(!(v>30&&v<300))return;const d=new Date().toISOString().slice(0,10);st.log=st.log.filter(x=>x[0]!==d);st.log.push([d,v]);st.log.sort();st.kgw=v;save();rKg()};
+$("zu").onclick=()=>{if(parent!==window)parent.postMessage("ern-zu",location.origin);else history.back()};
+window.ernBack=()=>{if(tab!=="pro"){show(tab==="ziel"?"pro":"ziel");return true}return false};
+show(localStorage.getItem(K)?"ziel":"pro");
+</script>
+</body></html>
