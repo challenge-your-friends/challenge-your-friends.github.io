@@ -1,13 +1,13 @@
-// Ernährung (19.12.2026) – Test, Knopf nur im Konto von Max sichtbar. Ohne Punkte, speichert nichts am Server.
+// Ernährung (19.12.2026) – Test, seit 19.12. Beta für alle. Ohne Punkte, speichert nichts am Server.
 (function(){
-const WER=["machermax"],darf=()=>!!(state&&state.name)&&WER.includes(String(state.name).trim().toLowerCase());
+const WER=["machermax"],darf=()=>!!(state&&state.name);
 let el=null;
 function zu(){if(el){el.remove();el=null;document.body.style.overflow=""}}
 function auf(){if(el||running)return;el=document.createElement("div");el.id="ernW";el.style.cssText="position:fixed;inset:0;z-index:60;background:#111418";
   el.innerHTML='<iframe src="ern.html?v=2" title="Ernährung" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="ern-zu")zu()});
 function knopf(){let b=$("bErn");if(!darf()){if(b)b.remove();return}if(b)return;
-  b=document.createElement("button");b.id="bErn";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🥗 Ernährung</b><span>Test · Kalorien, Eiweiß, Wochenplan</span>';b.onclick=auf;($("bKb")||$("bNach")).after(b)}
+  b=document.createElement("button");b.id="bErn";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🥗 Ernährung</b><span>🧪 Beta · Kalorien, Rezepte, Einkaufsliste · Feedback erwünscht</span>';b.onclick=auf;($("bKb")||$("bNach")).after(b)}
 {const _r=renderMenu;renderMenu=function(){_r.apply(this,arguments);try{knopf()}catch(e){console.error(e)}}}
 {const _b=backStep;backStep=function(){if(el){let ok=false;try{ok=el.firstChild.contentWindow.ernBack()}catch(e){}if(!ok)zu();return true}return _b()}}
 try{knopf()}catch(e){}
