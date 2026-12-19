@@ -103,12 +103,12 @@ const st=Object.assign({sex:"m",age:33,cm:180,kgw:90,job:"1.4",spw:"2",fr:"0",de
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 // Gerichte: kcal, Eiweiß, Fett, KH pro Grundportion
 const G=[
- ["f","Haferflocken mit Skyr & Beeren",450,32,10,58],["f","Rührei (3 Eier) mit Vollkornbrot",480,28,26,32],["f","Magerquark mit Obst & Nüssen",380,35,12,30],["f","Vollkornbrot mit Putenbrust & Frischkäse",420,30,12,45],
- ["m","Hähnchen mit Reis & Gemüse",650,50,14,75],["m","Chili con Carne mit Reis",620,42,18,60],["m","Vollkornnudeln Bolognese (mageres Rind)",700,42,20,85],["m","Lachs mit Kartoffeln & Brokkoli",650,40,26,55],
- ["m","Linsen-Curry mit Reis",600,28,14,90],["m","Putengeschnetzeltes mit Reis",620,48,12,72],["m","Bowl mit Thunfisch, Ei & Bohnen",520,45,18,38],["m","Kartoffel-Hack-Pfanne mit Paprika",650,38,26,60],
- ["a","Omelett mit Gemüse & Feta",450,32,30,10],["a","Vollkornbrot mit Hüttenkäse & Tomate",420,32,8,52],["a","Wraps mit Hähnchen & Salat",560,40,16,60],["a","Hack-Gemüse-Pfanne",480,40,26,18],
- ["a","Ofenkartoffel mit Kräuterquark",520,30,10,75],["a","Thunfisch-Salat mit Brot",480,38,16,40],["a","Fladenbrot-Pizza mit Hähnchen & Mozzarella light",600,45,18,60],
- ["s","Skyr mit etwas Honig",200,22,0,26],["s","Apfel + Handvoll Nüsse",230,5,14,22],["s","Eiweißshake mit Milch",220,30,4,15],["s","Hüttenkäse mit Gurke",180,22,7,6]];
+ ["f","Haferflocken mit Skyr & Beeren",420,31,5,66],["f","Rührei (3 Eier) mit Vollkornbrot",490,28,21,41],["f","Magerquark mit Obst & Nüssen",350,33,11,33],["f","Vollkornbrot mit Putenbrust & Frischkäse",360,26,6,46],
+ ["m","Hähnchen mit Reis & Gemüse",630,54,9,79],["m","Chili con Carne mit Reis",650,51,9,93],["m","Vollkornnudeln Bolognese (mageres Rind)",630,49,10,87],["m","Lachs mit Kartoffeln & Brokkoli",570,44,19,57],
+ ["m","Linsen-Curry mit Reis",660,31,10,114],["m","Putengeschnetzeltes mit Reis",610,54,11,76],["m","Bowl mit Thunfisch, Ei & Bohnen",510,60,14,33],["m","Kartoffel-Hack-Pfanne mit Paprika",480,38,13,56],
+ ["a","Omelett mit Gemüse & Feta",350,30,20,12],["a","Vollkornbrot mit Hüttenkäse & Tomate",430,32,10,49],["a","Wraps mit Hähnchen & Salat",610,48,12,73],["a","Hack-Gemüse-Pfanne",280,36,9,21],
+ ["a","Ofenkartoffel mit Kräuterquark",490,32,6,76],["a","Thunfisch-Salat mit Brot",320,40,3,32],["a","Fladenbrot-Pizza mit Hähnchen & Mozzarella light",540,49,9,63],
+ ["s","Skyr mit etwas Honig",150,22,0,15],["s","Apfel + Handvoll Nüsse",200,4,10,26],["s","Eiweißshake mit Milch",220,32,4,14],["s","Hüttenkäse mit Gurke",230,26,9,13]];
 const N=v=>Math.round(v).toLocaleString("de-DE");
 // Rezepte je Grundportion: Zutat|Menge|Einheit|Abteilung  (O Obst/Gemüse, K Kühlregal, F Fleisch/Fisch, T Trocken/Dosen, Z Tiefkühl, V Vorrat)
 const RZ={
@@ -130,7 +130,7 @@ const RZ={
 "Hack-Gemüse-Pfanne":[["Rinderhack mager|150|g|F","Zucchini|1|Stk|O","Paprika|1|Stk|O","Zwiebel|0.5|Stk|O"],["Hack mit Zwiebel anbraten.","Zucchini und Paprika würfeln, 6–8 Min. mitbraten, kräftig würzen."]],
 "Ofenkartoffel mit Kräuterquark":[["Kartoffeln|400|g|O","Magerquark|200|g|K","TK-Kräuter|1|EL|Z","Öl|1|TL|V"],["Kartoffeln halbieren, mit Öl und Salz bei 200 °C 35 Min. backen.","Quark mit Kräutern, Salz und einem Schuss Wasser verrühren."]],
 "Thunfisch-Salat mit Brot":[["Thunfisch im eigenen Saft|130|g|T","Salat|80|g|O","Tomate|1|Stk|O","Gurke|0.25|Stk|O","Vollkornbrot|1|Scheiben|T","Joghurt 1,5 %|50|g|K"],["Salat, Tomate und Gurke schneiden.","Thunfisch drauf, Joghurt-Dressing (Salz, Pfeffer, Zitrone) drüber, Brot dazu."]],
-"Fladenbrot-Pizza mit Hähnchen & Mozzarella light":[["Fladenbrot|0.5|Stk|T","Hähnchenbrust|120|g|F","Mozzarella light|60|g|K","Passierte Tomaten|80|g|T"],["Fladenbrot aufschneiden, mit Tomaten bestreichen.","Gebratene Hähnchenstreifen und Mozzarella drauf.","10 Min. bei 220 °C backen, Oregano drüber."]],
+"Fladenbrot-Pizza mit Hähnchen & Mozzarella light":[["Fladenbrot|0.25|Stk|T","Hähnchenbrust|120|g|F","Mozzarella light|60|g|K","Passierte Tomaten|80|g|T"],["Fladenbrot aufschneiden, mit Tomaten bestreichen.","Gebratene Hähnchenstreifen und Mozzarella drauf.","10 Min. bei 220 °C backen, Oregano drüber."]],
 "Skyr mit etwas Honig":[["Skyr|200|g|K","Honig|1|TL|V"],["Verrühren, fertig."]],
 "Apfel + Handvoll Nüsse":[["Apfel|1|Stk|O","Nüsse (gemischt)|20|g|T"],["Einpacken, mitnehmen."]],
 "Eiweißshake mit Milch":[["Eiweißpulver|30|g|T","Milch 1,5 %|250|ml|K"],["Im Shaker schütteln."]],
