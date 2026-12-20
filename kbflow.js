@@ -88,7 +88,24 @@ const E3=[
  {id:"tw",n:"Russian Twist",s:1.4,r:[20,12],cue:"Schultern mitdrehen, nicht nur die Arme",go:"Hinsetzen, zurücklehnen. Oberkörper von Seite zu Seite drehen.",cam:[.7,.3],f:TW},
  {id:"lr",n:"Beine über die Kettlebell",s:1.9,r:[20,12],cue:"Beine gestreckt und zusammen, Füße nicht ablegen",go:"Kettlebell vor dich stellen, Hände nach hinten. Beide Beine drüber heben.",cam:[.75,.3],f:LR},
  {id:"tr",n:"Trident",s:3.2,r:[10,6],cue:"Außen, Mitte, außen. Bauch fest, Oberkörper ruhig",go:"Beine breit. Kettlebell außen, in die Mitte, zur anderen Seite.",cam:[.75,.34],f:TR}];
-const W=[{id:"w1",n:"Ganzkörper",t:"Kettlebell am Stück",d:"ohne Absetzen",rest:[120,150],ex:E1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3}];
+// ---------- AMRAP 20 (Reel Tom, 20.12.2026) ----------
+const FW=[[0,.06,-.34],[0,.06,.34]],CQ=loc(CH,[.1,1,0],[-.1,-1,.6]);
+const THR=u=>{const x=u%1,st=stand(CQ),sq=sqt(CQ),md=stand(loc([.23,.2,0],[.1,1,0],[.4,-.4,.9])),top=stand(loc([.06,.51,0],[.12,1,0],[.6,0,.8]));
+  if(x<.4)return mix(st,sq,ez(x/.4));if(x<.72)return path([sq,st,md,top],ez((x-.4)/.32));return path([top,md,st],ez((x-.72)/.28))};
+const GOB=u=>mix(stand(CQ),sqt(CQ),S(u));
+const GD=u=>{const x=u%1,bot=P([-.12,.5],.32,grip([.3,-.55,0],.05),[.3,-.55,0],[0,-1,0],{loc:true,f:FW,el:[[-.3,0,1]],kh:[1,.1,.2]}),
+    md=stand(loc([.4,.12,0],[.3,1,0],[-.1,-.6,.9],.05),{f:FW}),top=stand(loc([-.02,.5,0],[-.6,.8,0],[.6,.4,.8],.05),{f:FW});
+  if(x<.55)return path([bot,md,top],ez(x/.55));return path([top,md,bot],ez((x-.55)/.45))};
+const CP=u=>{const x=u%1,lo=stand(loc([.2,-.5,0],[.2,-1,0],[-.4,0,1])),ch=stand(loc([.25,-.06,0],[0,-1,0],[-.1,-1,.7],.085)),fw=stand(loc([.62,-.04,0],[0,-1,0],[-.3,-.3,1],.085));
+  if(x<.3)return mix(lo,ch,ez(x/.3));if(x<.55)return mix(ch,fw,ez((x-.3)/.25));if(x<.78)return mix(fw,ch,ez((x-.55)/.23));return mix(ch,lo,ez((x-.78)/.22))};
+const E4=[
+ {id:"row",n:"Rudern vorgebeugt",s:2.2,r:[10,6],cue:"Rumpf fest, Kettlebell zu den unteren Rippen ziehen",go:"Vorbeugen, Rücken gerade. Kettlebell zu den Rippen ziehen.",cam:[.75,.16],f:u=>row(S(u))},
+ {id:"thr",n:"Thruster",s:2.8,r:[10,6],cue:"Tief in die Hocke, explosiv hoch und über den Kopf drücken",go:"Kettlebell vor die Brust. Tief runter, aus den Beinen hochdrücken.",cam:[.8,.12],f:THR},
+ {id:"gob",n:"Goblet Squat",s:2.4,r:[10,6],cue:"Kettlebell an der Brust, tief und kontrolliert, Rumpf stabil",go:"Kettlebell an der Brust lassen. Tiefe Kniebeugen.",cam:[.8,.12],f:GOB},
+ {id:"gd",n:"Gravedigger",s:2.8,r:[10,6],cue:"Breiter Stand, tief runter, mit Schwung über den Kopf. Kein Hohlkreuz",go:"Füße breit, Zehen leicht raus. Zwischen den Beinen runter, mit Schwung über den Kopf.",cam:[.8,.14],f:GD},
+ {id:"cp",n:"Curl und Drücken",s:2.8,r:[10,6],cue:"Zur Brust curlen, gerade nach vorne wegdrücken, Rumpf fest",go:"Kettlebell an den Hörnern. Zur Brust curlen, nach vorne drücken.",cam:[.85,.12],f:CP},
+ {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte explosiv strecken, Po fest, maximal Schulterhöhe",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))}];
+const W=[{id:"w1",n:"Ganzkörper",t:"Kettlebell am Stück",d:"ohne Absetzen",rest:[120,150],ex:E1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3},{id:"w4",n:"20 Min",t:"20 Minuten AMRAP",d:"so viele Runden wie möglich",rest:[60,60],ex:E4,amrap:1200}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
 // ---------- Kamera und Zeichnen ----------
