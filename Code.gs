@@ -206,6 +206,12 @@ function doPost(e) {
       if (Array.isArray(cd.pz)) cur.ch.pz = cd.pz.filter(z => Array.isArray(z) && okD(z[0])).slice(-10).map(z => [String(z[0]), okD(z[1]) ? String(z[1]) : '']);
       else if (cd.pz === null) delete cur.ch.pz;
       Object.keys(cd).forEach(k => { const v = cd[k]; if (/^(d|w|wd|m|e):/.test(k) && v && v.failed && v.at === t) cur.ch[k] = { p: 0, n: String((cur.ch[k] || {}).n || v.n || '').slice(0, 40), at: t, failed: true }; });
+      // Verzicht-Januar (20.12.2026): freiwillig, keine Punkte – {o:['s','a'], s:[Tage], a:[Tage]}, nur Januar-Tage bis heute
+      if (cd.vz && typeof cd.vz === 'object') { const V = cd.vz, okJ = x => /^2027-01-\d\d$/.test(String(x || '')) && String(x) <= t;
+        const o = (Array.isArray(V.o) ? V.o : []).filter(k => k === 's' || k === 'a').filter((k, i, x) => x.indexOf(k) === i), w = { o: o };
+        ['s', 'a'].forEach(k => { w[k] = (Array.isArray(V[k]) ? V[k] : []).map(String).filter(okJ).filter((x, i, a) => a.indexOf(x) === i).sort().slice(0, 31); });
+        cur.ch.vz = w; }
+      else if (cd.vz === null) delete cur.ch.vz;
       // Rekorde & Fitness-Test (freiwillig, keine Punkte) – nur Zahlen übernehmen
       const n_ = x => Math.max(0, Math.min(99999, Math.round(+x || 0))), d_ = x => String(x || '').slice(0, 10);
       if (cd.rec && typeof cd.rec === 'object') { const o = {}; Object.keys(cd.rec).slice(0, 80).forEach(k => { const v = cd.rec[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !v) return;
@@ -992,3 +998,21 @@ function vapidJwt_(aud) {
 }
 // einmal im Editor ausführen: holt die Google-Freigabe für den Push-Versand und legt den Schlüssel an (verschickt nichts)
 function pushEinrichten() { const c = UrlFetchApp.fetch('https://fcm.googleapis.com/', { muteHttpExceptions: true }).getResponseCode(); Logger.log('Push bereit. Dienst erreichbar: HTTP ' + c + ' · Schlüssel: ' + vapid_().pub.slice(0, 12) + '…'); }
+
+// ---------- Verzicht-Januar (20.12.2026): Push um 22 Uhr an alle Teilnehmer, die heute noch nicht abgehakt haben ----------
+// Einmal im Editor ausführen: vzEinrichten()
+function vzPush() {
+  const t = today_(); if (t < '2027-01-01' || t > '2027-01-31') return;
+  const N = { s: '🍬 Keine Süßigkeiten', a: '🍺 Kein Alkohol' };
+  rows_().rows.forEach(r => { try {
+    if (!r.o.name || !pushOk_(r.o.nameKey)) return;
+    const v = parseData_(r.o).ch.vz; if (!v || !Array.isArray(v.o) || !v.o.length) return;
+    const open = v.o.filter(k => N[k] && !(Array.isArray(v[k]) && v[k].indexOf(t) >= 0)); if (!open.length) return;
+    pushTo_(r.o, '🚫 Verzicht-Januar: heute geschafft?', open.map(k => N[k]).join(' · ') + ' – kurz in der App abhaken.');
+  } catch (e) { Logger.log('vzPush ' + r.o.name + ': ' + e); } });
+}
+function vzEinrichten() {
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'vzPush').forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('vzPush').timeBased().everyDays(1).atHour(22).nearMinute(0).inTimezone('Europe/Berlin').create();
+  Logger.log('Verzicht-Push täglich um 22 Uhr eingerichtet (läuft nur im Januar 2027).');
+}
