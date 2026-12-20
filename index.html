@@ -277,7 +277,7 @@ select.txt{appearance:auto}
 </div></div>
 <div id="jsv" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:9"><div style="max-width:480px;margin:0 auto">
 <div class="row" style="justify-content:space-between"><h1>🗓️ Feedback Dezember</h1><button class="chip" id="jsvX">Schließen ✕</button></div>
-<p class="sub">Ca. 3 Minuten, die über den Januar entscheiden. Ab 28.12. vor dem nächsten Workout Pflicht. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
+<p class="sub">Ca. 3 Minuten, die über den Januar entscheiden. Bitte bis 31.12. ausfüllen. Ehrlich ist am hilfreichsten – Max liest alles. Danke! 🙏</p>
 <h2 style="margin:14px 0 6px">📅 Januar</h2>
 <div class="card"><label><b>Wärst du im Januar wieder dabei?</b></label><div class="row" id="jsvJan" style="margin-top:8px;flex-wrap:wrap"></div></div>
 <div class="card" id="jsvWhyC"><label id="jsvWhyL">Was müsste passieren, damit du im Januar (wieder) dabei bist?</label><textarea id="jsvWhy" maxlength="1000" class="fbta" style="margin-top:8px" placeholder="z. B. weniger Übungen, andere Zeiten, mehr Abwechslung …"></textarea></div>
@@ -1292,7 +1292,10 @@ function syncFinish(ez){const pr=sidP;sidP=null;if(!pr||curW==="X")return;const 
 const OFFTXT="📡 <b>Keine Verbindung.</b><br>Ohne Internet zählt das Workout nicht. Verbindung prüfen und nochmal versuchen – oder ohne Punkte trainieren.";
 function offMid(k){if(!running)return;paused=true;musOn(false);say([],true);$("bPause").textContent="Weiter ▶";
   ask(OFFTXT,()=>{running=false;clearInterval(timer);musStop();start(k)},()=>{noPts=true;sidP=null;sidV=undefined;paused=false;lastTick=Date.now();$("bPause").textContent="Pause";musOn(steps[idx]&&steps[idx].type==="work")},"Nochmal versuchen","Ohne Punkte trainieren")}
-async function start(k,np){if(jsvOn()){ask("🗓️ <b>Erst kurz das Dezember-Feedback!</b><br>Ab 28.12. ist es vor dem nächsten Workout Pflicht – ca. 3 Minuten. Danach geht's direkt weiter.",jsvOpen,null,"Jetzt ausfüllen","Abbrechen");return}if(ls("extmus","")&&Date.now()-ls("extmusT",0)>3*36e5){lsSet("extmus","");try{musBtnLbl()}catch(e){}} // eigene Musik gilt nur für die aktuelle Session (3 Std.)
+let jsvPass=false;
+async function start(k,np){if(jsvOn()&&!jsvPass){const n=+ls("jsvSkip",0);
+    if(n<2)ask("🗓️ <b>Dezember-Feedback offen</b><br>Ca. 3 Minuten – bitte bis <b>31.12.</b> ausfüllen. Du kannst es noch "+(2-n)+"× verschieben und erst trainieren.",jsvOpen,()=>{lsSet("jsvSkip",n+1);jsvPass=true;start(k,np)},"Jetzt ausfüllen","Später – erst trainieren");
+    else ask("🗓️ <b>Jetzt bitte erst das Dezember-Feedback!</b><br>Du hast es schon 2× verschoben – ca. 3 Minuten, danach geht's direkt weiter.",jsvOpen,null,"Jetzt ausfüllen","Abbrechen");return}jsvPass=false;if(ls("extmus","")&&Date.now()-ls("extmusT",0)>3*36e5){lsSet("extmus","");try{musBtnLbl()}catch(e){}} // eigene Musik gilt nur für die aktuelle Session (3 Std.)
 
   const needNet=!!(API_URL&&token&&k!=="X");
   if(needNet&&!np&&navigator.onLine===false){ask(OFFTXT,()=>start(k),()=>start(k,true),"Nochmal versuchen","Ohne Punkte trainieren");return}
@@ -1433,6 +1436,7 @@ function finish(){
   if(curW==="C"&&curChal){const c=curChal;txt+='<br><a class="undo" id="bUndo">Doch nicht geschafft? Punkte zurückgeben oder erneut versuchen</a>';setTimeout(()=>{const u=$("bUndo");if(u)u.onclick=()=>undoChal(c)},0)}
   $("doneTxt").innerHTML=txt;$("bMore").style.display=curW==="C"?"none":"block";
   $("run").style.display="none";$("done").style.display="block";
+  if(jsvOn())setTimeout(()=>{if(jsvOn()&&$("done").style.display==="block"&&getComputedStyle($("modal")).display==="none")ask("💪 <b>Stark trainiert!</b><br>Jetzt noch 3 Minuten fürs Dezember-Feedback? Bitte bis <b>31.12.</b> erledigen – das entscheidet, wie der Januar wird.",jsvOpen,null,"Jetzt ausfüllen","Später")},5000);
 }
 function stop(){running=false;clearRun();easy=0;musStop();clearInterval(timer);say([],true);try{if(wl)wl.release()}catch(e){}
   $("run").style.display="none";$("menu").style.display="block";renderMenu()}
@@ -1586,7 +1590,7 @@ $("jsvSend").onclick=async()=>{if(!jsv.jan){$("jsvMsg").textContent="Bitte zumin
   if(await fbPost({kind:"januar",text:t},"jsvMsg","jsvSend")){lsSet("jsvDone",1);lsSet("jsvW","");lsSet("jsvT","");lsSet("jsvG","");$("jsv").style.display="none";renderMenu();
     ask(jsv.jan==="✅ Ja"?"<b>✅ Danke! Du bist im Januar dabei 💪</b><br>Max meldet sich mit allen Infos.":"<b>✅ Danke für dein ehrliches Feedback!</b><br>Max schaut sich alles an.",()=>{},null,"Super","Schließen")}};
 function jsvPop(){const t=todayK();if(!jsvOn()||ls("jsvAsk:"+t,0)||running||(typeof RR!=="undefined"&&RR))return;if(getComputedStyle($("modal")).display!=="none")return;lsSet("jsvAsk:"+t,1);let tries=0;
-  const go=()=>{if(running||getComputedStyle($("modal")).display!=="none"){if(++tries<40)setTimeout(go,3000);return}ask("🗓️ <b>Der Dezember ist fast geschafft!</b><br>Wärst du im Januar wieder dabei? Und was sollen wir besser machen?<br><span style=\"font-size:14px\">Ca. 3 Minuten – ab heute vor dem nächsten Workout Pflicht. Danke!</span>",jsvOpen,null,"Jetzt ausfüllen","Gleich")};setTimeout(go,1500)}
+  const go=()=>{if(running||getComputedStyle($("modal")).display!=="none"){if(++tries<40)setTimeout(go,3000);return}ask("🗓️ <b>Der Dezember ist fast geschafft!</b><br>Wärst du im Januar wieder dabei? Und was sollen wir besser machen?<br><span style=\"font-size:14px\">Ca. 3 Minuten – bitte bis 31.12. ausfüllen. Danke!</span>",jsvOpen,null,"Jetzt ausfüllen","Gleich")};setTimeout(go,1500)}
 $("remG").onclick=()=>remGo("g");$("remI").onclick=()=>remGo("i");
 function remGo(kind){const v=($("remT")&&$("remT").value)||"18:00",hh=v.slice(0,2),mm=v.slice(3,5);let d=new Date();if(d.getDay()===0)d.setDate(d.getDate()+1);
   const ds=key(d).replace(/-/g,""),e=new Date(2000,0,1,+hh,+mm+15),et=String(e.getHours()).padStart(2,"0")+String(e.getMinutes()).padStart(2,"0");
