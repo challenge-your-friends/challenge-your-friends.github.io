@@ -78,17 +78,17 @@ function twistJ(P,p,m){let t=0;["g","g2"].forEach(k=>{const a=P.s[k],b=P.e[k];if
 // m=false: linke Seite (linker Unterarm am Boden, Kopf links), m=true: rechte Seite gespiegelt
 function sideJ(P,p,m){const n=p.t.length,a=P.s.t[n-1],b=P.e.t[n-1];let u=b!==a?(a-p.t[n-1])/(a-b):1;u=Math.max(0,Math.min(1,u));
   const X=v=>m?[-v[0],v[1],v[2]]:v;
-  const sB=[-.5,.36,0],eB=[-.5,.06,0],hB=[-.5,.04,.27];               // unterer Arm: Ellbogen unter der Schulter, Unterarm nach vorn
-  const nk=add(sB,[.06,.18,0]); // Körperlinie Kopf–Fuß
-  const pv0=add(nk,nrm(sub([.9,.12,0],nk)),TO);
-  const pv=add(pv0,[0,-.3*(1-u),0]);                                     // Start: Hüfte am Boden, dann hoch
-  const up=nrm(sub(nk,pv)),dn=nrm([-up[1]*-1,-up[0]*-1,0]);const sd=dn[1]>0?dn.map(v=>-v):dn; // sd zeigt zur unteren Seite
-  const hd=add(nk,nrm(sub(nk,pv0)),HD);
-  const sT=sub(nk,sd.map(v=>v*SW)),sBot=add(nk,sd,SW);
-  const pB=add(pv,sd,HW),pT=sub(pv,sd.map(v=>v*HW)),dir=nrm(sub([.9,.12,0],nk));
-  const fB=add(add(pv0,sd,HW),dir,TH+SH-.005),fT=add(fB,[.02,.13,0]);fB[1]=Math.max(fB[1],CL.f);
+  // 20.12.2026 neu: Ellbogen am Boden, Schulter senkrecht darüber, Körper eine gerade Linie bis zu den Füßen (Fuß am Boden)
+  const eBot=[-.5,CL.e,0],sBot=[-.5,CL.e+UA,0],hBot=[-.5,CL.e-.01,FA-.01];  // Unterarm flach nach vorn
+  const Lb=TO+TH+SH-.005,yF=CL.f;let th=.27;                                  // Neigung so, dass der untere Fuß auf dem Boden steht
+  for(let i=0;i<30;i++){const y=sBot[1]+Math.cos(th)*(SW-HW)-Math.sin(th)*Lb;th+=(y-yF)/(Math.cos(th)*Lb+Math.sin(th)*(SW-HW))}
+  const up=[-Math.cos(th),Math.sin(th),0],sd=[-Math.sin(th),-Math.cos(th),0]; // sd zeigt zur unteren Körperseite
+  const nk=sub(sBot,sd.map(v=>v*SW)),sT=sub(nk,sd.map(v=>v*SW)),hd=add(nk,up,HD);
+  const pv0=sub(nk,up.map(v=>v*TO));
+  const pv=add(pv0,[0,-.2*(1-u),0]);                                     // Start: Hüfte abgelegt, dann hoch in die Linie
+  const fB=add(sub(pv0,up.map(v=>v*(TH+SH-.005))),sd,HW),fT=sub(fB,sd.map(v=>v*2*HW));fB[1]=Math.max(fB[1],CL.f);
+  const pB=add(pv,sd,HW),pT=sub(pv,sd.map(v=>v*HW));
   const kB=ik(pB,fB,TH,SH,[0,0,1]),kT=ik(pT,fT,TH,SH,[0,0,1]);
-  const eBot=add(sBot,[0,-UA,0]),hBot=add(eBot,[0,-.01,FA]);eBot[1]=Math.max(eBot[1],CL.e);
   const aT={e:add(sT,[0,UA,0]),h:add(sT,[0,UA+FA-.005,0])};                 // oberer Arm gestreckt nach oben
   const bot={s:sBot,e:eBot,h:hBot,p:pB,k:kB.e,f:fB},top={s:sT,e:aT.e,h:aT.h,p:pT,k:kT.e,f:fT};
   const L=m?top:bot,R=m?bot:top;
