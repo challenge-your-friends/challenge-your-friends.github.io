@@ -105,7 +105,9 @@ const E4=[
  {id:"gd",n:"Gravedigger",s:2.8,r:[10,6],cue:"Breiter Stand, tief runter, mit Schwung über den Kopf. Kein Hohlkreuz",go:"Füße breit, Zehen leicht raus. Zwischen den Beinen runter, mit Schwung über den Kopf.",cam:[.8,.14],f:GD},
  {id:"cp",n:"Curl und Drücken",s:2.8,r:[10,6],cue:"Zur Brust curlen, gerade nach vorne wegdrücken, Rumpf fest",go:"Kettlebell an den Hörnern. Zur Brust curlen, nach vorne drücken.",cam:[.85,.12],f:CP},
  {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte explosiv strecken, Po fest, maximal Schulterhöhe",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))}];
-const W=[{id:"w1",n:"Ganzkörper",t:"Kettlebell am Stück",d:"ohne Absetzen",rest:[120,150],ex:E1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3},{id:"w4",n:"20 Min",t:"20 Minuten AMRAP",d:"so viele Runden wie möglich",rest:[60,60],ex:E4,amrap:1200}];
+// Basics: einfache Einzelübungen für Woche 1
+const E5=[E4[5],E4[2],E1[0],E1[5],E1[4]];
+const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
 // ---------- Kamera und Zeichnen ----------
