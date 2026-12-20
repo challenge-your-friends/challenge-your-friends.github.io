@@ -57,6 +57,7 @@ body.w main{height:100dvh;min-height:540px;padding-bottom:10px}#work{min-height:
  <canvas id="c1" aria-label="Animierte Figur macht die Übung vor"></canvas>
  <p id="cnt"></p><p id="cue"></p>
  <p id="nx" class="mut sm" style="text-align:center;margin-bottom:10px"></p>
+ <div class="row" id="tpw" style="align-items:center;margin-bottom:8px;font-size:14px;white-space:nowrap"><button data-d="-1" aria-label="Langsamer">🐢 langsamer</button><span id="tpl" class="mut sm" style="flex:0 0 auto;min-width:70px;text-align:center"></span><button data-d="1" aria-label="Schneller">schneller 🐇</button></div>
  <div class="row"><button id="pz">Anhalten</button><button id="sk">Weiter</button></div>
  <button id="ab" class="mut sm" style="background:none;margin-top:4px;width:100%">Abbrechen</button>
 </section>
@@ -67,9 +68,12 @@ body.w main{height:100dvh;min-height:540px;padding-bottom:10px}#work{min-height:
 #dial div{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center}
 #rt{font-size:72px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 #rest.over #rt{color:var(--kb)}
+#lap li,#res li.p{display:flex;justify-content:space-between;padding:3px 2px;font-variant-numeric:tabular-nums}#lap li.p,#res li.p{color:var(--mut)}#res li.p{font-size:15px;border-top:0;padding:2px 2px 8px}
 </style>
 <section id="rest" hidden>
- <div><h2 id="rh" style="margin-top:12px"></h2><p id="rs" class="mut" style="margin-top:6px"></p></div>
+ <div><h2 id="rh" style="margin-top:12px"></h2><p id="rs" class="mut" style="margin-top:6px"></p>
+ <p id="pt" style="font-size:22px;font-weight:700;margin-top:10px;font-variant-numeric:tabular-nums" hidden></p>
+ <ul id="lap" class="sm" style="list-style:none;padding:0;margin:8px auto 0;max-width:280px;text-align:left" hidden></ul></div>
  <div id="dial"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#2d333d" stroke-width="5"/><circle id="arc" cx="50" cy="50" r="46" fill="none" stroke="#3ddc84" stroke-width="5" stroke-linecap="round" pathLength="100" stroke-dasharray="100"/></svg>
  <div><p id="rt"></p><p id="rl" class="mut"></p></div></div>
  <div><p id="rn" style="margin-bottom:14px"></p><button class="go" id="nextR"></button>
@@ -85,5 +89,5 @@ body.w main{height:100dvh;min-height:540px;padding-bottom:10px}#work{min-height:
 </section>
 </main>
 <script src="kbflow.js?v=5"></script>
-<script src="kbapp.js?v=4"></script>
+<script src="kbapp.js?v=5"></script>
 </body></html>

@@ -34,7 +34,7 @@ $("list").onclick=e=>{const b=e.target.closest("button");if(b){sel=+b.dataset.i;
 let st=null,abT=0;                                                // laufendes Training
 $("start").onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}GOAL=AM()?999:3;st={round:0,work:[],rests:[],t0:Date.now(),amr:0,x:0};document.body.classList.toggle("am",!!AM());awake();round()};
 function round(){st.round++;Object.assign(st,{mode:"work",i:0,ph:"ready",e:0,rt:0,rep:-1,pause:false,cd:-1});show("work");scrollTo(0,0);
-  $("bar").innerHTML=KBF.EX.map((x,i)=>'<i style="flex:'+(x.s*reps(i)).toFixed(0)+'"><b></b></i>').join("");$("pz").textContent="Anhalten";$("ab").textContent="Abbrechen";head();
+  $("bar").innerHTML=KBF.EX.map((x,i)=>'<i style="flex:'+(x.s*reps(i)).toFixed(0)+'"><b></b></i>').join("");$("pz").textContent="Anhalten";$("ab").textContent="Abbrechen";tpLbl();head();
   say("Runde "+st.round+". "+ex(0).n+". "+ex(0).go)}
 function head(){const x=ex(st.i);$("rd").textContent=AM()?"Runde "+st.round:st.round>GOAL?"Bonusrunde":"Runde "+st.round+" von "+GOAL;$("nm").textContent=x.n;$("cue").textContent=x.cue;$("nx").textContent=st.i<N()-1?"Danach: "+ex(st.i+1).n:"Letzte Übung der Runde";
   [...$("bar").children].forEach((b,k)=>b.firstChild.style.width=k<st.i?"100%":"0")}
@@ -42,6 +42,10 @@ function nextEx(){if(st.i>=N()-1)return endRound();st.prevT=st.ph==="rep"?st.e:0
 $("sk").onclick=()=>{if(st.pause)toggle();if(st.ph==="rep")nextEx();else{st.ph="rep";st.e=0}};
 function toggle(){st.pause=!st.pause;$("pz").textContent=st.pause?"Weitermachen":"Anhalten";if(st.pause)hush()}
 $("pz").onclick=toggle;
+const TPS=[.7,.8,.9,1,1.12,1.25,1.4];function tpLbl(){$("tpl").textContent="Tempo "+Math.round(+set.tp*100)+" %"}
+$("tpw").onclick=e=>{const b=e.target.closest("[data-d]");if(!b)return;let i=TPS.findIndex(v=>v>=+set.tp-.001);if(i<0)i=3;i=Math.max(0,Math.min(TPS.length-1,i+ +b.dataset.d));set.tp=String(TPS[i]);save("cyf.kb1.set",set);tpLbl()};
+// Rundenprotokoll wie beim Rennen: Runde – Pause – Runde …
+function laps(cur){let h="";st.work.forEach((t,i)=>{h+='<li><span>Runde '+(i+1)+'</span><b>'+mm(t)+'</b></li>';const p=i<st.rests.length?st.rests[i]:i===st.work.length-1?cur:null;if(p!=null)h+='<li class="p"><span>⏸ Pause</span><span>'+mm(p)+'</span></li>'});return h}
 $("ab").onclick=()=>{if($("ab").textContent==="Abbrechen"){$("ab").textContent="Wirklich abbrechen? Nochmal tippen";clearTimeout(abT);abT=setTimeout(()=>$("ab").textContent="Abbrechen",3500)}else{clearTimeout(abT);hush();if(st.work.length)finish();else{st=null;sleep();home()}}};
 function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=dt;if(left()<=0){st.x=st.i;return timeUp()}}
   if(!st.pause){const sp=+set.tp;st.rt+=st.ph==="ready"?0:dt;st.e+=st.ph==="rep"?dt*sp/ex(st.i).s:dt;
@@ -62,7 +66,8 @@ function endRound(){st.work.push(st.rt);hush();st.x=0;if(st.round>=GOAL||AM()&&l
   say("Runde "+st.round+" geschafft. Pause. Starte die nächste Runde, wenn du wieder kannst.")}
 let rl0=0;function rest(){if(AM()){const now=Date.now(),dt=rl0?(now-rl0)/1000:0;rl0=now;st.amr+=dt;const L=left();if(L<=0)return timeUp();
     $("rest").classList.remove("over");$("rt").textContent=mm(Math.ceil(L));$("rl").textContent="noch übrig";$("arc").style.strokeDashoffset=100-L/AM()*100;
-    $("rn").textContent="Starte die nächste Runde, wenn du bereit bist. Die Uhr läuft weiter.";return}
+    $("rn").textContent="Starte die nächste Runde, wenn du bereit bist. Die Uhr läuft weiter.";
+    const pz=(Date.now()-st.r0)/1000;$("pt").hidden=false;$("pt").textContent="⏸ Pause "+mm(pz);$("lap").hidden=false;$("lap").innerHTML=laps(pz);return}
   const el=(Date.now()-st.r0)/1000,lf=st.rec-el,o=lf<=0;$("rest").classList.toggle("over",o);
   $("rt").textContent=o?"+"+mm(-lf):mm(Math.ceil(lf));$("rl").textContent=o?"über der Empfehlung":"empfohlene Pause";$("arc").style.strokeDashoffset=o?100:100-lf/st.rec*100;
   $("rn").textContent=o?"Kein Stress. Los geht es erst, wenn du drückst.":"Du kannst jederzeit starten, auch früher.";
@@ -78,7 +83,7 @@ function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.r
   if(AM()){const x=st.x,bb=best(),nr=(r||x)&&better({r,x},bb);$("dh").textContent=(r>=ZIEL?lvl(r)+" 💪 ":"")+rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");
     $("ds").textContent=(nr&&bb?"🏆 Neuer Rekord! ":"")+(r>=ZIEL?"Mindestziel geschafft. ":"Mindestziel sind "+ZIEL+" Runden – nächstes Mal! ")+(up?"Die 20 Minuten sind um.":"");
     if(nr)save("cyf.kb1.best."+KBF.cur.id,{r,x,d:Date.now()});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
-    $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen gesamt</span><b>"+mm(p)+"</b></li>";$("bonus").hidden=true;
+    $("res").innerHTML=laps(null).replace(/<li>/g,"<li>")+"<li><span>Pausen gesamt</span><b>"+mm(p)+"</b></li>";$("bonus").hidden=true;
     say(up?"Zeit ist um! "+rx(r)+(x?" und "+x+" Übungen":"")+". Stark!":"Gut gemacht.");if(up||r)save("cyf.kb1.last."+KBF.cur.id,{r,x,t:Math.round(st.amr),d:Date.now()});return}
   say(r>=GOAL?"Geschafft. Alle "+r+" Runden. Stark!":"Gut gemacht.");save("cyf.kb1.last."+KBF.cur.id,{r,t:Math.round(w+p),d:Date.now()})}
 $("fin").onclick=()=>{st=null;sleep();home()};
