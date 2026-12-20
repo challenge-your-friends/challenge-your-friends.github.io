@@ -10,7 +10,8 @@ const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60
 let set={wk:"4",lv:"n",tp:"1",vo:"1"};try{set=Object.assign(set,JSON.parse(localStorage.getItem("cyf.kb1.set")||"{}"))}catch(e){}
 {const h=heute();if(h.slot>=0&&set.day!==h.key)set.wk=String(PLAN(h.w)[h.slot])}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.min(6,2+ex(i).go.length/24);KBF.use(+set.wk||0);const left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
+const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.min(6,2+ex(i).go.length/24);KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
+  left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
 const roundSec=()=>KBF.EX.reduce((a,e,i)=>a+e.s*reps(i)/+set.tp,0)+KBF.EX.reduce((a,e,i)=>a+(i?gap(i):0),0);
 const shown=i=>{const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
 // ---------- Ton ----------
@@ -24,9 +25,9 @@ function home(){show("home");
   $("list").innerHTML=KBF.EX.map((e,i)=>'<li><button data-i="'+i+'" aria-pressed="'+(i===sel)+'"><span>'+ex(i).n+'</span><b>'+shown(i)+'</b></button></li>').join("");
   ["wk","lv","tp","vo"].forEach(k=>[...$(k).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===set[k])));
   $("pcue").textContent=ex(sel).cue;$("ttl").textContent=KBF.cur.t;{const h=heute(),P=PLAN(h.w),nm=i=>KBF.W[i].n;let t;if(h.slot>=0)t="📅 Heute ("+TAGE[h.dow]+", Woche "+h.w+"): "+nm(P[h.slot]);else{let k=1;while(!((h.dow+k)%7 in SLOT))k++;const nd=(h.dow+k)%7,nw=wo(new Date(h.d.getTime()+k*864e5));t="Heute kein Kettlebell-Tag. Nächster: "+TAGE[nd]+" – "+nm(PLAN(nw)[SLOT[nd]])}$("plan").textContent=t}
-  $("est").textContent=AM()?N()+" Übungen · "+AM()/60+" Minuten · so viele Runden wie möglich. Ziel: "+ZIEL+" Runden, eine Runde dauert etwa "+Math.max(1,Math.round(roundSec()/60))+" Minuten. Pause machst du, wann du willst – die Uhr läuft weiter.":N()+" Übungen "+KBF.cur.d+", 3 Runden. Mit Pausen etwa "+Math.round((roundSec()*GOAL+REST()[0]+REST()[1])/60)+" Minuten.";
+  $("est").textContent=AM()?N()+" Übungen · "+AM()/60+" Minuten · so viele Runden wie möglich. Mindestziel: "+ZIEL+" Runden – jede Runde mehr ist ein Level höher. Eine Runde dauert etwa "+Math.max(1,Math.round(roundSec()/60))+" Minuten. Pause machst du, wann du willst – die Uhr läuft weiter.":N()+" Übungen "+KBF.cur.d+", 3 Runden. Mit Pausen etwa "+Math.round((roundSec()*GOAL+REST()[0]+REST()[1])/60)+" Minuten.";
   $("start").textContent=AM()?"20 Minuten starten":"Runde 1 starten";
-  const l=load("cyf.kb1.last."+KBF.cur.id);$("last").textContent=l?(AM()?"Zuletzt: "+rx(l.r)+(l.x?" + "+l.x+" Übungen":"")+" in 20 Minuten":"Zuletzt: "+rx(l.r)+" in "+mm(l.t)+" Minuten"):"Immer erst kurz aufwärmen. Bei Schmerzen aufhören."}
+  const l=load("cyf.kb1.last."+KBF.cur.id),bb=best();$("last").textContent=l?(AM()?(bb?"🏆 Dein Rekord: "+(lvl(bb.r)?lvl(bb.r)+" · ":"")+rx(bb.r)+(bb.x?" + "+bb.x:"")+" · ":"")+"Zuletzt: "+rx(l.r)+(l.x?" + "+l.x+" Übungen":"")+" in 20 Minuten":"Zuletzt: "+rx(l.r)+" in "+mm(l.t)+" Minuten"):"Immer erst kurz aufwärmen. Bei Schmerzen aufhören."}
 $("list").onclick=e=>{const b=e.target.closest("button");if(b){sel=+b.dataset.i;home()}};
 ["wk","lv","tp","vo"].forEach(k=>$(k).onclick=e=>{const v=e.target.dataset.v;if(v){set[k]=v;if(k==="wk"){KBF.use(+v);sel=0;set.day=heute().key}save("cyf.kb1.set",set);home()}});
 // ---------- Runde ----------
@@ -56,7 +57,8 @@ function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=
 // ---------- Pause ----------
 function endRound(){st.work.push(st.rt);hush();st.x=0;if(st.round>=GOAL||AM()&&left()<=0)return finish();
   st.mode="rest";st.r0=Date.now();st.rec=REST()[st.round-1];st.beep=false;show("rest");scrollTo(0,0);tone(990,.35);
-  $("rh").textContent="Runde "+st.round+" geschafft";if(AM()){$("quit").textContent="Fertig, ich bin durch";if(st.round>=ZIEL)$("rh").textContent="Runde "+st.round+" – Ziel geschafft 💪";$("rs").textContent="Die Runde hat "+mm(st.rt)+" gedauert. "+(st.round>=ZIEL?"Weitermachen oder fertig – du entscheidest.":"Noch "+(ZIEL-st.round)+" bis zum Ziel. Pause, so lange du brauchst.");$("nextR").textContent="Runde "+(st.round+1)+" starten";say("Runde "+st.round+" geschafft. Die Uhr läuft weiter. Starte, wenn du bereit bist.");return}$("rs").textContent="Die Runde hat "+mm(st.rt)+" gedauert.";$("nextR").textContent="Runde "+(st.round+1)+" starten";
+  $("rh").textContent="Runde "+st.round+" geschafft";if(AM()){const bb=best();$("quit").textContent=st.round>=ZIEL?"Für heute reicht's":"Abbrechen";if(st.round>=ZIEL)$("rh").textContent=(st.round===ZIEL?"✅ Mindestziel erreicht – ":"🔥 ")+lvl(st.round);
+    $("rs").textContent=st.round>=ZIEL?"Jetzt beweis dich: Runde "+(st.round+1)+" = Level "+(st.round+1)+"."+(bb&&bb.r>=st.round?" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".":bb?" Du bist schon über deinem Rekord!":""):"Die Runde hat "+mm(st.rt)+" gedauert. Noch "+(ZIEL-st.round)+" bis zum Mindestziel.";$("nextR").textContent=st.round>=ZIEL?"Level "+(st.round+1)+" holen 🔥":"Runde "+(st.round+1)+" starten";say(st.round===ZIEL?"Mindestziel erreicht! Jetzt beweis dich. Jede Runde ist ein Level mehr.":"Runde "+st.round+" geschafft. Die Uhr läuft weiter.");return}$("rs").textContent="Die Runde hat "+mm(st.rt)+" gedauert.";$("nextR").textContent="Runde "+(st.round+1)+" starten";
   say("Runde "+st.round+" geschafft. Pause. Starte die nächste Runde, wenn du wieder kannst.")}
 let rl0=0;function rest(){if(AM()){const now=Date.now(),dt=rl0?(now-rl0)/1000:0;rl0=now;st.amr+=dt;const L=left();if(L<=0)return timeUp();
     $("rest").classList.remove("over");$("rt").textContent=mm(Math.ceil(L));$("rl").textContent="noch übrig";$("arc").style.strokeDashoffset=100-L/AM()*100;
@@ -73,8 +75,9 @@ function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.r
   $("dh").textContent=r>=GOAL?"Alle "+r+" Runden geschafft":r===1?"1 Runde geschafft":r+" Runden geschafft";$("ds").textContent=r>=GOAL?"Stark durchgezogen.":"Ziel sind 3. Beim nächsten Mal geht mehr.";
   $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen</span><b>"+mm(p)+"</b></li><li><span>Gesamt</span><b>"+mm(w+p)+"</b></li>";
   $("bonus").hidden=r<GOAL;st.b0=Date.now();
-  if(AM()){const x=st.x;$("dh").textContent=rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");$("ds").textContent=(r>=ZIEL?"Ziel von "+ZIEL+" Runden geschafft! ":"Ziel sind "+ZIEL+" Runden – nächstes Mal. ")+(up?"Die 20 Minuten sind um.":"");
-    const l=load("cyf.kb1.last."+KBF.cur.id);if(l&&up)$("ds").textContent+=" Letztes Mal: "+rx(l.r)+(l.x?" + "+l.x:"")+".";
+  if(AM()){const x=st.x,bb=best(),nr=(r||x)&&better({r,x},bb);$("dh").textContent=(r>=ZIEL?lvl(r)+" 💪 ":"")+rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");
+    $("ds").textContent=(nr&&bb?"🏆 Neuer Rekord! ":"")+(r>=ZIEL?"Mindestziel geschafft. ":"Mindestziel sind "+ZIEL+" Runden – nächstes Mal! ")+(up?"Die 20 Minuten sind um.":"");
+    if(nr)save("cyf.kb1.best."+KBF.cur.id,{r,x,d:Date.now()});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
     $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen gesamt</span><b>"+mm(p)+"</b></li>";$("bonus").hidden=true;
     say(up?"Zeit ist um! "+rx(r)+(x?" und "+x+" Übungen":"")+". Stark!":"Gut gemacht.");if(up||r)save("cyf.kb1.last."+KBF.cur.id,{r,x,t:Math.round(st.amr),d:Date.now()});return}
   say(r>=GOAL?"Geschafft. Alle "+r+" Runden. Stark!":"Gut gemacht.");save("cyf.kb1.last."+KBF.cur.id,{r,t:Math.round(w+p),d:Date.now()})}
