@@ -112,7 +112,33 @@ const RRX={id:"rr",n:"Renegade Row",s:3.6,r:[8,6],half:true,cue:"Liegestütz-Pos
 // Basics: einfache Einzelübungen für Woche 1
 const GOBX=E4[2];E2.splice(2,0,RRX);E4[2]=E1[6];
 const E5=[E4[5],GOBX,E1[0],E1[5],E1[4],E1[6]];
-const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1}];
+// ---------- Dreh-Mix (Reel Adam Hahn, Tag 35, 20.12.2026) ----------
+const kneel=(q,o)=>P([0,.5],-.02,q.h,q.kb,q.kd,Object.assign({loc:true,kn:[.03,.06],f:[[-.4,.06,-.1],[-.4,.06,.1]],toe:[[-.14,-.01,0],[-.14,-.01,0]],el:q.el},o));
+// Gunslinger hinter dem Rücken: hinten übergeben, dann einarmig nach vorne hochziehen
+const GS=u=>{const d=Math.floor(u)%2?-1:1,x=u%1,B={f:NF,kh:[1,.1,.2]};
+  if(x<.45){const a=Math.PI/2+ez(x/.45)*Math.PI,c=Math.cos(a),b=[.22*c,.9+.02*c,.37*Math.sin(a)*d],o=[b[0]*.92,b[1]+.02,-b[2]*.95];
+    return P([0,.93],.04,b[2]>=0?[o,b]:[b,o],b,[b[0]*.6,-1,b[2]*.6],Object.assign({el:[[-.7,0,.9]]},B))}
+  const e=S((x-.45)/.55),k=mix([0,.9,-.37*d],[.34,1.2,-.2*d],e),r=[.03,.9,.34*d];
+  return P([0,.93],.04,d>0?[k,r]:[r,k],k,nrm(mix([0,-1,0],[.75,.35,0],e)),Object.assign({el:[[-.5,-.6,.7]]},B))};
+// Über die Schulter im Knien, Seiten im Wechsel
+const KOS=u=>{const z=Math.floor(u)%2?-1:1,e=S(u),low=kneel(loc([.24,-.42,0],[.35,-1,0],[-.4,0,1])),fr=kneel(loc([.42,-.1,0],[1,.25,0],[-.1,-.6,.9])),
+    m=kneel(loc([.3,.16,.17*z],[.25,1,.15*z],[.4,-.1,.9]),{tw:.15*z}),sh=kneel(loc([.08,.13,.27*z],[-1,.35,.35*z],[.5,.2,.8],.05),{tw:.25*z});return path([low,fr,m,sh],e)};
+// Devil's Halo: um den Kopf, dann runter zum gegenüberliegenden Fuß
+const DH=u=>{const d=Math.floor(u)%2?-1:1,x=u%1;if(x<.5)return stand(halo(ez(x/.5)*2*Math.PI*d,CH),{f:FW});
+  const A0=[.25,.905+TO-.12,0],T=[.2,.34,-.28*d],e=S((x-.5)/.5),
+    up=P([0,.905],0,grip(A0),A0,[.1,1,0],{f:FW,el:[[-.1,-1,.6]],kh:[1,.1,.35]}),dn=P([-.16,.6],1.12,grip(T,.05),T,[0,-1,0],{f:FW,tw:-.5*d,el:[[-.3,0,1]],kh:[1,.1,.35]});
+  return mix(up,dn,e)};
+// Uppercut im Knien: von der Hüfte schräg hoch zur anderen Schulter
+const KU=(u,n)=>{const z=u<(n||20)/2?1:-1,e=S(u),lo=kneel(loc([.2,-.43,.2*z],[.2,-1,.2*z],[-.4,0,1]),{tw:.3*z}),md=kneel(loc([.36,-.12,0],[.8,-.3,0],[-.2,-.5,.9])),hi=kneel(loc([.3,.14,-.2*z],[.5,.6,-.3*z],[.2,-.4,.9]),{tw:-.45*z});
+  return path([lo,md,hi],e)};
+const E6=[
+ {id:"gs",n:"Gunslinger hinter dem Rücken",s:2.4,r:[20,12],cue:"Hinter dem Rücken übergeben, dann einarmig nach vorne hochziehen",go:"Hinter dem Rücken in die andere Hand geben. Dann nach vorne hochziehen.",cam:[.9,.2],f:GS},
+ {id:"kos",n:"Über die Schulter im Knien",s:2.4,r:[10,6],cue:"Vom Bauch über die Schulter, Seiten im Wechsel, Hüfte bleibt still",go:"Hinknien. Kettlebell vom Bauch über die Schulter, Seiten im Wechsel.",cam:[.85,.14],f:KOS},
+ {id:"swing",n:"Swing",s:1.9,r:[15,10],cue:"Kraft aus Hüfte und Po, nicht aus den Armen",go:"Aufstehen. Hüfte nach hinten und explosiv nach vorne.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))},
+ {id:"tw",n:"Seitenwechsel im Sitzen",s:1.4,r:[20,12],cue:"Bauch fest, Kettlebell kontrolliert von Seite zu Seite",go:"Hinsetzen, zurücklehnen. Kettlebell von Seite zu Seite führen.",cam:[.7,.3],f:TW},
+ {id:"dh",n:"Devil's Halo",s:3.6,r:[12,8],cue:"Um den Kopf, dann runter zum gegenüberliegenden Fuß. Richtung wechseln",go:"Aufstehen, Füße breit. Um den Kopf kreisen, dann runter zum Fuß.",cam:[.9,.14],f:DH},
+ {id:"ku",n:"Uppercut im Knien",s:1.9,r:[20,12],half:1,cue:"Von der Hüfte schräg nach oben, Rumpf bleibt stabil",go:"Hinknien. Kettlebell von der Hüfte schräg nach oben ziehen. Nach der Hälfte Seite wechseln.",cam:[.85,.14],f:KU}];
+const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1},{id:"w6",n:"Dreh-Mix",t:"Dreh-Mix",d:"viel Rumpf und Rotation",rest:[60,60],ex:E6,amrap:1200,lvl:2}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
 // ---------- Kamera und Zeichnen ----------
