@@ -144,6 +144,7 @@ select.txt{appearance:auto}
   <div class="lvl" id="lvl"></div>
   <div class="note" id="lvlNote" style="margin:0 0 14px">Leicht = kürzere Haltezeiten, 1 Punkt weniger · auch mitten im Workout umschaltbar</div>
   <div id="bossBox2"></div>
+  <div id="vzBox"></div>
   <div class="card">
     <div class="cal-h"><button id="calPrev">‹</button><h3 id="calTitle" style="margin:0"></h3><button id="calNext">›</button></div>
     <div class="grid" id="cal"></div><div style="text-align:center"><a class="undo" id="calTog" style="display:inline">Ganzer Monat ▾</a></div>
@@ -663,7 +664,7 @@ function renderMenu(){
   $("cal").innerHTML=h;
   $("cal").querySelectorAll(".d[data-k]").forEach(el=>el.onclick=()=>dayTap(el.dataset.k));
   // Meilensteine
-  renderChal();renderRank();
+  renderChal();renderRank();renderVz();
   $("msList").innerHTML=MS.map(m=>{const on=state.ms.includes(m.id);return '<div class="ms'+(on?"":" lock")+'"><div class="ic">'+(on?m.ic:"🔒")+'</div><div><b>'+m.n+'</b> – '+m.d+'<small>'+m.r.replace(/^(Lob|Belohnung):\s*/,"")+'</small></div></div>'}).join("");if($("bAccS"))$("bAccS").textContent=state.name?"angemeldet als "+state.name:"";
 }
 $("calTog").onclick=()=>{calFull=!calFull;calM=new Date();calM.setDate(1);renderMenu()};
@@ -811,6 +812,37 @@ function todaysChal(){const t=todayK(),w=weekKey(t);
 function soChalMiss(){const t=todayK();if(parse(t).getDay()!==0)return "";const ch=state.ch||{},ok=k=>ch[k]&&!ch[k].failed;
   if(Object.keys(ch).some(x=>x.slice(0,2)==="d:"&&ok(x)&&ch[x].so&&ch[x].at===t))return "";
   for(let i=6;i>=1;i--){const k=addDays(t,-i);if(k<MYS()||k<CH_START)continue;if(!ok("d:"+k))return k}return ""}
+// ---------- Verzicht-Januar (20.12.2026): freiwillig, keine Punkte, nur Abzeichen ----------
+const VZ_FROM="2027-01-01",VZ_TO="2027-01-31",VZ_SHOW="2026-12-26";
+const VZ={s:{ic:"🍬",t:"Keine Süßigkeiten"},a:{ic:"🍺",t:"Kein Alkohol"}};
+const VZB=[{n:7,ic:"🥉",t:"1 Woche clean"},{n:14,ic:"🥈",t:"2 Wochen clean"},{n:21,ic:"🥇",t:"3 Wochen clean"},{n:31,ic:"🏆",t:"Ganzer Januar"}];
+function vzGet(){state.ch=state.ch||{};const v=state.ch.vz||{};return {o:Array.isArray(v.o)?v.o.filter(k=>VZ[k]):[],s:Array.isArray(v.s)?v.s:[],a:Array.isArray(v.a)?v.a:[]}}
+function vzSet(v){state.ch=state.ch||{};state.ch.vz=v;save();renderVz()}
+function vzBadge(n){let b=null;VZB.forEach(x=>{if(n>=x.n)b=x});return b}
+function renderVz(){const el=$("vzBox");if(!el)return;const t=todayK();
+  if((t<VZ_SHOW&&!ls("vzTest",0))||t>VZ_TO){el.innerHTML="";return}
+  const v=vzGet(),live=t>=VZ_FROM,y=addDays(t,-1);
+  if(!v.o.length){
+    el.innerHTML='<div class="chal"><div class="t">🚫 Verzicht-Januar · freiwillig · keine Punkte, nur Abzeichen</div><b>Machst du im Januar mit?</b><p>Jeden Abend kurz abhaken. Um 22 Uhr fragt dich eine Push, falls du es vergessen hast.'+(live?'':' Start: 1. Januar.')+'</p>'
+      +Object.keys(VZ).map(k=>'<label style="display:flex;gap:10px;align-items:center;margin:8px 0;font-size:16px"><input type="checkbox" data-vo="'+k+'" style="width:22px;height:22px"> '+VZ[k].ic+' '+VZ[k].t+'</label>').join("")
+      +'<button id="vzGo">Mitmachen</button></div>';
+    $("vzGo").onclick=()=>{const o=[...el.querySelectorAll("input[data-vo]")].filter(x=>x.checked).map(x=>x.dataset.vo);if(!o.length){toast("Erst mindestens eins anhaken 👆");return}
+      const w=vzGet();w.o=o;vzSet(w);toast("Du bist dabei 💪")};return}
+  let h='<div class="chal"><div class="t">🚫 Verzicht-Januar · keine Punkte, nur Abzeichen</div>';
+  v.o.forEach(k=>{const d=v[k],n=d.length,done=d.includes(t),b=vzBadge(n),nx=VZB.find(x=>x.n>n),yOpen=live&&y>=VZ_FROM&&!d.includes(y);
+    h+='<b style="margin-top:10px">'+VZ[k].ic+' '+VZ[k].t+'</b><p><b style="display:inline;font-size:inherit;color:inherit">'+n+'/31 Tage</b>'+(b?' · '+b.ic+' '+b.t:'')+(nx?'<br>Nächstes Abzeichen: '+nx.ic+' '+nx.t+' ab '+nx.n+' Tagen':'')+'</p>'
+      +(live?'<button data-vd="'+k+'" '+(done?"disabled":"")+'>'+(done?"✅ Heute geschafft":"Heute geschafft? Abhaken ✅")+'</button>':'<p><small>Startet am 1. Januar.</small></p>')
+      +(done?'<a class="undo" data-vu="'+k+'">Doch nicht geschafft? Zurücknehmen</a>':'')
+      +(yOpen?'<a class="undo" data-vy="'+k+'">Gestern vergessen abzuhaken? Nachtragen</a>':'')});
+  h+='<div class="note" style="margin-top:8px">'+VZB.map(x=>x.ic+" "+x.n).join(" · ")+' · <a class="undo" id="vzEd" style="display:inline">Teilnahme ändern</a></div></div>';
+  el.innerHTML=h;
+  const upd=(k,day,add)=>{const w=vzGet();w[k]=w[k].filter(x=>x!==day);if(add)w[k].push(day);w[k].sort();const n0=v[k].length;vzSet(w);
+    if(add){const b=VZB.find(x=>x.n===w[k].length&&w[k].length>n0);toast(b?b.ic+" Neues Abzeichen: "+b.t+"!":VZ[k].ic+" Stark – Tag "+w[k].length)}};
+  el.querySelectorAll("button[data-vd]").forEach(b=>b.onclick=()=>upd(b.dataset.vd,t,true));
+  el.querySelectorAll("a[data-vu]").forEach(a=>a.onclick=()=>upd(a.dataset.vu,t,false));
+  el.querySelectorAll("a[data-vy]").forEach(a=>a.onclick=()=>upd(a.dataset.vy,y,true));
+  $("vzEd").onclick=()=>{ask('<b>Teilnahme ändern</b>'+Object.keys(VZ).map(k=>'<label style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:16px"><input type="checkbox" data-ve="'+k+'" '+(v.o.includes(k)?"checked":"")+' style="width:22px;height:22px"> '+VZ[k].ic+' '+VZ[k].t+'</label>').join("")+'<span class="note">Abgehakte Tage bleiben gespeichert.</span>',
+    ()=>{const w=vzGet();w.o=[...document.querySelectorAll("input[data-ve]")].filter(x=>x.checked).map(x=>x.dataset.ve);vzSet(w)},null,"Speichern")}}
 // ---------- Easter Egg: Dauer-Challenge für Gestörte (keine Punkte, nur Abzeichen) ----------
 const EGG={n:"Dauer-Plank für Gestörte",d:"2 Min Plank am Stück. Jeden Tag. Warum? Weil du es kannst. Weil du es willst. Weil du ein bisschen gestört bist.",p:0,ex:"plank",sec:120,sets:1,rest:0};
 const EGGB=[{n:1,ic:"🥚",t:"Ei gefunden"},{n:7,ic:"🤪",t:"Leicht gestört"},{n:30,ic:"🌀",t:"Komplett gestört"},{n:100,ic:"🧱",t:"Plank-Psycho"}];
