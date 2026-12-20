@@ -10,7 +10,7 @@ const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60
 let set={wk:"4",lv:"n",tp:"1",vo:"1"};try{set=Object.assign(set,JSON.parse(localStorage.getItem("cyf.kb1.set")||"{}"))}catch(e){}
 {const h=heute();if(h.slot>=0&&set.day!==h.key)set.wk=String(PLAN(h.w)[h.slot])}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.min(6,2+ex(i).go.length/24);KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
+const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.max(3,Math.min(6,1.6+ex(i).go.length/26));KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
   left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
 const roundSec=()=>KBF.EX.reduce((a,e,i)=>a+e.s*reps(i)/+set.tp,0)+KBF.EX.reduce((a,e,i)=>a+(i?gap(i):0),0);
 const shown=i=>{const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
@@ -54,9 +54,13 @@ function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=
     if(st.ph==="rep"){const r=reps(st.i),k=Math.floor(st.e);if(k>=r){nextEx();if(st.mode!=="work")return}
       else if(k!==st.rep){if(k>0)tone(k===r/2&&KBF.EX[st.i].half?760:430,.06,.12);st.rep=k;if(KBF.EX[st.i].half&&k===r/2)say("Andere Richtung.");else if(r-k===3&&!KBF.EX[st.i].half)say("Noch drei.")}}}
   const i=st.i,E=ex(i),r=reps(i),cv=$("c1");
-  if(st.ph==="gap")KBF.blend(cv,ex(i-1),st.prevT,reps(i-1),E,r,Math.min(1,st.e/(gap(i)-.8)));else KBF.draw(cv,E,st.ph==="rep"?Math.min(st.e,r-.001):0,r);
+  // Vor jeder Übung: kurz in die Startposition, dann einmal langsam vormachen (Ansage läuft parallel)
+  const demo=(a,b)=>Math.max(0,Math.min(.999,(st.e-a)/b));
+  if(st.ph==="gap"){if(st.e<.7)KBF.blend(cv,ex(i-1),st.prevT,reps(i-1),E,r,st.e/.7);else KBF.draw(cv,E,demo(.7,gap(i)-1),r)}
+  else if(st.ph==="ready")KBF.draw(cv,E,st.e<1?0:((st.e-1)/2.6)%1,r);
+  else KBF.draw(cv,E,Math.min(st.e,r-.001),r);
   if(st.ph==="rep"){const h=KBF.EX[i].half,k=Math.floor(st.e),n=h?r/2:r;$("cnt").innerHTML=(k%n+1)+" <small>von "+n+"</small>";if(h)$("cue").textContent=k<n?E.cue:"Jetzt andere Richtung. Bauch fest, Körper bleibt still";$("bar").children[i].firstChild.style.width=Math.min(100,st.e/r*100)+"%"}
-  else $("cnt").innerHTML=st.ph==="ready"?Math.ceil(READY[st.round>1?1:0]-st.e)+' <small>gleich geht es los</small>':'<small>Nächste Übung</small>';
+  else $("cnt").innerHTML=st.ph==="ready"?Math.ceil(READY[st.round>1?1:0]-st.e)+' <small>gleich geht es los</small>':Math.max(1,Math.ceil(gap(i)-st.e))+' <small>so geht\'s</small>';
   $("clk").textContent=AM()?"⏱ "+mm(Math.ceil(left())):mm(st.rt)}
 // ---------- Pause ----------
 function endRound(){st.work.push(st.rt);hush();st.x=0;if(st.round>=GOAL||AM()&&left()<=0)return finish();

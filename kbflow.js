@@ -105,8 +105,13 @@ const E4=[
  {id:"gd",n:"Gravedigger",s:2.8,r:[10,6],cue:"Breiter Stand, tief runter, mit Schwung über den Kopf. Kein Hohlkreuz",go:"Füße breit, Zehen leicht raus. Zwischen den Beinen runter, mit Schwung über den Kopf.",cam:[.8,.14],f:GD},
  {id:"cp",n:"Curl und Drücken",s:2.8,r:[10,6],cue:"Zur Brust curlen, gerade nach vorne wegdrücken, Rumpf fest",go:"Kettlebell an den Hörnern. Zur Brust curlen, nach vorne drücken.",cam:[.85,.12],f:CP},
  {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte explosiv strecken, Po fest, maximal Schulterhöhe",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))}];
+// Renegade Row (Plank-Rudern): Liegestütz-Position, eine Hand am Boden, andere rudert die Kettlebell zur Hüfte
+const RR=u=>{const x=u%1,half=x>=.5,e=S(half?(x-.5)*2:x*2),z=half?-1:1,b=PU(.12),kb=[mix(.02,-.2,e),mix(.295,.66,e),.11*z],fl=[.02,.03,-.13*z];
+  return Object.assign({},b,{h:half?[[kb[0],kb[1]+.005,kb[2]],fl]:[fl,[kb[0],kb[1]+.005,kb[2]]],kb:[kb[0],kb[1],kb[2]],kd:[0,-1,0],el:[[-.5,.6,z*.6]]})};
+const RRX={id:"rr",n:"Renegade Row",s:3.6,r:[8,6],half:true,cue:"Liegestütz-Position, Hüfte ruhig, Ellbogen eng am Körper nach hinten",go:"In die Liegestütz-Position. Eine Hand am Boden, mit der anderen die Kettlebell zur Hüfte ziehen.",cam:[.6,.3],f:RR};
 // Basics: einfache Einzelübungen für Woche 1
-const E5=[E4[5],E4[2],E1[0],E1[5],E1[4]];
+const GOBX=E4[2];E2.splice(2,0,RRX);E4[2]=E1[6];
+const E5=[E4[5],GOBX,E1[0],E1[5],E1[4],E1[6]];
 const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
