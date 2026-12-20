@@ -13,8 +13,16 @@ function build(o){const up=nrm(sub(o.nk,o.pv));let sd=nrm(sub(o.sd,up.map(v=>v*d
   const J={pv:o.pv,nk:o.nk,up,fw,sd,f0:fw,sd0:sd,hd:o.hd,ts:Math.max(.85,len(sub(o.nk,o.pv))/.5),hf:o.face&&len(o.face)>.3?nrm(o.face):null};
   o.arms.forEach((a,i)=>{J["s"+i]=a[0];J["e"+i]=a[1];J["h"+i]=a[2]});
   const fh=nrm([fw[0],0,fw[2]]),uh=nrm([up[0],0,up[2]]);
+  // Bauchseite für die Füße: an der Kniebeugung ablesen (Knie zeigen nach vorn), sonst Blickrichtung
+  let kv=[0,0,0];o.legs.forEach(g=>{kv=add(kv,sub(g[1],add(g[0],sub(g[2],g[0]),.5)))});const kd=dot(kv,fw),ff=Math.abs(kd)>.06&&kd<0?fw.map(v=>-v):fw;
   o.legs.forEach((g,i)=>{J["p"+i]=g[0];J["k"+i]=g[1];J["f"+i+"_"]=g[2];
-    let t=g[3];if(!t){const d=nrm(sub(g[2],g[1]));const dir=Math.abs(d[1])>.6?(Math.hypot(fw[0],fw[2])>.3?fh:uh):nrm(add([0,1,0],d,.35));t=add(g[2],dir,.12);t[1]=Math.max(t[1],.005)}
+    let t=g[3];if(!t){const d=nrm(sub(g[2],g[1])),F=g[2],K=g[1],sup=ff[1]>.45,pro=ff[1]<-.45,fl=K[1]<.2&&F[1]<.2,hz=v=>{const h=[v[0],0,v[2]];return Math.hypot(h[0],h[2])>.15?nrm(h):fh};let dir;
+      // Fußrichtung wie beim Menschen: Rückenlage Zehen nach oben, Bauchlage/Stütz Zehen zum Boden, kniend Fußrücken flach, stehend nach vorn
+      if(Math.abs(d[1])>.6){dir=sup?(d[1]>0?uh:uh.map(v=>-v)):pro?uh:fh;if(!isFinite(dir[0]))dir=fh}
+      else if(sup)dir=nrm(add([0,1,0],d,.35));
+      else if(pro)dir=fl?nrm(add(hz(d),[0,-.25,0])):F[1]<.2?nrm(add([0,-1,0],d,.3)):nrm(add(d,[0,-.45,0]));
+      else dir=dot(sub(F,o.pv),fh)>.25&&dot(d,fh)>.5?nrm(add([0,1,0],d,.35)):fl?nrm(add(hz(d),[0,-.25,0])):nrm(add([0,-1,0],d,.3));
+      t=add(F,dir,.12);t[1]=Math.max(t[1],.005)}
     J["t"+i]=t});
   return J}
 // ---------- alte 2D-Posen (Seitenansicht, Frontansicht) ----------
