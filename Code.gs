@@ -407,6 +407,13 @@ function extraTxt_(me, t) {
 
 // Ab 2.12.: Wer seit dem 1.12. kein einziges Workout gemacht hat, ist nicht dabei und bekommt keine Mails mehr (am 1.12. noch alle).
 function outM_(me, t) { return !!me.G.kick || (t > CH_START && !!me.G.never && (me.row.o.start || '') < CH_START); } // neu ab 1.12. Angemeldete bekommen weiter Mails
+// Dezember-Feedback (28.–31.12.): wer schon abgeschickt hat (Blatt "Feedback", Art = Feedback Dezember / Januar)
+function jsvDoneNames_() {
+  const n = {};
+  try { const fs = sheet_().getParent().getSheetByName('Feedback'); if (fs) fs.getDataRange().getValues().slice(1).forEach(r => { if (r[3] === FB_KIND.januar) n[String(r[1])] = 1; }); } catch (e) { Logger.log('Feedback-Liste: ' + e); }
+  return n;
+}
+const JSV_PUSH_FROM = '2026-12-28', JSV_PUSH_TO = '2026-12-31';
 function dailyReminder() {
   try { duelSettleDaily(); } catch (e) {}
   const t = today_();
@@ -416,14 +423,17 @@ function dailyReminder() {
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
   const PM = pushModes_();
+  const jsvT = t >= JSV_PUSH_FROM && t <= JSV_PUSH_TO, jsvD = jsvT ? jsvDoneNames_() : {};
+  const jsvLine = t === JSV_PUSH_TO ? '\n📝 Letzter Tag fürs Dezember-Feedback – 3 Minuten in der App!' : '\n📝 Dezember-Feedback noch offen – bitte bis 31.12. (3 Min.)';
   rank.forEach(me => {
     const o = me.row.o;
-    const pu = PM[o.nameKey];
+    const pu = PM[o.nameKey], fbOpen = jsvT && !jsvD[o.name];
+    if (pu && fbOpen && me.done && !outM_(me, t)) { pushTo_(o, '💪 Danke fürs Training, ' + o.name + '!', 'Jetzt noch 3 Minuten fürs Dezember-Feedback? Bitte bis 31.12. – das entscheidet, wie der Januar wird.'); return; }
     if (((!o.email || me.mp < 1) && !pu) || !o.start || t < o.start || me.done || me.G.pz || outM_(me, t)) return;
     const missedY = dow_(y) !== 0 && y >= o.start && !(me.days[y] && me.days[y].done) && !(t >= CH_START && y < CH_START);
     if (pu) {
       const cnt = rank.filter(r => r.G.cnt), dn = cnt.filter(r => r.done).length;
-      const ok = pushTo_(o, '😢 ' + o.name + ', dein Workout ist noch offen!', planName_(t) + ' – sonst morgen −3.' + (missedY ? ' Gestern verpasst: heute 2× = 4 Punkte zurück.' : '') + (cnt.length > 1 ? '\nHeute schon durch: ' + dn + ' von ' + cnt.length + '.' : ''));
+      const ok = pushTo_(o, '😢 ' + o.name + ', dein Workout ist noch offen!', planName_(t) + ' – sonst morgen −3.' + (missedY ? ' Gestern verpasst: heute 2× = 4 Punkte zurück.' : '') + (fbOpen ? jsvLine : '') + (cnt.length > 1 ? '\nHeute schon durch: ' + dn + ' von ' + cnt.length + '.' : ''));
       if (ok || !o.email || me.mp < 1) return; // Push hat nicht geklappt: Mail als Ersatz
     }
     let body = 'Hey ' + o.name + ',\n\n' +
