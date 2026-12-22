@@ -69,7 +69,7 @@ window.VOX={
 "Und aus. Gut so!",
 "Stopp. Läuft bei dir.",
 "Pause. Das war solide.",
-"Stopp. Erste geschafft."
+"Stopp. Saubere Sache."
 ],
 [
 "Stopp! Stark gemacht.",
@@ -186,7 +186,7 @@ window.VOX={
 "Hälfte! Du bist härter als der Boden!",
 "Halbzeit! Respekt, das ist Weltklasse!",
 "Hälfte! Jetzt nicht mehr loslassen!",
-"Halbzeit! Die Wand hat Angst vor dir!",
+"Halbzeit! Der Schweinehund hat Angst vor dir!",
 "Die Hälfte! Das hier ist dein Moment!",
 "Halbzeit! Panzer-Modus!",
 "Hälfte! Kopf sagt nein, du sagst ja!",
@@ -266,7 +266,7 @@ window.VOX={
 "Zehn! Die Ziellinie ruft!",
 "Noch zehn! Du hast schon Schlimmeres überlebt!",
 "Letzte zehn! Dranbleiben!",
-"Noch zehn! Montags-Motivation, aktiviert!",
+"Noch zehn! Extra-Motivation, aktiviert!",
 "Zehn Sekunden! Alles rein!"
 ],
 [
@@ -552,7 +552,7 @@ window.VOX={
 "Durch! Jetzt ab in die Gruppe und angeben.",
 "Geschafft! Deine Muskeln schreiben dir gerade einen Dankesbrief.",
 "Erledigt! Die Couch nennt dich jetzt Verräter.",
-"Stark! Wer so durchzieht, schafft auch den Dezember.",
+"Stark! Wer so durchzieht, schafft noch viel mehr.",
 "Geschafft! Jetzt noch ein Lächeln, dann bist du komplett.",
 "Fertig! Du hast mehr drauf, als du denkst.",
 "Top! Die Punkte gehören dir.",

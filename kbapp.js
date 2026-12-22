@@ -16,7 +16,9 @@ const roundSec=()=>KBF.EX.reduce((a,e,i)=>a+e.s*reps(i)/+set.tp,0)+KBF.EX.reduce
 const shown=i=>{const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
 // ---------- Ton ----------
 let ac=null;const tone=(f,d=.09,v=.18)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
-const say=t=>{if(set.vo!=="1"||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=1.15;const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+const say=(t,q)=>{if(!t||set.vo!=="1"||!window.speechSynthesis)return;try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=1.15;const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
+// Sprüche aus vox2.js – nichts wiederholt sich, bis alle durch sind
+const pick=p=>{const a=(window.VOX||{})[p]||[];if(!a.length)return "";const u=load("cyf.kb1.used")||{};let used=u[p]||[];let free=a.map((t,i)=>i).filter(i=>!used.includes(i));if(!free.length){used=[];free=a.map((t,i)=>i)}const i=free[Math.floor(Math.random()*free.length)];u[p]=used.concat(i);save("cyf.kb1.used",u);return a[i]};
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
 let wl=null;const awake=async()=>{try{wl=await navigator.wakeLock.request("screen")}catch(e){}},sleep=()=>{try{wl&&wl.release()}catch(e){}wl=null};
 // ---------- Start ----------
@@ -52,7 +54,7 @@ function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=
     if(st.ph==="ready"){const left=Math.ceil(READY[st.round>1?1:0]-st.e);if(left<=0){st.ph="rep";st.e=0;tone(880,.3)}else{if(left<=3&&left!==st.cd)tone(520);st.cd=left}}
     else if(st.ph==="gap"&&st.e>=gap(st.i)){st.ph="rep";st.e=0;tone(880,.2)}
     if(st.ph==="rep"){const r=reps(st.i),k=Math.floor(st.e);if(k>=r){nextEx();if(st.mode!=="work")return}
-      else if(k!==st.rep){if(k>0)tone(k===r/2&&KBF.EX[st.i].half?760:430,.06,.12);st.rep=k;if(KBF.EX[st.i].half&&k===r/2)say("Andere Richtung.");else if(r-k===3&&!KBF.EX[st.i].half)say("Noch drei.")}}}
+      else if(k!==st.rep){if(k>0)tone(k===r/2&&KBF.EX[st.i].half?760:430,.06,.12);st.rep=k;if(KBF.EX[st.i].half&&k===r/2)say("Andere Richtung.");else if(r-k===3&&!KBF.EX[st.i].half)say("Noch drei.");else if(k===1&&r>=5&&(st.i+st.round)%2===0)say(pick(st.round>=3?"kbboost":"kb"),true)}}}
   const i=st.i,E=ex(i),r=reps(i),cv=$("c1");
   // Vor jeder Übung: kurz in die Startposition, dann einmal langsam vormachen (Ansage läuft parallel)
   const demo=(a,b)=>Math.max(0,Math.min(.999,(st.e-a)/b));
@@ -66,8 +68,8 @@ function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=
 function endRound(){st.work.push(st.rt);hush();st.x=0;if(st.round>=GOAL||AM()&&left()<=0)return finish();
   st.mode="rest";st.r0=Date.now();st.rec=REST()[st.round-1];st.beep=false;show("rest");scrollTo(0,0);tone(990,.35);
   $("rh").textContent="Runde "+st.round+" geschafft";if(AM()){const bb=best();$("quit").textContent=st.round>=ZIEL?"Für heute reicht's":"Abbrechen";if(st.round>=ZIEL)$("rh").textContent=(st.round===ZIEL?"✅ Mindestziel erreicht – ":"🔥 ")+lvl(st.round);
-    $("rs").textContent=st.round>=ZIEL?"Jetzt beweis dich: Runde "+(st.round+1)+" = Level "+(st.round+1)+"."+(bb&&bb.r>=st.round?" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".":bb?" Du bist schon über deinem Rekord!":""):"Die Runde hat "+mm(st.rt)+" gedauert. Noch "+(ZIEL-st.round)+" bis zum Mindestziel.";$("nextR").textContent=st.round>=ZIEL?"Level "+(st.round+1)+" holen 🔥":"Runde "+(st.round+1)+" starten";say(st.round===ZIEL?"Mindestziel erreicht! Jetzt beweis dich. Jede Runde ist ein Level mehr.":"Runde "+st.round+" geschafft. Die Uhr läuft weiter.");return}$("rs").textContent="Die Runde hat "+mm(st.rt)+" gedauert.";$("nextR").textContent="Runde "+(st.round+1)+" starten";
-  say("Runde "+st.round+" geschafft. Pause. Starte die nächste Runde, wenn du wieder kannst.")}
+    $("rs").textContent=st.round>=ZIEL?"Jetzt beweis dich: Runde "+(st.round+1)+" = Level "+(st.round+1)+"."+(bb&&bb.r>=st.round?" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".":bb?" Du bist schon über deinem Rekord!":""):"Die Runde hat "+mm(st.rt)+" gedauert. Noch "+(ZIEL-st.round)+" bis zum Mindestziel.";$("nextR").textContent=st.round>=ZIEL?"Level "+(st.round+1)+" holen 🔥":"Runde "+(st.round+1)+" starten";say(st.round===ZIEL?"Mindestziel erreicht! Jetzt beweis dich. Jede Runde ist ein Level mehr.":"Runde "+st.round+" geschafft. Die Uhr läuft weiter.");say(pick(Math.random()<.75?"wi":"hu"),true);return}$("rs").textContent="Die Runde hat "+mm(st.rt)+" gedauert.";$("nextR").textContent="Runde "+(st.round+1)+" starten";
+  say("Runde "+st.round+" geschafft. Pause. Starte die nächste Runde, wenn du wieder kannst.");say(pick(Math.random()<.75?"wi":"hu"),true)}
 let rl0=0;function rest(){if(AM()){const now=Date.now(),dt=rl0?(now-rl0)/1000:0;rl0=now;st.amr+=dt;const L=left();if(L<=0)return timeUp();
     $("rest").classList.remove("over");$("rt").textContent=mm(Math.ceil(L));$("rl").textContent="noch übrig";$("arc").style.strokeDashoffset=100-L/AM()*100;
     $("rn").textContent="Starte die nächste Runde, wenn du bereit bist. Die Uhr läuft weiter.";
@@ -88,8 +90,8 @@ function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.r
     $("ds").textContent=(nr&&bb?"🏆 Neuer Rekord! ":"")+(r>=ZIEL?"Mindestziel geschafft. ":"Mindestziel sind "+ZIEL+" Runden – nächstes Mal! ")+(up?"Die 20 Minuten sind um.":"");
     if(nr)save("cyf.kb1.best."+KBF.cur.id,{r,x,d:Date.now()});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
     $("res").innerHTML=laps(null).replace(/<li>/g,"<li>")+"<li><span>Pausen gesamt</span><b>"+mm(p)+"</b></li>";$("bonus").hidden=true;
-    say(up?"Zeit ist um! "+rx(r)+(x?" und "+x+" Übungen":"")+". Stark!":"Gut gemacht.");if(up||r)save("cyf.kb1.last."+KBF.cur.id,{r,x,t:Math.round(st.amr),d:Date.now()});return}
-  say(r>=GOAL?"Geschafft. Alle "+r+" Runden. Stark!":"Gut gemacht.");save("cyf.kb1.last."+KBF.cur.id,{r,t:Math.round(w+p),d:Date.now()})}
+    say(up?"Zeit ist um! "+rx(r)+(x?" und "+x+" Übungen":"")+".":"Gut gemacht.");say(pick("kbend"),true);if(up||r)save("cyf.kb1.last."+KBF.cur.id,{r,x,t:Math.round(st.amr),d:Date.now()});return}
+  say(r>=GOAL?"Alle "+r+" Runden.":"Gut gemacht.");say(pick("kbend"),true);save("cyf.kb1.last."+KBF.cur.id,{r,t:Math.round(w+p),d:Date.now()})}
 $("fin").onclick=()=>{st=null;sleep();home()};
 $("bonus").onclick=()=>{st.rests.push((Date.now()-st.b0)/1000);round()};
 document.addEventListener("visibilitychange",()=>{if(!st)return;if(document.hidden){if(st.mode==="work"&&!st.pause)toggle()}else awake()});

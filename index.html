@@ -373,7 +373,8 @@ select.txt{appearance:auto}
 <div id="modal"><div class="card"><div id="mTxt" style="margin-bottom:14px;line-height:1.4"></div><div class="row"><button id="mNo" style="background:#2a2e37;color:#fff">Abbrechen</button><button id="mYes" style="background:var(--acc);color:#000">Ja</button></div></div></div>
 
 <script src="config.js"></script>
-<script src="vox.js?v=1"></script>
+<script src="vox.js?v=2"></script>
+<script src="vox2.js?v=1"></script>
 <script src="mus.js?v=3"></script>
 <script>
 // ---------- Übungen ----------
@@ -954,10 +955,23 @@ const CLIPS=Object.keys(TXT);
 // Neue Sprüche (vox.js) – nur mit Handy-Stimme; gemerkt über Tage, damit sich nichts schnell wiederholt
 const VK={};let usedV=ls("usedV",{});
 function addPool(n,a){VK[n]=a.map((t,i)=>{const k="v_"+n+"_"+i;TXT[k]=t;return k})}
-if(window.VOX){["los","stop","half","m10","p5"].forEach(p=>VOX[p].forEach((a,l)=>addPool(p+(l+1),a)));["ml","ms","pr"].forEach(p=>addPool(p,VOX[p]));Object.keys(VOX.fx).forEach(f=>addPool("fx_"+f,VOX.fx[f]))}
+if(window.VOX){["los","stop","half","m10","p5"].forEach(p=>VOX[p].forEach((a,l)=>addPool(p+(l+1),a)));["ml","ms","pr","wi","hu","boost","end","kurz","md","d10","d5","sw"].forEach(p=>VOX[p]&&addPool(p,VOX[p]));Object.keys(VOX.fx).forEach(f=>addPool("fx_"+f,VOX.fx[f]))}
 function pv(n){const all=VK[n];if(!all||!all.length)return null;let free=all.filter(k=>!usedV[k]);if(!free.length){all.forEach(k=>delete usedV[k]);free=all}const k=free[Math.floor(Math.random()*free.length)];usedV[k]=1;lsSet("usedV",usedV);return k}
 const lvOf=st=>Math.min((st&&st.set)||1,3);
 const famOf=x=>x.replace(/1?[LR]$/,"");
+// 22.12.2026: Sprüche passend zur Art der Übung (halten / bewegen / dehnen)
+const isStretch=x=>/^(hip|chest|catcow|child|cobra|pigeon|quad|ham|calfs|fly|twist|shoulder|tri|sides|deep)$/.test(famOf(x));
+function midSay(st,tot){
+  const e=EX[st.ex],stretch=!e.hold&&isStretch(st.ex),r=Math.random();
+  if(tot<25)return stretch?null:pv("kurz");
+  const all=steps.filter(x=>x.type==="work").length,left=steps.slice(idx).filter(x=>x.type==="work").length;
+  if(stretch)return (r<.4&&pv("fx_"+famOf(st.ex)))||pv(r<.75?"sw":"wi");
+  if(all>4&&left<=2&&r<.8)return pv("end");
+  if((st.set||1)>=2&&Math.random()<.35)return pv("boost");
+  return (r<.3&&pv("fx_"+famOf(st.ex)))||pv(r<.72?"wi":"hu");
+}
+// Abschluss-Spruch: ohne Punkte kein Spruch über Punkte/Ranking
+function praise(pts){if(useTTS()&&VK.pr){for(let i=0;i<20;i++){const k=pv("pr");if(pts||!/Punkte|Ranking|Bestenliste/.test(TXT[k]))return k}}return pk("pr_")}
 // Stimme an: neue Sprüche je Stufe; sonst die alten Aufnahmen
 function V(n,old){return (useTTS()&&VK[n])?pv(n):old}
 Object.assign(TXT,{c_chest:EX.chest.c,n_trow:"Handtuch-Rudern.",c_trow:EX.trow.c,n_curl:"Bizeps-Halten.",c_curl:EX.curl.c,n_tpull:"Handtuch auseinanderziehen.",c_tpull:EX.tpull.c,nach:"Nachgeholt! Punkte zurückgeholt."});
@@ -1353,7 +1367,7 @@ function enter(){
   $("next").textContent=st.type==="work"?(nx?"Danach: "+EX[nx.ex].n:"Letzte Übung!"):"";
   if(st.type==="work")musWant=musFor(st);
   musOn(st.type==="work"&&!paused);
-  if(st.type==="work"){say([V("los"+lvOf(st),pk("los_"))],true);beep(1200,.25)}
+  if(st.type==="work"){say([isStretch(st.ex)?"los":V("los"+lvOf(st),pk("los_"))],true);beep(1200,.25)}
   else if(st.type==="rest"){beep(500,.3);say(restKeys(st,V("stop"+lvOf(steps[idx-1]),pk("stop_"))),true)}
   else say(introKeys(curW,st.ex),true);
   render();
@@ -1423,18 +1437,20 @@ function tick(){
   if(dt>2)return;remain-=dt;const st=steps[idx],s=Math.ceil(remain),e=EX[st.ex];
   if(st.type==="work"){
     const late=(st.set||1)>=2,L=lvOf(st),T=useTTS();
-    if(T&&total>=25&&st.ex!=="burst"&&total-remain>=3.5)once("fx",()=>{const k=pv("fx_"+famOf(st.ex));if(k)say([k])});
+    if(T&&total>=20&&st.ex!=="burst"&&total-remain>=3.5)once("fx",()=>{const k=midSay(st,total);if(k)say([k])});
     if(st.ex==="burst"){if(s===3)once("b",()=>say(["alles"],true))}
     else if(e.long){[90,30].forEach(t=>{if(total>t+5&&s===t)once("l"+t,()=>say(["noch"+t,V("ml",pk("ml_"))]))});
-      if(total>=60&&remain<=total/2)once("half",()=>say([V("half"+L,pk("half_"))]));
+      if(total>=60&&[30,90].every(t=>Math.abs(total/2-t)>5)&&remain<=total/2)once("half",()=>say([V("half"+L,pk("half_"))]));
       if(s===10)once("m10",()=>say([T?V("m10"+L):late?pk("m10_"):"n10"],true))}
     else if(total>=20){
-      if(remain<=total/2)once("half",()=>say([e.hold?V("half"+L,pk("half_")):V("ms",pk("ms_"))]));
-      if(total>=30){if(s===10)once("m10",()=>say([e.hold&&T?V("m10"+L):e.hold&&late?pk("m10_"):"n10"],true))}
-      else if(s===5)once("p5",()=>say([e.hold&&T?V("p5"+L):e.hold&&late?pk("p5_"):"n5"],true))}
+      if(remain<=total/2)once("half",()=>{const k=e.hold?V("half"+L,pk("half_")):isStretch(st.ex)?V("ms",pk("ms_")):T?pv("md"):null;if(k)say([k])});
+      if(total>=30){if(s===10)once("m10",()=>say([e.hold&&T?V("m10"+L):e.hold&&late?pk("m10_"):T&&!isStretch(st.ex)?pv("d10"):"n10"],true))}
+      else if(s===5)once("p5",()=>say([e.hold&&T?V("p5"+L):e.hold&&late?pk("p5_"):T&&!isStretch(st.ex)?pv("d5"):"n5"],true))}
     if(st.ex!=="burst"&&total>=10&&s<=3&&s>=1)once("c"+s,()=>beep(800,.12));
   }else{
     if(st.type==="rest"&&st.gl&&s===st.gl)once("f5",()=>say(["in5","n_"+st.ex],true));
+    // In langen Pausen nach der Ansage noch etwas Wissen, wenn es sicher reinpasst
+    if(st.type==="rest"&&total>=35&&useTTS()&&VK.wi&&total-remain>=estSec(restKeys(st,STOPMAX))+1)once("info",()=>{const k=pv(Math.random()<.75?"wi":"hu");if(k&&remain-8>estSec([k]))say([k])});
     if(s<=3&&s>=1)once("c"+s,()=>{beep(800,.12);say(["n"+s],true)});
   }
   if(remain<=0){idx++;if(idx>=steps.length)finish();else enter();return}
@@ -1449,7 +1465,7 @@ function finish(){
   setTimeout(()=>syncFinish(ez),300);
   const st=compute(),gain=st.pts-p0,gs=(gain>=0?"+":"")+gain+(Math.abs(gain)===1?" Punkt":" Punkte");
   easy=0;
-  let txt="",voice=["done"];
+  let txt="",voice=[];
   if(r.txt)txt=r.txt;
   else if(r.kind==="today")txt="✅ Heute abgehakt: <b>"+gs+"</b>"+(ez?" (leichte Variante)":"")+(XMAS(todayK())?" 🎄":"");
   else if(r.kind==="so"){txt="↺ "+parse(soDay).toLocaleDateString("de-DE",{weekday:"long"})+" nachgeholt: <b>"+gs+" zurückgeholt</b> (aus −3 wird +1)<br><small>Noch ein Workout heute = +1 extra</small>";voice=["nach"]}
@@ -1459,9 +1475,9 @@ function finish(){
   if(st.cb.c>c0.cb.c)txt+="<br>🔁 <b>Comeback-Mission geschafft: +3 zurück!</b> (in den Punkten schon drin)";
   else if(st.cb.on&&(r.kind==="today"||r.kind==="nach"))txt+="<br>🔁 Comeback-Mission: <b>"+st.cb.n+" von 3</b> – dranbleiben, dann gibt's +3 zurück.";
   txt+="<br>Punktestand: <b>"+st.pts+"</b> · Serie: <b>"+flame(st.streak)+"</b>";
-  voice.push(V("pr",pk("pr_")));
+  if(!(voice.length||r.egg||(r.neu&&r.neu.length)))voice.push(praise(!(curW==="X"||noPts))); // nur EIN Lob am Ende
   if(r.egg)voice.push({t:"Neues Abzeichen: "+r.egg.t+"!",k:["ms"]});
-  if(r.neu&&r.neu.length){voice.push("ms");
+  if(r.neu&&r.neu.length){if(!r.egg)voice.push("ms");
     $("doneMs").innerHTML='<details class="banner good" style="font-size:15px"><summary>🏅 <b>'+(r.neu.length===1?'Neuer Meilenstein: '+r.neu[0].n:r.neu.length+' neue Meilensteine')+'</b></summary>'+r.neu.map(m=>'<div style="margin-top:6px">'+m.ic+' <b>'+m.n+'</b> – '+m.r.replace(/^(Lob|Belohnung):\s*/,"")+'</div>').join("")+'</details>';
   }else $("doneMs").innerHTML="";
   say(voice,true);
@@ -1666,7 +1682,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=19"></script>
+<script src="rek.js?v=20"></script>
 <script src="ub3d.js?v=11"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
@@ -1677,7 +1693,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="trophy.js?v=1"></script>
 <script src="soc.js?v=26"></script>
 <script src="push.js?v=1"></script>
-<script src="kbw.js?v=10"></script>
+<script src="kbw.js?v=11"></script>
 <script src="ernw.js?v=6"></script>
 <script src="kbflow.js?v=3"></script>
 <script src="kbfig.js?v=10"></script>
