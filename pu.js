@@ -33,42 +33,41 @@ function stats(z){const t=todayK();let total=0,done=0,streak=0;
 function group(){const t=todayK(),l=(typeof people==="function"?people():[]).map(u=>{const z=(u.me?zl():(u.ch&&u.ch.zl))||{};if(!joined(z))return null;
     const s=stats(z);return{n:u.name,me:u.me,c:t>=A&&t<=Z?cnt(z,t):0,done:s.done,total:s.total}}).filter(Boolean).sort((a,b)=>b.done-a.done||b.total-a.total);
   if(!l.length)return"";
-  if(t<A)return'<p class="note" style="margin:8px 0 0">👥 Dabei: '+l.map(u=>E(u.n)).join(", ")+'</p>';
   return'<div style="margin-top:10px">'+l.slice(0,15).map(u=>'<div class="tst"'+(u.me?' style="color:var(--acc)"':'')+'><span>'+E(u.n)+(t<=Z?' <small>heute '+fmt(u.c)+(u.c>=day(t)?" ✅":"")+'</small>':'')+'</span><b>'+u.done+(u.done===1?' Tag':' Tage')+'</b></div>').join("")+'</div>'}
 function card(){const tab=$("tab-train");if(!tab)return;let el=$("puBox");
   if(!el){el=document.createElement("div");el.id="puBox";el.className="card";const v=$("vzBox");if(v)v.after(el);else tab.appendChild(el)}
-  const t=todayK(),y=addDays(t,-1),z=zl(),me=joined(z);let h='<h3>💪 Liegestütz-Challenge 2027</h3>';
-  if(!me){h+='<p class="note" style="margin:0 0 10px">Start am 1.1. mit <b>1 Liegestütz</b>, jeden Tag einer mehr – am 31.12. sind es 365 (zusammen '+fmt(TOTAL)+'). Verpasst? Am nächsten Tag nachholen. Freiwillig, keine Punkte.</p>'
-      +'<button class="wbtn today" data-a="join"><b>Ich bin dabei</b></button>'}
-  else if(t<A){h+='<p style="margin:0 0 6px">✅ Du bist dabei. Am <b>1.1.</b> geht es los: 1 Liegestütz.</p>'}
+  const t=todayK(),y=addDays(t,-1),z=zl(),H='<h3>💪 Liegestütz-Challenge 2027</h3>';let h='';
+  el.className=t<A?"":"card";
+  if(t<A){h='<button class="wbtn today" data-a="frei"><b>💪 Liegestütz-Challenge</b><span>jetzt schon mal ausprobieren</span></button>'}
   else if(t<=Z){const n=day(t),c=cnt(z,t),s=stats(z);
-    h+='<button class="wbtn today" data-a="'+t+'"><b>'+(c>=n?"✅ Tag "+n+" geschafft":c?"▶ Weiter: noch "+(n-c):"▶ Challenge starten")+'</b><span>Tag '+n+' · '+n+' Liegestütze'+(c?" · gemacht: "+c:"")+'</span></button>';
+    h=H+'<button class="wbtn today" data-a="'+t+'"><b>'+(c>=n?"✅ Tag "+n+" geschafft":c?"▶ Weiter: noch "+(n-c):"▶ Challenge starten")+'</b><span>Tag '+n+' · '+n+' Liegestütze'+(c?" · gemacht: "+c:"")+'</span></button>';
     if(y>=A&&cnt(z,y)<day(y))h+='<button class="wbtn today ch" data-a="'+y+'" style="padding:12px 18px"><b style="font-size:17px">↺ Gestern nachholen</b><span>noch '+(day(y)-cnt(z,y))+' von '+day(y)+'</span></button>';
-    h+='<p class="note" style="margin:4px 0 0">Serie: <b>'+s.streak+'</b> · geschafft: <b>'+s.done+'</b> '+(s.done===1?'Tag':'Tage')+' · gesamt: <b>'+fmt(s.total)+'</b> von '+fmt(TOTAL)+'</p>'}
-  else{const s=stats(z);h+='<p style="margin:0">Fertig! '+s.done+' von 365 Tagen, '+fmt(s.total)+' Liegestütze.</p>'}
-  h+=group();
-  if(t<A)h+='<p style="text-align:center;margin:10px 0 0"><a href="#" data-a="test" style="color:var(--acc)">Zähler schon mal ausprobieren</a></p>';
+    h+='<p class="note" style="margin:4px 0 0">Serie: <b>'+s.streak+'</b> · geschafft: <b>'+s.done+'</b> '+(s.done===1?'Tag':'Tage')+' · gesamt: <b>'+fmt(s.total)+'</b> von '+fmt(TOTAL)+'</p>'+group()}
+  else{const s=stats(z);h=H+'<p style="margin:0">Fertig! '+s.done+' von 365 Tagen, '+fmt(s.total)+' Liegestütze.</p>'+group()}
   if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;
   el.querySelectorAll("[data-a]").forEach(b=>b.onclick=ev=>{ev.preventDefault();const a=b.dataset.a;
-    if(a==="join"){put("j",1);card()}else open(a)})}
+    open(a)})}
 
 // ---------- Zähler im Vollbild ----------
-let hist=[],test=0,wl=null;
-function open(a){const isTest=a==="test",k=isTest?null:a,n=isTest?33:day(k);hist=[];test=0;
+let hist=[],wl=null;
+function open(a){const free=a==="frei",k=free?todayK():a,n=free?0:day(k);hist=[];
+  if(!free&&!joined(zl()))put("j",1);
   const el=document.createElement("div");el.id="puRun";
   el.style.cssText="position:fixed;inset:0;z-index:40;background:var(--bg,#111418);overflow:auto;padding:max(16px,env(safe-area-inset-top)) 16px 24px;text-align:center;user-select:none;-webkit-user-select:none;touch-action:manipulation";
   document.body.appendChild(el);const ov=document.body.style.overflow;document.body.style.overflow="hidden";
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
-  const get=()=>isTest?test:cnt(zl(),k);
-  const add=v=>{const old=get(),nw=Math.max(0,Math.min(5000,old+v));if(nw===old)return;if(isTest)test=nw;else put(k,nw);
-    if(old<n&&nw>=n)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}draw()};
+  const get=()=>free?+((zl().pu||{})[k]||0):cnt(zl(),k);
+  const add=v=>{const old=get(),nw=Math.max(0,Math.min(5000,old+v));if(nw===old)return;if(free){const z=zl();z.pu=z.pu||{};if(nw)z.pu[k]=nw;else delete z.pu[k];lsSet("zl",z);save()}else put(k,nw);
+    if(n&&old<n&&nw>=n)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}draw()};
   const close=()=>{el.remove();document.body.style.overflow=ov;try{wl&&wl.release()}catch(e){}wl=null;sync();card()};
-  function draw(){const c=get(),left=n-c,pct=Math.min(100,Math.round(c/n*100));
-    el.innerHTML='<div style="max-width:420px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+(isTest?"Probelauf (wird nicht gespeichert)":"Tag "+n+(k<todayK()?" · nachholen "+short(k):""))+'</b><button class="chip" data-x>✕ Schließen</button></div>'
-     +'<div style="font-size:92px;font-weight:800;line-height:1.05;margin-top:18px;color:var(--acc)" id="puLeft">'+(left>0?left:"✅")+'</div>'
+  function draw(){const c=get(),left=n-c,pct=n?Math.min(100,Math.round(c/n*100)):0;
+    const head=free?"Liegestütze zählen":"Tag "+n+(k<todayK()?" · nachholen "+short(k):"");
+    const top=free?'<div style="font-size:92px;font-weight:800;line-height:1.05;margin-top:18px;color:var(--acc)" id="puLeft">'+c+'</div><div style="font-size:19px;margin-bottom:6px">heute gemacht</div><div class="note" style="margin-bottom:16px">Zählt in deinem normalen Zähler. Die Challenge startet am 1.1.</div>'
+     :'<div style="font-size:92px;font-weight:800;line-height:1.05;margin-top:18px;color:var(--acc)" id="puLeft">'+(left>0?left:"✅")+'</div>'
      +'<div style="font-size:19px">'+(left>0?"noch zu machen":"Geschafft!"+(left<0?" Sogar "+(-left)+" extra.":""))+'</div>'
      +'<div class="bar" style="margin:14px 0 6px;height:10px;border-radius:5px;background:#333;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--acc)"></div></div>'
-     +'<div class="note" style="margin-bottom:16px">gemacht: <b id="puDone">'+c+'</b> von '+n+'</div>'
+     +'<div class="note" style="margin-bottom:16px">gemacht: <b id="puDone">'+c+'</b> von '+n+'</div>';
+    el.innerHTML='<div style="max-width:420px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+head+'</b><button class="chip" data-x>✕ Schließen</button></div>'+top
      +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+STEPS.map(s=>'<button class="chip" data-p="'+s+'" style="font-size:28px;font-weight:700;padding:22px 0;margin:0">+'+s+'</button>').join("")+'</div>'
      +'<div style="display:flex;gap:10px;margin-top:14px"><button class="chip" data-u style="flex:1;padding:12px;margin:0"'+(hist.length?"":" disabled")+'>↶ Letzte zurück'+(hist.length?" (+"+hist[hist.length-1]+")":"")+'</button><button class="chip" data-m style="flex:1;padding:12px;margin:0">−1</button></div>'
      +'<p class="note" style="margin-top:14px">Wird sofort gespeichert – du kannst Pause machen, die App schließen und später weitermachen.</p></div>';
