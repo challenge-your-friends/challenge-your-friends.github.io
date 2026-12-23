@@ -788,7 +788,7 @@ function dailyFor(t){const n=DPLAN[t];return DAILY.find(x=>x.n===n)||DAILY[hash(
 // Woche 1 zählt erst ab 1.12. (Di–Sa), die letzte Woche nur bis 31.12. (Mo–Do)
 function wkSkip(wk,k){return (k<CH_START&&addDays(wk,6)>=CH_START)||k>CH_END}
 function wkDays(wk){const a=[];for(let i=0;i<6;i++){const k=addDays(wk,i);if(!wkSkip(wk,k))a.push(k)}return a}
-function wkLabel(wk){const a=wkDays(wk),W=["So","Mo","Di","Mi","Do","Fr","Sa"],f=W[parse(a[0]).getDay()],l=W[parse(a[a.length-1]).getDay()];return f+"–"+l+(wkSkip(wk,addDays(wk,6))?"":", So = Bonus")}
+function wkLabel(wk){const a=wkDays(wk);if(!a.length)return "Mo–Sa";const W=["So","Mo","Di","Mi","Do","Fr","Sa"],f=W[parse(a[0]).getDay()],l=W[parse(a[a.length-1]).getDay()];return f+"–"+l+(wkSkip(wk,addDays(wk,6))?"":", So = Bonus")}
 function chalSteps(c){const exs=Array.isArray(c.ex)?c.ex:[c.ex];const s=[];for(let i=0;i<c.sets;i++)exs.forEach((x,j)=>{const last=i===c.sets-1&&j===exs.length-1;s.push([x,c.sec,last?0:(j<exs.length-1?(c.mid||10):c.rest)])});return s}
 function wdOk(k){const e=state.ch&&state.ch["wd:"+k];return !!(e&&!e.failed)}
 // Wochen-Challenge-Regeln ab 29.11.2026: Mo–Sa Pflicht (+4), Sonntag Bonus (+5). Jeder verpasste Tag ist am Folgetag nachholbar – auch Sonntag am Montag.
@@ -862,7 +862,7 @@ function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.c
 function renderChal(){const t=todayK(),mk0=mkChal(),mk=mk0&&!ls("skipm:"+t,0)?mk0:null,LIST=todaysChal().concat(mk?[mk]:[]);
   $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
     if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;
-      const wl=wkDays(wk),so=!wkSkip(wk,addDays(wk,6)),WN=["So","Mo","Di","Mi","Do","Fr","Sa"],rg=WN[parse(wl[0]).getDay()]+"–"+WN[parse(wl[wl.length-1]).getDay()];
+      const wl=wkDays(wk),so=!wkSkip(wk,addDays(wk,6)),WN=["So","Mo","Di","Mi","Do","Fr","Sa"],rg=wl.length?WN[parse(wl[0]).getDay()]+"–"+WN[parse(wl[wl.length-1]).getDay()]:"Mo–Sa";
       info='<p><b>Fortschritt: '+n+'/'+(wl.length+(so?1:0))+' Tage</b>'+(td?' · heute ✅':fail?' · heute ❌':'')+'<br><small>'+rg+' = +4'+(so?' · mit Sonntag +5':'')+(wp===4?' · '+rg+' geschafft ✅':'')+'</small>'+(!wp&&!weekOpen()?'<br>⚠️ Diese Woche keine Punkte mehr.':'')+'</p>';done=td?(wp>=5?true:"today"):wp>=5}
     if(c.id[0]==="m"){done=false;info='<p>Gestern verpasst – heute zusätzlich machen, dann zählt der Tag noch.</p>'}
     const noPts=c.id[0]==="w"&&!weekPts(c.id.slice(2))&&!weekOpen()&&!done;// 13.12.2026: keine Wochenpunkte mehr → grauer Knopf
@@ -1687,6 +1687,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
+<script src="pu.js?v=1"></script>
 <script>try{if(/[?&]neu\b/.test(location.search))localStorage.setItem("cyfNeu","1");if(/[?&]alt\b/.test(location.search))localStorage.setItem("cyfNeu","0")}catch(e){}</script>
 <script src="neu.js?v=3"></script>
 <script src="adj.js?v=3"></script>
