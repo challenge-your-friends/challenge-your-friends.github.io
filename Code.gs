@@ -142,7 +142,7 @@ function doPost(e) {
   // 17.12.2026: Push-Text fürs Handy – nur aus dem Cache, ohne Sperre (beim Versand fragen viele gleichzeitig)
   if (q0.a === 'pushtext') { const pt = q0.token ? CacheService.getScriptCache().get('pt_' + q0.token) : null; return out_(pt ? Object.assign({ ok: true }, JSON.parse(pt)) : { ok: false }); }
   // 13.12.2026: Ranking-Liste 20 s zwischenspeichern (jede schreibende Aktion löscht den Zwischenspeicher)
-  if (q0.a === 'list') { const lc = CacheService.getScriptCache().get('lst'); if (lc) return ContentService.createTextOutput(lc).setMimeType(ContentService.MimeType.JSON); }
+  if (q0.a === 'list' && q0.token && CacheService.getScriptCache().get('tk_' + q0.token)) { const lc = CacheService.getScriptCache().get('lst'); if (lc) return ContentService.createTextOutput(lc).setMimeType(ContentService.MimeType.JSON); }
   const lock = LockService.getScriptLock(), lw0 = Date.now();
   if (q0.a !== 'list' && !(q0.a === 'chat' && q0.do === 'sync') && !lock.tryLock(25000)) { stat_('busy', q0.a); return out_({ ok: false, err: 'Server gerade beschäftigt – bitte gleich nochmal versuchen' }); }
   if (Date.now() - lw0 > 8000) stat_('slow', q0.a);
@@ -168,6 +168,7 @@ function doPost(e) {
       if (/^[=+\-@]/.test(name)) return out_({ ok: false, err: 'Benutzername darf nicht mit = + - @ beginnen' });
       if (!/^\d{4}$/.test(pin)) return out_({ ok: false, err: 'PIN muss 4 Ziffern haben' });
       if (!validEmail_(email)) return out_({ ok: false, err: 'E-Mail ungültig' });
+      if (key === ADMIN_KEY) return out_({ ok: false, err: 'Benutzername ist reserviert' });
       if (rows.some(r => r.o.nameKey === key)) return out_({ ok: false, err: 'Benutzername ist schon vergeben' });
       const salt = Utilities.getUuid(), token = Utilities.getUuid();
       const t = today_();
@@ -180,8 +181,11 @@ function doPost(e) {
       const cc = CacheService.getScriptCache(), fk = 'pf_' + key, fails = +(cc.get(fk) || 0);
       if (fails >= 5) return out_({ ok: false, err: 'Zu viele falsche Versuche – bitte in 15 Minuten nochmal' });
       const r = rows.find(x => x.o.nameKey === key);
-      if (!r || hash_(String(q.pin || ''), r.o.salt) !== r.o.pinHash) { cc.put(fk, String(fails + 1), 900); return out_({ ok: false, err: 'Name oder PIN falsch' }); }
-      cc.remove(fk);
+      // 23.12.2026: höchstens 20 falsche PINs pro Name und Tag (Cache hält nur 6 h, darum in den Script-Eigenschaften)
+      const sp = PropertiesService.getScriptProperties(), dk = 'pin_' + key, dv = String((r && sp.getProperty(dk)) || '').split('|'), dayF = dv[0] === today_() ? +dv[1] || 0 : 0;
+      if (dayF >= 20) return out_({ ok: false, err: 'Heute zu viele falsche Versuche – bitte morgen nochmal' });
+      if (!r || hash_(String(q.pin || ''), r.o.salt) !== r.o.pinHash) { cc.put(fk, String(fails + 1), 900); if (r) sp.setProperty(dk, today_() + '|' + (dayF + 1)); return out_({ ok: false, err: 'Name oder PIN falsch' }); }
+      cc.remove(fk); if (dayF) sp.deleteProperty(dk);
       return out_({ ok: true, v: 2, token: r.o.token, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o), push: pushInfo_(key) });
     }
     if (q.a === 'me') {
@@ -288,6 +292,10 @@ function doPost(e) {
       return out_({ ok: true, email, mp: (mp === 0 || mp === 1) ? mp : 2 });
     }
     if (q.a === 'list') {
+      // 23.12.2026: Ranking nur noch für Angemeldete
+      const meL = byToken(q.token);
+      if (!meL) return out_({ ok: false, err: 'auth' });
+      CacheService.getScriptCache().put('tk_' + q.token, JSON.stringify({ k: meL.o.nameKey, n: meL.o.name }), 21600);
       const lo = ({ ok: true, users: rows.map(r => {
         let d = {}; try { d = JSON.parse(r.o.data || '{}'); } catch (e) {}
         return { name: r.o.name, start: dstr_(r.o.start), days: d.days || {}, ch: d.ch || {}, bx: +d.bx || 0, g: d.g || '' };

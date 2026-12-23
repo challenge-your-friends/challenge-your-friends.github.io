@@ -264,7 +264,7 @@ function renderRx(){const m=curMsg();if(!m)return;const me=state.name,L=(window.
   if(mini){mini.insertAdjacentHTML("beforeend",bar+(com.length?'<div class="note" style="margin-top:8px;cursor:pointer" class="rxgo">💬 '+com.length+' Kommentar'+(com.length===1?"":"e")+' – im Ranking ansehen</div>':'<div class="note rxgo" style="margin-top:8px;cursor:pointer">💬 Kommentieren – im Ranking</div>'));
     mini.querySelectorAll(".note").forEach(n=>n.onclick=()=>document.querySelector('#menu .tabs button[data-t="rank"]').click())}
   [full,mini].forEach(b=>b&&b.querySelectorAll(".rxb button").forEach(x=>x.onclick=async()=>{x.disabled=true;await rxSend(m,{kind:"e",e:x.dataset.e});x.disabled=false}))}
-loadRank=async function(){try{const r=await api("list");if(r.ok){others=r.users||[];window.RX=r.rx||[];window.DU=r.du||[];renderRank()}}catch(e){}};
+loadRank=async function(){try{const r=await api("list",{token});if(r.ok){others=r.users||[];window.RX=r.rx||[];window.DU=r.du||[];renderRank()}}catch(e){}};
 
 // ---------- Online-Status & Anfeuern ----------
 let ONL={},ONLD={},CHEERS=[],pingBusy=false;
