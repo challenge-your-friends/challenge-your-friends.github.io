@@ -6,10 +6,10 @@ const VF={plank:["plank"],wallsit:["wallsit"],squat:["squath"],splitL:["split"],
  push:["push"],sideL:["side"],sideR:["side",1],hollow:["hollow"],pike:["pike"],revplank:["revplank"],birddogL:["birddog"],birddogR:["birddog",1],deadbugL:["deadbug"],deadbugR:["deadbug",1],bridge1R:["bridge1"],bridge1L:["bridge1",1],yhold:["yhold"],wy:["wy"],
  calf:["calf"],dips:["dips"],hipL:["hip"],hipR:["hip",1],chest:["chest"],burst:["burst"],palms:["palms"],trow:["trow"],curl:["curl"],tpull:["tpull"],
  // 3. Wert 1 = Bewegung (Video läuft durch, kein Halten)
- lwall:["lwall"],towelp:["pass",0,1],lsr:["kneerock",0,1]};
+ lwall:["lwall"],towelp:["pass",0,1],lsr:["kneerock",0,1],ok1:["pikepu",0,1],ok2:["dolphin",0,1],row:["row"]};
 const DEHN=/^(hip[LR]|chest|lwall|towelp)$/;
 const IN=.5,HA=1.9,HE=6.3,BG="#1a1d24",has=k=>!!VF[k]&&(!!VF[k][2]||!(typeof UBA!=="undefined"&&UBA[k]));
-const src=k=>"vid/n_"+VF[k][0]+".mp4?v=2",pic=k=>"vid/n_"+VF[k][0]+".jpg?v=2";
+const src=k=>"vid/n_"+VF[k][0]+".mp4?v=3",pic=k=>"vid/n_"+VF[k][0]+".jpg?v=3";
 const css=document.createElement("style");css.textContent=".vfig{display:block;width:min(100%,45vh,340px);aspect-ratio:4/3;margin:6px auto 4px;border-radius:14px;background:"+BG+";cursor:pointer}.vfig.m{transform:scaleX(-1)}.vfl{text-align:center;font-size:13px;margin:4px 0}.vfl b{color:#ff5a66}.vfl i{color:#ffa21a;font-style:normal;font-weight:700}";document.head.appendChild(css);
 function mkV(k){const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.setAttribute("muted","");v.loop=true;v.preload="auto";setV(v,k);return v}
 function setV(v,k){if(v.dataset.k===k)return;v.dataset.k=k;v.className="vfig"+(VF[k][1]?" m":"");v.setAttribute("aria-label",EX[k].n);v.poster=pic(k);v.src=src(k)}
