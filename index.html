@@ -320,6 +320,10 @@ select.txt{appearance:auto}
 <button class="wbtn" id="mUB"><b>🏋️ Upper Body</b><span data-xw="ub3">6 Übungen · 3 Runden</span></button>
 <button class="wbtn" id="mLS"><b>💥 Knieliegestütze Spezial</b><span data-xw="ls6">9 Varianten · 2 Runden</span></button>
 <button class="wbtn" id="mBB"><b>🧨 Bauchbrenner</b><span data-xw="bb8">8 Übungen im Sitzen</span></button>
+<button class="wbtn" id="mB2"><b>🧨 Bauchbrenner 2</b><span data-xw="bb6">6 Übungen · 20 s an, 10 s Pause</span></button>
+<button class="wbtn" id="mSm"><b>🧘 Schulter-Mobilität</b><span data-xw="sm6">6 Übungen · 2 leichte Bücher</span></button>
+<button class="wbtn" id="mSki"><b>⛷️ Ski-Fit</b><span>8 Wochen bis zur Piste · 3× pro Woche</span></button>
+<div id="mSkiW" style="display:none;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px"></div>
 <button class="wbtn" id="mRnd"><b>🎲 CYF stellt dir was zusammen</b><span>10 Übungen per Zufall</span></button>
 <button class="wbtn" id="mOwn"><b>🧩 Selbst zusammenstellen</b><span>1–15 Übungen, Zeit frei</span></button>
 <button class="wbtn" id="mRek"><b>👑 Rekord knacken</b><span>z. B. Liegestütze am Stück</span></button>
@@ -1235,7 +1239,7 @@ function showDetail(k){const e=EX[k];if(!e)return;let I=INFO[poseFam(k)];
   // 13.12.2026: Workout-/Rekord-Übungen haben eigene Texte – nicht die Erklärung der Halte-Übung mit gleicher Figur zeigen
   if(e.lib){if(!UBA[k]&&window.spInfo&&spInfo(k))return;I={own:1,key:"",so:[String(e.c||"").replace(/^So geht's:\s*/,"")],wi:[],fe:[]}}
   if(!I)return;
-  const P0=POSE[SKMAP[k]],one=!UBA[k]&&P0&&(P0.fr||P0.top),l2=UBA[k]&&/^(ubpj|ubst|bb4|bb6)$/.test(k)?"von vorne":"von der Seite";
+  const P0=POSE[SKMAP[k]],one=!UBA[k]&&P0&&(P0.fr||P0.top),l2=UBA[k]&&/^(ubpj|ubst|bb4|bb6|bc2|bc4|bc5)$/.test(k)?"von vorne":"von der Seite";
   $("exdBody").innerHTML='<h2>'+e.n.replace(/ – .*/,"")+'</h2><div style="display:grid;grid-template-columns:'+(one?'1fr':'1fr 1fr')+';gap:6px"><div><svg class="sk" id="exdSk" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">'+(one?(P0.top?"von oben":"von vorne"):"schräg")+'</div></div>'+(one?'':'<div><svg class="sk" id="exdSk2" viewBox="0 0 200 110"></svg><div class="note" style="text-align:center;margin:0">'+l2+'</div></div>')+'</div><div class="note" style="text-align:center">grün = rechter Arm/rechtes Bein · blasser = hinten · Nase = Blickrichtung</div>'+
    (I.key?'<div class="key">💡 '+I.key+'</div>':'')+(I.own?'':exTimes(k))+'<h4>So geht\'s</h4>'+(I.so.length>1?'<ol>'+li(I.so)+'</ol>':'<p>'+I.so[0]+'</p>')+(I.wi.length?'<h4>Darauf kommt es an</h4><ul>'+li(I.wi)+'</ul>':'')+(I.fe.length?'<h4>Typische Fehler</h4><ul>'+li(I.fe)+'</ul>':'')+(I.lv?'<h4>Varianten</h4><p class="note" style="font-size:14px">'+I.lv+'</p>':'');
   $("exd").style.display="block";$("exd").scrollTop=0;
@@ -1519,11 +1523,13 @@ function spRender(){
 $("bOwn").onclick=spOpen;$("bMore").onclick=()=>{$("done").style.display="none";$("menu").style.display="block";renderMenu();moreOpen()};
 // 12.12.2026: nach dem Tagesworkout – freiwillig weitertrainieren: Upper Body, Zufall, eigenes Workout, Rekorde
 let moreN=null;
-function moreOpen(n){moreN=n||null;if(typeof XW!=="undefined")document.querySelectorAll("#more [data-xw]").forEach(s=>{const w=XW.find(x=>x.id===s.dataset.xw);if(w&&!/Min$/.test(s.textContent))s.textContent+=" · "+Math.max(1,Math.round(xwSec(w)/60))+" Min"});const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mBB").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb8")?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
+function moreOpen(n){moreN=n||null;if(typeof XW!=="undefined")document.querySelectorAll("#more [data-xw]").forEach(s=>{const w=XW.find(x=>x.id===s.dataset.xw);if(w&&!/Min$/.test(s.textContent))s.textContent+=" · "+Math.max(1,Math.round(xwSec(w)/60))+" Min"});const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");$("mUB").style.display=ub?"block":"none";$("mBB").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb8")?"block":"none";$("mB2").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="bb6")?"block":"none";$("mLS").style.display=typeof XW!=="undefined"&&XW.find(x=>x.id==="ls6")?"block":"none";$("mAgain").style.display=n&&n.k==="w"&&n.w?"block":"none";$("more").style.display="block"}
 const moreClose=()=>{$("more").style.display="none"};
 $("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreClose()};
 $("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
-$("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mBB").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb8");if(w)xwStart(w,0)};$("mLS").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ls6");if(w)xwStart(w,0)};
+$("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mBB").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb8");if(w)xwStart(w,0)};$("mB2").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb6");if(w)xwStart(w,0)};$("mSm").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="sm6");if(w)xwStart(w,0)};
+$("mSki").onclick=()=>{const b=$("mSkiW"),on=b.style.display==="none";b.style.display=on?"grid":"none";if(!on)return;const l=ls("ski",null);b.innerHTML=XW.filter(w=>/^ski/.test(w.id)).map(w=>'<button class="chip" style="margin:0;padding:12px 6px;font-size:16px'+(w.id===l?';outline:2px solid var(--acc)':'')+'" data-s="'+w.id+'"><b>'+w.n.replace("Ski-Fit ","")+'</b><br><span class="note">'+Math.round(xwSec(w)/60)+' Min'+(w.id===l?" · zuletzt":"")+'</span></button>').join("");b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{const w=XW.find(y=>y.id===x.dataset.s);lsSet("ski",w.id);b.style.display="none";moreClose();xwStart(w,0)})};
+$("mLS").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ls6");if(w)xwStart(w,0)};
 $("mOwn").onclick=()=>{moreClose();spOpen()};
 $("mRek").onclick=()=>{moreClose();rekOpen("r")};
 $("mAgain").onclick=()=>{moreClose();if(moreN&&moreN.w)overview(moreN.w)};
@@ -1682,8 +1688,8 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=20"></script>
-<script src="ub3d.js?v=11"></script>
+<script src="rek.js?v=21"></script>
+<script src="ub3d.js?v=12"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
@@ -1697,7 +1703,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="kbw.js?v=11"></script>
 <script src="ernw.js?v=6"></script>
 <script src="kbflow.js?v=3"></script>
-<script src="kbfig.js?v=10"></script>
+<script src="kbfig.js?v=11"></script>
 <script>
 (function(){
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
