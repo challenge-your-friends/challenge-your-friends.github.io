@@ -34,8 +34,8 @@ function group(){const t=todayK(),l=(typeof people==="function"?people():[]).map
     const s=stats(z);return{n:u.name,me:u.me,c:t>=A&&t<=Z?cnt(z,t):0,done:s.done,total:s.total}}).filter(Boolean).sort((a,b)=>b.done-a.done||b.total-a.total);
   if(!l.length)return"";
   return'<div style="margin-top:10px">'+l.slice(0,15).map(u=>'<div class="tst"'+(u.me?' style="color:var(--acc)"':'')+'><span>'+E(u.n)+(t<=Z?' <small>heute '+fmt(u.c)+(u.c>=day(t)?" ✅":"")+'</small>':'')+'</span><b>'+u.done+(u.done===1?' Tag':' Tage')+'</b></div>').join("")+'</div>'}
-function card(){const tab=$("tab-train");if(!tab)return;let el=$("puBox");
-  if(!el){el=document.createElement("div");el.id="puBox";el.className="card";const v=$("vzBox");if(v)v.after(el);else tab.appendChild(el)}
+function card(){const tab=$("tab-train");if(!tab)return;let el=$("lgBox");
+  if(!el){el=document.createElement("div");el.id="lgBox";el.className="card";const v=$("vzBox");if(v)v.after(el);else tab.appendChild(el)}
   const t=todayK(),y=addDays(t,-1),z=zl(),H='<h3>💪 Liegestütz-Challenge 2027</h3>';let h='';
   el.className=t<A?"":"card";
   if(t<A){h='<button class="wbtn today" data-a="frei"><b>💪 Liegestütz-Challenge</b><span>jetzt schon mal ausprobieren</span></button>'}
