@@ -2,7 +2,7 @@
 // Klappt ein Video nicht (alter Browser, kein Netz), zeichnet kbflow.js wie bisher.
 (function(){
 if(!window.KBF)return;
-const CYC={lunge:2,cl:2,ht:2,op:3,rt:2,so:2,kh:2,tw:2,lr:2,tr:2,gs:2,kos:2,dh:2};      // Wiederholungen pro Video-Durchlauf
+const CYC={lunge:2,cl:2,ht:2,op:3,rt:2,so:2,kh:2,tw:2,lr:2,tr:2,gs:2,kos:2,dh:2,gl:2,sh:2,br:2,wc:2};      // Wiederholungen pro Video-Durchlauf
 const css=document.createElement("style");css.textContent=".kbv{display:block;width:100%;object-fit:contain;background:#1a1d24;border-radius:16px}.kbv[hidden]{display:none!important}#home .kbv{height:270px}#work .kbv{flex:1 1 0;min-height:170px;height:0}.kbv.m{transform:scaleX(-1)}";document.head.appendChild(css);
 const oD=KBF.draw,oB=KBF.blend,bad={},S=new WeakMap();
 let base=null;KBF.W.forEach(w=>w.ex.forEach(e=>{if(e.id==="push"&&!base)base=e}));

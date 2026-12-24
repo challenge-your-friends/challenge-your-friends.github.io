@@ -151,7 +151,32 @@ const E7=[
  {id:"tri",n:"Trizeps-Strecken",s:2.4,r:[5,4],cue:"Ellbogen zeigen nach vorne oben, nur die Unterarme strecken",go:"Kettlebell hinter den Kopf. Arme nach oben strecken, Ellbogen bleiben eng.",cam:[.85,.1],f:u=>mix(pB,pT,S(u))},
  {id:"po",n:"Pullover",s:2.8,r:[5,4],cue:"Von der Hüfte im Bogen über den Kopf nach hinten. Bauch fest, kein Hohlkreuz",go:"Arme lang. Von der Hüfte im Bogen über den Kopf bis hinter den Nacken.",cam:[.85,.12],f:u=>path([pLow,pFr,pM,pT,pB],S(u))},
  {id:"push",n:"Liegestütz am Griff",s:2.6,r:[5,4],cue:"Hände eng am Griff, Brust bis zum Griff",go:"Abstellen. Hände auf den Griff, Brust bis zum Griff.",cam:[.6,.24],f:u=>PU(S(u)),alt:E1[6].alt}];
-const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1},{id:"w6",n:"Dreh-Mix",t:"Dreh-Mix",d:"viel Rumpf und Rotation",rest:[60,60],ex:E6,amrap:1200,lvl:2},{id:"w7",n:"Atlas",t:"Atlas",d:"9 Übungen, je 5, Griff bleibt dran",rest:[120,150],ex:E7,amrap:1200,lvl:2}];
+// ---------- Tabata (Reel thecrazytrainer, 24.12.2026): 20 s Arbeit, 10 s Pause, 6 Übungen, 6 Runden ----------
+// Gladiator Deadlift: einarmig neben dem Fuß abstellen, andere Hand greift quer rüber und hebt auf ihre Seite
+const GL=u=>{const z=Math.floor(u)%2?1:-1,x=u%1,FN=[[0,.06,-.17],[0,.06,.17]],w=(z,p,fr)=>z<0?[p,fr]:[fr,p];
+  const Q=(pv,ln,tw,s,p,fr,eh)=>P(pv,ln,w(s,p,fr),p,[0,-1,0],{f:FN,tw,el:s<0?[[-.6,.1,.4],eh||[-.5,.2,.5]]:[eh||[-.5,.2,.5],[-.6,.1,.4]],kh:[1,.1,.25]});
+  const top=s=>Q([0,.92],.03,0,s,[.08,.86,.33*s],[.02,.9,-.42*s]),pb=[.28,.238,.33*z];
+  const dn=Q([-.13,.77],.62,0,z,[.2,.64,.35*z],[-.02,1,-.62*z]),bA=Q([-.22,.525,.07*z],1.12,.02*z,z,pb,[.02,.95,-.72*z]);                     // Kugel steht neben dem Fuß
+  const bM=Object.assign(Q([-.22,.54,.065*z],1.12,.55*z,-z,[.36,.4,.02*z],[.12,.72,.5*z]),{kb:pb}),bB=Q([-.22,.55,.06*z],1.12,1.02*z,-z,pb,[-.12,1.12,.62*z],[-.3,.6,.6]);
+  const cr=Q([-.16,.74],.72,.35*z,-z,[.4,.53,.02*z],[-.12,1.12,.62*z],[-.3,.6,.6]),c2=Q([-.05,.88],.25,.05*z,-z,[.28,.8,-.24*z],[-.04,1.05,.6*z]);
+  if(x<.31)return path([top(z),dn,bA],ez(x/.31));if(x<.35)return bA;if(x<.58)return path([bA,bM,bB],ez((x-.35)/.23));if(x<.62)return bB;return path([bB,cr,c2,top(-z)],ez((x-.62)/.38))};
+const SH2=u=>{const x=u%1,d=Math.floor(u)%2?-1:1,c=loc(CH,[.1,1,0],[-.1,-1,.6]),st=stand(c),sq=sqt(c);if(x<.5)return stand(halo(ez(x/.5)*2*Math.PI*d,CH));return mix(st,sq,x<.76?ez((x-.5)/.26):1-ez((x-.76)/.24))};
+// Ballistic Row: vorgebeugt, eine Hand zieht, oben in der Luft umgreifen, andere Hand lässt ab
+const BR=u=>{const z=Math.floor(u)%2?1:-1,x=u%1,e=S(u),up=x<.5,s=up?z:-z,far=ez(Math.min(1,Math.abs(x-.5)/.32)),p=[mix(.32,.2,e),mix(.43,.78,e),s*.03*far],fr=mix([p[0]-.02,p[1]+.01,-s*.05],[-.1,.86,-s*.4],far);
+  return P([-.22,mix(.76,.82,e)],mix(.98,.78,e),s<0?[p,fr]:[fr,p],p,[0,-1,0],{f:FT.map(v=>[v[0],v[1],v[2]*.8]),tw:-.22*s*far*(1-e*.6),el:[[-.7,.5,.6]]})};
+// Woodchop im Wechsel: Hüfte, schräg über die andere Schulter, zurück, Seite wechseln
+const WC=u=>{const z=Math.floor(u)%2?1:-1,x=u%1,lo=z=>stand(loc([.2,-.4,.21*z],[.25,-1,.25*z],[-.4,0,1]),{tw:.35*z}),md=stand(loc([.4,-.12,0],[.9,-.2,0],[-.2,-.5,.9])),m2=stand(loc([.3,.15,-.17*z],[.25,1,-.15*z],[.4,-.1,.9]),{tw:-.2*z}),sh=stand(loc([.08,.15,-.27*z],[-1,.35,-.35*z],[.5,.2,.8],.05),{tw:-.35*z}),fr=stand(loc([.34,-.34,0],[.35,-1,0],[-.4,-.1,1]));
+  if(x<.36)return path([lo(z),md,m2,sh],ez(x/.36));if(x<.66)return path([sh,m2,md,lo(z)],ez((x-.36)/.3));return path([lo(z),fr,lo(-z)],ez((x-.66)/.34))};
+// Bodendrücken in der Brücke
+const FP=u=>{const e=S(u),p=[mix(-.3,-.36,e),mix(.42,.76,e),0];return P([0,.4],-2.14,[[p[0],p[1],-.115],[p[0],p[1],.115]],p,[.25,1,0],{f:[[.44,.06,-.17],[.44,.06,.17]],el:[[.2,-.5,1]],kh:[.4,1,0]})};
+const E8=[
+ {id:"gl",n:"Gladiator Deadlift",s:3.2,r:[7,5],cue:"Neben dem Fuß abstellen, andere Hand greift rüber, Rücken bleibt gerade",go:"Einarmig neben dem Fuß abstellen. Andere Hand greift rüber und hebt auf ihre Seite.",cam:[1.0,.14],f:GL},
+ {id:"sh",n:"Squat Halo",s:3.3,r:[6,5],cue:"Einmal um den Kopf, dann tief in die Hocke. Richtung wechseln",go:"Kugel nach oben. Einmal um den Kopf, dann tiefe Kniebeuge.",cam:[.8,.12],f:SH2},
+ {id:"br",n:"Ballistic Row",s:1.5,r:[14,10],cue:"Vorgebeugt bleiben, oben in der Luft die Hand wechseln. Erst leicht üben",go:"Vorbeugen. Mit einer Hand hochziehen, oben die Hand wechseln.",cam:[.9,.14],f:BR},
+ {id:"wc",n:"Woodchops im Wechsel",s:2.8,r:[8,6],cue:"Von der Hüfte schräg über die andere Schulter, Rumpf dreht mit",go:"Von der Hüfte schräg über die andere Schulter. Seiten im Wechsel.",cam:[1.0,.12],f:WC},
+ {id:"swing",n:"Swing",s:1.9,r:[10,8],cue:"Hüfte nach vorne schnappen, Arme bleiben locker",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))},
+ {id:"fp",n:"Bodendrücken in der Brücke",s:1.8,r:[11,8],cue:"Po bleibt oben, Kugel fest zwischen den Händen, gerade hochdrücken",go:"Auf den Rücken, Po hoch. Kettlebell über der Brust hochdrücken.",cam:[.5,.2],f:FP}];
+const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1},{id:"w6",n:"Dreh-Mix",t:"Dreh-Mix",d:"viel Rumpf und Rotation",rest:[60,60],ex:E6,amrap:1200,lvl:2},{id:"w7",n:"Atlas",t:"Atlas",d:"9 Übungen, je 5, Griff bleibt dran",rest:[120,150],ex:E7,amrap:1200,lvl:2},{id:"w8",n:"Tabata",t:"Tabata",d:"20 Sekunden Arbeit, 10 Sekunden Pause",rest:[10,10],ex:E8,tab:[20,10,6,4],lvl:3}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
 // ---------- Kamera und Zeichnen ----------

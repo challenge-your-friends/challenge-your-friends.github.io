@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),show=id=>{document.body.classList.toggle("w",id==="work");["home","work","rest","done"].forEach(s=>$(s).hidden=s!==id)};
-const AM=()=>KBF.cur.amrap||0,READY=[10,6],ZIEL=3;let GOAL=3;
+const AM=()=>KBF.cur.amrap||0,TB=()=>KBF.cur.tab||null,TR=()=>TB()?TB()[easy()?3:2]:3,READY=[10,6],ZIEL=3;let GOAL=3;
 // Wochenplan Mo/Mi/Fr – Woche 1 einfache Einzelübungen, Woche 2 erste Kombis, ab Woche 3 echte Kombis
 const START=new Date(2027,0,4),TAGE=["Mo","Di","Mi","Do","Fr","Sa","So"],SLOT={0:0,2:1,4:2};
 const PLAN=w=>w<=1?[4,0,2]:w===2?[3,4,0]:w===3?[1,3,2]:[[1,3,0],[3,1,2],[1,4,3]][(w-4)%3];
@@ -13,7 +13,7 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},loa
 const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.max(3,Math.min(6,1.6+ex(i).go.length/26));KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
   left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
 const roundSec=()=>KBF.EX.reduce((a,e,i)=>a+e.s*reps(i)/+set.tp,0)+KBF.EX.reduce((a,e,i)=>a+(i?gap(i):0),0);
-const shown=i=>{const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
+const shown=i=>{if(TB())return TB()[0]+" s";const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
 // ---------- Ton ----------
 let ac=null;const tone=(f,d=.09,v=.18)=>{if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}};
 const say=(t,q)=>{if(!t||set.vo!=="1"||!window.speechSynthesis)return;try{if(!q)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";u.rate=1.15;const v=speechSynthesis.getVoices().find(v=>/^de/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}};
@@ -27,21 +27,22 @@ function home(){show("home");
   $("list").innerHTML=KBF.EX.map((e,i)=>'<li><button data-i="'+i+'" aria-pressed="'+(i===sel)+'"><span>'+ex(i).n+'</span><b>'+shown(i)+'</b></button></li>').join("");
   ["wk","lv","tp","vo"].forEach(k=>[...$(k).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===set[k])));
   $("pcue").textContent=ex(sel).cue;$("ttl").textContent=KBF.cur.t;{const h=heute(),P=PLAN(h.w),nm=i=>KBF.W[i].n;let t;if(h.slot>=0)t="📅 Heute ("+TAGE[h.dow]+", Woche "+h.w+"): "+nm(P[h.slot]);else{let k=1;while(!((h.dow+k)%7 in SLOT))k++;const nd=(h.dow+k)%7,nw=wo(new Date(h.d.getTime()+k*864e5));t="Heute kein Kettlebell-Tag. Nächster: "+TAGE[nd]+" – "+nm(PLAN(nw)[SLOT[nd]])}$("plan").textContent=t}
-  $("est").textContent=AM()?N()+" Übungen · "+AM()/60+" Minuten · so viele Runden wie möglich. Mindestziel: "+ZIEL+" Runden – jede Runde mehr ist ein Level höher. Eine Runde dauert etwa "+Math.max(1,Math.round(roundSec()/60))+" Minuten. Pause machst du, wann du willst – die Uhr läuft weiter.":N()+" Übungen "+KBF.cur.d+", 3 Runden. Mit Pausen etwa "+Math.round((roundSec()*GOAL+REST()[0]+REST()[1])/60)+" Minuten.";
-  $("start").textContent=AM()?"20 Minuten starten":"Runde 1 starten";
+  $("est").textContent=TB()?N()+" Übungen, je "+TB()[0]+" Sekunden Arbeit und "+TB()[1]+" Sekunden Pause. "+TR()+" Runden = "+Math.round(TR()*N()*(TB()[0]+TB()[1])/60)+" Minuten. So viele saubere Wiederholungen wie möglich.":AM()?N()+" Übungen · "+AM()/60+" Minuten · so viele Runden wie möglich. Mindestziel: "+ZIEL+" Runden – jede Runde mehr ist ein Level höher. Eine Runde dauert etwa "+Math.max(1,Math.round(roundSec()/60))+" Minuten. Pause machst du, wann du willst – die Uhr läuft weiter.":N()+" Übungen "+KBF.cur.d+", 3 Runden. Mit Pausen etwa "+Math.round((roundSec()*GOAL+REST()[0]+REST()[1])/60)+" Minuten.";
+  $("start").textContent=TB()?Math.round(TR()*N()*(TB()[0]+TB()[1])/60)+" Minuten starten":AM()?"20 Minuten starten":"Runde 1 starten";
   const l=load("cyf.kb1.last."+KBF.cur.id),bb=best();$("last").textContent=l?(AM()?(bb?"🏆 Dein Rekord: "+(lvl(bb.r)?lvl(bb.r)+" · ":"")+rx(bb.r)+(bb.x?" + "+bb.x:"")+" · ":"")+"Zuletzt: "+rx(l.r)+(l.x?" + "+l.x+" Übungen":"")+" in 20 Minuten":"Zuletzt: "+rx(l.r)+" in "+mm(l.t)+" Minuten"):"Immer erst kurz aufwärmen. Bei Schmerzen aufhören."}
 $("list").onclick=e=>{const b=e.target.closest("button");if(b){sel=+b.dataset.i;home()}};
 ["wk","lv","tp","vo"].forEach(k=>$(k).onclick=e=>{const v=e.target.dataset.v;if(v){set[k]=v;if(k==="wk"){KBF.use(+v);sel=0;set.day=heute().key}save("cyf.kb1.set",set);home()}});
 // ---------- Runde ----------
 let st=null,abT=0;                                                // laufendes Training
-$("start").onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}GOAL=AM()?999:3;st={round:0,work:[],rests:[],t0:Date.now(),amr:0,x:0};document.body.classList.toggle("am",!!AM());awake();round()};
-function round(){st.round++;Object.assign(st,{mode:"work",i:0,ph:"ready",e:0,rt:0,rep:-1,pause:false,cd:-1});show("work");scrollTo(0,0);
-  $("bar").innerHTML=KBF.EX.map((x,i)=>'<i style="flex:'+(x.s*reps(i)).toFixed(0)+'"><b></b></i>').join("");$("pz").textContent="Anhalten";$("ab").textContent="Abbrechen";tpLbl();head();
+$("start").onclick=()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}GOAL=AM()?999:TR();st={round:0,work:[],rests:[],t0:Date.now(),amr:0,x:0};document.body.classList.toggle("am",!!AM());awake();round()};
+function round(){st.round++;Object.assign(st,{mode:"work",i:0,tt:0,pi:0,ph:"ready",e:0,rt:0,rep:-1,pause:false,cd:-1});show("work");scrollTo(0,0);
+  $("bar").innerHTML=KBF.EX.map((x,i)=>'<i style="flex:'+(TB()?1:(x.s*reps(i)).toFixed(0))+'"><b></b></i>').join("");$("pz").textContent="Anhalten";$("ab").textContent="Abbrechen";tpLbl();head();
   say("Runde "+st.round+". "+ex(0).n+". "+ex(0).go)}
 function head(){const x=ex(st.i);$("rd").textContent=AM()?"Runde "+st.round:st.round>GOAL?"Bonusrunde":"Runde "+st.round+" von "+GOAL;$("nm").textContent=x.n;$("cue").textContent=x.cue;$("nx").textContent=st.i<N()-1?"Danach: "+ex(st.i+1).n:"Letzte Übung der Runde";
   [...$("bar").children].forEach((b,k)=>b.firstChild.style.width=k<st.i?"100%":"0")}
-function nextEx(){if(st.i>=N()-1)return endRound();st.prevT=st.ph==="rep"?st.e:0;st.i++;st.ph="gap";st.e=0;st.rep=-1;head();tone(660,.15);say(ex(st.i).n+". "+ex(st.i).go)}
-$("sk").onclick=()=>{if(st.pause)toggle();if(st.ph==="rep")nextEx();else{st.ph="rep";st.e=0}};
+function nextEx(){if(TB()&&st.i>=N()-1&&st.round<GOAL){st.work.push(st.rt);st.rests.push(0);st.round++;st.rt=0;st.prevT=st.ph==="rep"?st.e:0;st.pi=st.i;st.i=0;st.ph="gap";st.e=0;st.rep=-1;st.tt=0;st.cd=-1;head();tone(990,.35);say("Runde "+st.round+". "+ex(0).n+".");return}
+  if(st.i>=N()-1)return endRound();st.pi=st.i;st.tt=0;st.cd=-1;st.prevT=st.ph==="rep"?st.e:0;st.i++;st.ph="gap";st.e=0;st.rep=-1;head();tone(660,.15);say(ex(st.i).n+". "+ex(st.i).go)}
+$("sk").onclick=()=>{if(st.pause)toggle();if(st.ph==="rep")nextEx();else{st.ph="rep";st.e=0;st.tt=0}};
 function toggle(){st.pause=!st.pause;$("pz").textContent=st.pause?"Weitermachen":"Anhalten";if(st.pause)hush()}
 $("pz").onclick=toggle;
 const TPS=[.7,.8,.9,1,1.12,1.25,1.4];function tpLbl(){$("tpl").textContent="Tempo "+Math.round(+set.tp*100)+" %"}
@@ -52,15 +53,19 @@ $("ab").onclick=()=>{if($("ab").textContent==="Abbrechen"){$("ab").textContent="
 function work(dt){if(AM()&&!st.pause&&!(st.round===1&&st.ph==="ready")){st.amr+=dt;if(left()<=0){st.x=st.i;return timeUp()}}
   if(!st.pause){const sp=+set.tp;st.rt+=st.ph==="ready"?0:dt;st.e+=st.ph==="rep"?dt*sp/ex(st.i).s:dt;
     if(st.ph==="ready"){const left=Math.ceil(READY[st.round>1?1:0]-st.e);if(left<=0){st.ph="rep";st.e=0;tone(880,.3)}else{if(left<=3&&left!==st.cd)tone(520);st.cd=left}}
-    else if(st.ph==="gap"&&st.e>=gap(st.i)){st.ph="rep";st.e=0;tone(880,.2)}
-    if(st.ph==="rep"){const r=reps(st.i),k=Math.floor(st.e);if(k>=r){nextEx();if(st.mode!=="work")return}
+    else if(st.ph==="gap"){const G=TB()?TB()[1]:gap(st.i),l3=Math.ceil(G-st.e);if(st.e>=G){st.ph="rep";st.e=0;st.tt=0;st.cd=-1;tone(880,TB()?.35:.2)}else if(TB()&&l3<=3&&l3!==st.cd){st.cd=l3;tone(520)}}
+    if(TB()&&st.ph==="rep"){st.tt+=dt;const l=Math.ceil(TB()[0]-st.tt);if(l<=0){nextEx();if(st.mode!=="work")return}else if(l!==st.cd){st.cd=l;if(l<=3)tone(520);else if(l===10&&(st.i+st.round)%2===0)say(pick(st.round>=4?"kbboost":"kb"),true)}}
+    else if(st.ph==="rep"){const r=reps(st.i),k=Math.floor(st.e);if(k>=r){nextEx();if(st.mode!=="work")return}
       else if(k!==st.rep){if(k>0)tone(k===r/2&&KBF.EX[st.i].half?760:430,.06,.12);st.rep=k;if(KBF.EX[st.i].half&&k===r/2)say("Andere Richtung.");else if(r-k===3&&!KBF.EX[st.i].half)say("Noch drei.");else if(k===1&&r>=5&&(st.i+st.round)%2===0)say(pick(st.round>=3?"kbboost":"kb"),true)}}}
   const i=st.i,E=ex(i),r=reps(i),cv=$("c1");
   // Vor jeder Übung: kurz in die Startposition, dann einmal langsam vormachen (Ansage läuft parallel)
   const demo=(a,b)=>Math.max(0,Math.min(.999,(st.e-a)/b));
-  if(st.ph==="gap"){if(st.e<.7)KBF.blend(cv,ex(i-1),st.prevT,reps(i-1),E,r,st.e/.7);else KBF.draw(cv,E,demo(.7,gap(i)-1),r)}
+  if(st.ph==="gap"){const G=TB()?TB()[1]:gap(i);if(st.e<.7)KBF.blend(cv,ex(st.pi),st.prevT,reps(st.pi),E,r,st.e/.7);else KBF.draw(cv,E,TB()?((st.e-.7)/Math.max(2.2,E.s*1.15))%2:demo(.7,G-1),r)}
   else if(st.ph==="ready")KBF.draw(cv,E,st.e<1?0:((st.e-1)/2.6)%1,r);
-  else KBF.draw(cv,E,Math.min(st.e,r-.001),r);
+  else KBF.draw(cv,E,TB()?st.e:Math.min(st.e,r-.001),r);
+  if(TB()){const T=TB(),nw=st.ph==="rep"?Math.max(1,Math.ceil(T[0]-st.tt)):Math.max(1,Math.ceil((st.ph==="ready"?READY[0]:T[1])-st.e));$("cnt").innerHTML=nw+" <small>"+(st.ph==="rep"?"Sekunden":st.ph==="ready"?"gleich geht es los":"Pause")+"</small>";$("cnt").style.color=st.ph==="rep"?"":"var(--mut)";if(st.ph==="rep")$("bar").children[i].firstChild.style.width=Math.min(100,st.tt/T[0]*100)+"%";
+    const dn=(st.round-1)*N()+i,tot=GOAL*N(),L=st.ph==="rep"?(tot-dn)*(T[0]+T[1])-T[1]-st.tt:(tot-dn)*(T[0]+T[1])-T[1]+(st.ph==="gap"?T[1]-st.e:0);$("clk").textContent="⏱ noch "+mm(Math.ceil(L));return}
+  $("cnt").style.color="";
   if(st.ph==="rep"){const h=KBF.EX[i].half,k=Math.floor(st.e),n=h?r/2:r;$("cnt").innerHTML=(k%n+1)+" <small>von "+n+"</small>";if(h)$("cue").textContent=k<n?E.cue:"Jetzt andere Richtung. Bauch fest, Körper bleibt still";$("bar").children[i].firstChild.style.width=Math.min(100,st.e/r*100)+"%"}
   else $("cnt").innerHTML=st.ph==="ready"?Math.ceil(READY[st.round>1?1:0]-st.e)+' <small>gleich geht es los</small>':Math.max(1,Math.ceil(gap(i)-st.e))+' <small>so geht\'s</small>';
   $("clk").textContent=AM()?"⏱ "+mm(Math.ceil(left())):mm(st.rt)}
@@ -83,9 +88,9 @@ function timeUp(){hush();tone(990,.5);setTimeout(()=>tone(1320,.6),250);if(st.mo
 $("quit").onclick=()=>finish();
 // ---------- Ergebnis ----------
 function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.rests.reduce((a,b)=>a+b,0);st.mode="done";show("done");scrollTo(0,0);hush();
-  $("dh").textContent=r>=GOAL?"Alle "+r+" Runden geschafft":r===1?"1 Runde geschafft":r+" Runden geschafft";$("ds").textContent=r>=GOAL?"Stark durchgezogen.":"Ziel sind 3. Beim nächsten Mal geht mehr.";
+  $("dh").textContent=r>=GOAL?"Alle "+r+" Runden geschafft":r===1?"1 Runde geschafft":r+" Runden geschafft";$("ds").textContent=r>=GOAL?"Stark durchgezogen.":"Ziel sind "+GOAL+". Beim nächsten Mal geht mehr.";
   $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen</span><b>"+mm(p)+"</b></li><li><span>Gesamt</span><b>"+mm(w+p)+"</b></li>";
-  $("bonus").hidden=r<GOAL;st.b0=Date.now();
+  if(TB())$("res").innerHTML="<li><span>Runden</span><b>"+r+" von "+GOAL+"</b></li><li><span>Zeit</span><b>"+mm(w)+"</b></li>";$("bonus").hidden=r<GOAL||!!TB();st.b0=Date.now();
   if(AM()){const x=st.x,bb=best(),nr=(r||x)&&better({r,x},bb);$("dh").textContent=(r>=ZIEL?lvl(r)+" 💪 ":"")+rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");
     $("ds").textContent=(nr&&bb?"🏆 Neuer Rekord! ":"")+(r>=ZIEL?"Mindestziel geschafft. ":"Mindestziel sind "+ZIEL+" Runden – nächstes Mal! ")+(up?"Die 20 Minuten sind um.":"");
     if(nr)save("cyf.kb1.best."+KBF.cur.id,{r,x,d:Date.now()});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
