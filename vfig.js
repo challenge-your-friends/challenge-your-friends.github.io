@@ -2,7 +2,8 @@
 // Neue Übung freigeben: Video + Bild nach vid/ legen und hier eintragen. Ohne Eintrag bleibt die gezeichnete Figur.
 (function(){
 if(typeof skSvg!=="function")return;
-const VF={plank:["plank"],wallsit:["wallsit"],squat:["squath"],splitL:["split"],splitR:["split",1],bridge:["bridge"]};
+const VF={plank:["plank"],wallsit:["wallsit"],squat:["squath"],splitL:["split"],splitR:["split",1],bridge:["bridge"],
+ push:["push"],sideL:["side"],sideR:["side",1],hollow:["hollow"],pike:["pike"],revplank:["revplank"],birddogL:["birddog"],birddogR:["birddog",1],deadbugL:["deadbug"],deadbugR:["deadbug",1],bridge1R:["bridge1"],bridge1L:["bridge1",1],yhold:["yhold"],wy:["wy"]};
 const IN=.5,HA=1.9,HE=6.3,BG="#1a1d24",has=k=>!!VF[k]&&!(typeof UBA!=="undefined"&&UBA[k]);
 const src=k=>"vid/n_"+VF[k][0]+".mp4?v=1",pic=k=>"vid/n_"+VF[k][0]+".jpg?v=1";
 const css=document.createElement("style");css.textContent=".vfig{display:block;width:min(100%,45vh,340px);aspect-ratio:4/3;margin:6px auto 4px;border-radius:14px;background:"+BG+";cursor:pointer}.vfig.m{transform:scaleX(-1)}.vfl{text-align:center;font-size:13px;margin:4px 0}.vfl b{color:#ff5a66}.vfl i{color:#ffa21a;font-style:normal;font-weight:700}";document.head.appendChild(css);
