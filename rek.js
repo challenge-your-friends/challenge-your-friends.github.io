@@ -157,6 +157,8 @@ const LIB=[
  {id:"shoulder",m:"s",p:"shoulder",n:"Schulter",sec:30,sd:1,c:"Einen Arm vor der Brust zur anderen Seite ziehen.",so:["Einen Arm gestreckt vor die Brust.","Mit der anderen Hand am Oberarm heranziehen.","Schulter bleibt unten."],tip:"Gut nach Liegestützen und Handtuch-Übungen."},
  {id:"tri",m:"s",p:"tri",n:"Trizeps",sec:30,sd:1,c:"Einen Arm hinter den Kopf, mit der anderen Hand den Ellbogen sanft ziehen.",so:["Einen Arm hoch, Hand hinter den Kopf zwischen die Schulterblätter.","Mit der anderen Hand den Ellbogen sanft ziehen.","Kopf bleibt aufrecht."],tip:"Nach Dips Pflicht."},
  {id:"sides",m:"s",p:"sides",n:"Seitdehnung",sec:25,sd:1,c:"Beide Arme hoch, Oberkörper zur Seite neigen.",so:["Aufrecht stehen, Arme über den Kopf.","Oberkörper zur Seite neigen.","Nicht nach vorne kippen."],tip:"Atmen in die gedehnte Seite."},
+ {id:"towelp",m:"s",p:"shoulder",n:"Handtuch über Kopf",sec:40,need:"Handtuch, ca. 1,20 m oder länger",c:"Handtuch sehr breit greifen. Mit gestreckten Armen über den Kopf bis hinter den Rücken und wieder zurück.",so:["Aufrecht stehen, Handtuch vor der Hüfte sehr breit greifen.","Arme gestreckt lassen und das Handtuch im Bogen über den Kopf bis hinter den Rücken führen.","Langsam auf demselben Weg zurück."],tip:"Geht es nicht rüber? Breiter greifen, nicht mit Kraft drücken."},
+ {id:"lwall",m:"s",p:"ham",n:"Beine an der Wand",sec:180,c:"Mit dem Po an die Wand, Beine an der Wand hochstrecken, Rücken flach. Langsam und tief atmen.",so:["Seitlich an die Wand setzen, dann hinlegen und die Beine hochschwingen.","Po an die Wand, Beine gestreckt nach oben, Rücken liegt flach.","Arme locker neben dem Körper, langsam atmen."],tip:"Ideal abends oder nach dem Training. Erst 3 Minuten, später 5 bis 10. Zieht es stark in den Kniekehlen, den Po etwas von der Wand wegrücken."},
  {id:"deep",m:"s",p:"deep",n:"Russenhocke",sec:40,c:"Füße schulterbreit, ganz tief in die Hocke, Ellbogen drücken die Knie auseinander.",so:["Füße etwas breiter als die Schultern.","Ganz tief in die Hocke, Fersen bleiben möglichst am Boden.","Hände zusammen, Ellbogen drücken die Knie auseinander."],tip:"Die Russenhocke – Grillparty-Klassiker und beste Dehnung für Hüfte und Sprunggelenke. Fersen heben ab? Ein Buch drunter ist okay."}
 ];
 const LIBK={};LIB.forEach(x=>LIBK[x.id]=x);
@@ -169,7 +171,7 @@ LIB.filter(x=>x.m==="s"&&!x.ex).forEach(x=>{
   if(x.sd){reg(x.id+"L","linke Seite","linke Seite");reg(x.id+"R","rechte Seite","Seitenwechsel")}else reg(x.id)});
 const stretchSteps=(x,sec)=>{sec=sec||x.sec;const ks=x.ex||(x.sd?[x.id+"L",x.id+"R"]:[x.id]);return ks.map((k,i)=>[k,sec,i<ks.length-1?5:0])};
 const ROUT=[{n:"Kurz-Dehnen",d:"Rücken, Hüfte, Beine, Schultern",l:["catcow","child","hip","ham","quad","shoulder"],sec:30},
- {n:"Komplett-Dehnen",d:"einmal alles von Kopf bis Fuß",l:["catcow","child","cobra","pigeon","hip","quad","ham","calfs","fly","twist","shoulder","tri","sides","deep"],sec:0}];
+ {n:"Komplett-Dehnen",d:"einmal alles von Kopf bis Fuß",l:["catcow","child","cobra","pigeon","hip","quad","ham","calfs","fly","twist","shoulder","towelp","tri","sides","deep"],sec:0}];
 // ---------- Extra-Workouts (6.12.2026, Max: „3 Min Upper Body Home Workout“ aus dem Reel – 3 Runden, eigener Beat) ----------
 // Freiwillig, noch ohne Punkte – Kandidat für Tages-/Wochen-Challenge oder Tagesworkout im Januar
 const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Tippen · Bergsteiger · Plank · Plank Walk-up – je 20 s Vollgas, 10 s Pause, 3 Runden",
@@ -362,7 +364,7 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
     if(rekTab==="r60")h+='<p class="note" style="margin:0 0 10px">60 Sekunden Vollgas, mitzählen, am Ende eintragen.</p>';
     if(rekTab==="s")h+=ROUT.map((r,i)=>{const sec=routSteps(r).reduce((a,x)=>a+x[1]+(x[2]?14:0),0);return '<button class="wbtn" data-r="'+i+'" style="padding:12px 16px"><b style="font-size:16px;margin:0">▶ '+r.n+' · ca. '+Math.round(sec/60)+' Min</b><span>'+r.d+' – mit Ansage, einfach mitmachen</span></button>'}).join("")+'<p class="note" style="margin:0 0 10px">Oder einzeln: Übung antippen.</p>';
     h+='<div class="rkl">'+LIB.filter(x=>x.m===rekTab).map(x=>{const r=rec[x.id],c=cr[x.id],mine=c&&r&&r.b===c.v;
-      return '<div data-k="'+x.id+'">'+(mine&&others.length?'<span class="cr">👑</span>':'')+'<svg class="sk rsk" data-p="'+x.p+'" viewBox="0 0 200 110"></svg><b>'+x.n+'</b><small>'+(x.m==="s"?(x.sd?x.sec+" s pro Seite":x.sec+" s"):r?(badge(x,tier(x,r.b))||"")+" · Rekord "+fmtV(x,r.b):"noch kein Rekord")+'</small></div>'}).join("")+'</div>'}
+      return '<div data-k="'+x.id+'">'+(mine&&others.length?'<span class="cr">👑</span>':'')+(window.VFIG&&VFIG.rk(x)?'<svg class="sk" viewBox="0 0 200 110">'+skSvg(VFIG.rk(x),"e")+'</svg>':'<svg class="sk rsk" data-p="'+x.p+'" viewBox="0 0 200 110"></svg>')+'<b>'+x.n+'</b><small>'+(x.m==="s"?(x.sd?x.sec+" s pro Seite":x.sec+" s"):r?(badge(x,tier(x,r.b))||"")+" · Rekord "+fmtV(x,r.b):"noch kein Rekord")+'</small></div>'}).join("")+'</div>'}
   $("rekBody").innerHTML=h;
   $("rekBody").querySelectorAll(".rkl>div[data-k]").forEach(el=>el.onclick=()=>rekDetail(el.dataset.k));
   $("rekBody").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>routStart(ROUT[+b.dataset.r]));
@@ -373,7 +375,7 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
 function routSteps(r){const s=[];r.l.forEach(id=>stretchSteps(LIBK[id],r.sec||LIBK[id].sec).forEach(x=>s.push(x.slice())));s.forEach((x,i)=>x[2]=i===s.length-1?0:5);return s}
 function routStart(r){W.X={t:r.n,s:routSteps(r),dt:"🧘 "+r.n+" geschafft – zählt nicht für Punkte, aber dein Körper sagt danke."};$("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
 function rekDetail(id){const x=LIBK[id],rec=myRec(),r=rec[id],cr=crowns()[id];
-  let h='<h2 style="font-size:22px;margin:4px 0 6px">'+x.n+'</h2><svg class="sk rsk2" data-p="'+x.p+'" viewBox="0 0 200 110"></svg>';
+  let h='<h2 style="font-size:22px;margin:4px 0 6px">'+x.n+'</h2>'+(window.VFIG&&VFIG.rk(x)?'<div id="rkV"></div>':'<svg class="sk rsk2" data-p="'+x.p+'" viewBox="0 0 200 110"></svg>');
   if(x.need)h+='<p class="note" style="text-align:center">Du brauchst: '+x.need+'</p>';
   if(x.m!=="s"){
     h+='<div class="card" style="margin-top:10px">';
@@ -387,6 +389,7 @@ function rekDetail(id){const x=LIBK[id],rec=myRec(),r=rec[id],cr=crowns()[id];
   if(r&&r.h&&r.h.length>1)h+='<h4 style="color:var(--acc);margin:14px 0 6px">Letzte Versuche</h4><p class="note">'+r.h.slice().reverse().map(e=>e[0].split("-").reverse().slice(0,2).join(".")+". "+fmtV(x,e[1])).join(" · ")+'</p>';
   $("rekdM").textContent=RK_MODE[x.m];$("rekd").dataset.k=id;$("rekdB").innerHTML=h;$("rekd").style.display="block";$("rekd").scrollTop=0;
   $("rdGo").onclick=()=>{if(x.m==="s"){W.X={t:x.n,s:stretchSteps(x),dt:"🧘 Gedehnt – zählt nicht für Punkte, tut aber gut."};$("rek").style.display="none";$("rekd").style.display="none";startChk("X")}else rrStart(x)};
+  {const v=document.getElementById("rkV");if(v)VFIG.mount(v,VFIG.rk(x))}
   animAll("#rekd .rsk2",()=>$("rekd").style.display==="none"||$("rr").style.display==="block")}
 const esc=s=>String(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 

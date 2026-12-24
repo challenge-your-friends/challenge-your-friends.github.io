@@ -413,7 +413,7 @@ const EX={
  birddogL:{n:"Bird-Dog – linker Arm, rechtes Bein",c:"Vierfüßlerstand, linken Arm und rechtes Bein strecken, Rücken gerade.",hold:true},
  birddogR:{n:"Bird-Dog – rechter Arm, linkes Bein",c:"Vierfüßlerstand, rechten Arm und linkes Bein strecken, Rücken gerade.",hold:true},
  trow:{n:"Handtuch-Rudern",c:"Im Sitzen das Handtuch um beide Füße legen und die Enden greifen. Ellbogen eng nach hinten ziehen, die Füße halten dagegen. Rücken gerade.",hold:true},
- curl:{n:"Bizeps-Halten",c:"Auf das Handtuch stellen, Enden greifen, Ellbogen im rechten Winkel am Körper. Mit voller Kraft nach oben ziehen.",hold:true},
+ curl:{n:"Bizeps-Halten",c:"Auf ein Ende des Handtuchs stellen, das andere Ende mit beiden Händen greifen. Ellbogen am Körper, mit voller Kraft nach oben ziehen.",hold:true},
  tpull:{n:"Handtuch auseinanderziehen",c:"Handtuch schulterbreit vor der Brust greifen und mit voller Kraft auseinanderziehen. Schulterblätter zusammen.",hold:true}
 };
 const W={
@@ -1224,7 +1224,7 @@ Object.assign(INFO,{
 });
 Object.assign(INFO,{
  trow:{so:["Du brauchst ein normales Handtuch, ca. 1 m lang (kein Gästehandtuch). Wer groß ist, nimmt ein Duschtuch (ca. 140 cm).","Auf den Boden setzen, Knie leicht gebeugt, Rücken gerade.","Handtuch um beide Fußsohlen legen und die Enden greifen.","Ellbogen eng am Körper nach hinten ziehen – die Füße halten dagegen.","Schulterblätter zusammenziehen und mit voller Kraft halten."],key:"Nichts bewegt sich, aber <b>Lat, Bizeps und der mittlere Rücken</b> ziehen voll. Stell dir vor, du ruderst gegen einen festgebundenen Kahn.",wi:["Brust raus, nicht in den Rundrücken sinken","Schultern weg von den Ohren","Ausatmen beim Ziehen, weiteratmen"],fe:["Mit dem Oberkörper nach hinten lehnen statt mit den Armen ziehen","Beine komplett durchstrecken und Rundrücken"],lv:"Leichter: mit weniger Kraft ziehen. Schwerer: Handtuch kürzer greifen und Ellbogen weiter nach hinten."},
- curl:{so:["Normales Handtuch, ca. 1 m lang. Mit einem oder beiden Füßen mittig daraufstellen.","Die Enden mit beiden Händen greifen, Handflächen nach oben.","Ellbogen am Körper, Unterarme waagerecht (rechter Winkel).","Mit voller Kraft nach oben ziehen und halten."],key:"Der <b>Bizeps</b> arbeitet gegen dein eigenes Körpergewicht – das Handtuch gibt nicht nach.",wi:["Ellbogen bleiben eng am Körper","Aufrecht stehen, Bauch fest","Handgelenke gerade"],fe:["Schultern hochziehen","Ins Hohlkreuz lehnen"],lv:"Schwerer: Handtuch kürzer greifen. Auch einarmig möglich."},
+ curl:{so:["Handtuch längs nehmen, mindestens 1 m lang. Mit beiden Füßen auf ein Ende stellen.","Das andere Ende mit beiden Händen greifen, Handflächen nach oben.","Ellbogen am Körper, Unterarme möglichst waagerecht. Ist das Handtuch zu kurz, die Knie etwas beugen.","Mit voller Kraft nach oben ziehen und halten."],key:"Der <b>Bizeps</b> arbeitet gegen dein eigenes Körpergewicht – das Handtuch gibt nicht nach.",wi:["Ellbogen bleiben eng am Körper","Aufrecht stehen, Bauch fest","Handgelenke gerade"],fe:["Schultern hochziehen","Ins Hohlkreuz lehnen"],lv:"Schwerer: Handtuch kürzer greifen. Auch einarmig möglich."},
  tpull:{so:["Normales Handtuch (ca. 1 m lang) schulterbreit greifen, Arme vor der Brust, Ellbogen leicht gebeugt.","Mit voller Kraft auseinanderziehen, als wolltest du es zerreißen.","Schulterblätter zusammenziehen und halten."],key:"Trainiert <b>hintere Schulter und oberen Rücken</b> – das Gegenstück zum Hände pressen.",wi:["Schultern unten lassen","Brust raus","Weiteratmen"],fe:["Nur mit den Händen ziehen statt aus dem Rücken","Schultern zu den Ohren"],lv:"Variante: Handtuch über dem Kopf auseinanderziehen."}
 });
 function renderExList(){const seen={};$("exList").innerHTML=Object.keys(EX).filter(k=>{if(EX[k].lib)return false;const s=String(SKMAP[k]).replace(/_m$/,"");if(seen[s])return false;return seen[s]=1}).map(k=>'<div data-k="'+k+'"><svg class="sk exsk" data-k="'+k+'" viewBox="0 0 200 110">'+skSvg(k,"s")+'</svg><b>'+EX[k].n.replace(/ – .*/,"")+'</b><small>Erklärung ›</small></div>').join("");
@@ -1690,8 +1690,8 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=22"></script>
-<script src="ub3d.js?v=13"></script>
+<script src="rek.js?v=23"></script>
+<script src="ub3d.js?v=14"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
 <script src="zl.js?v=1"></script>
@@ -1706,7 +1706,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="ernw.js?v=6"></script>
 <script src="kbflow.js?v=4"></script>
 <script src="kbfig.js?v=12"></script>
-<script src="vfig.js?v=2"></script>
+<script src="vfig.js?v=3"></script>
 <script>
 (function(){
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;

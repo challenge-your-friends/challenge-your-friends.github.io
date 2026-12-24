@@ -172,5 +172,5 @@ window.ubFrameSide=(k,ms)=>{CAM=SIDE[k]||[0,.12,64,104,84];const s=draw(poseAt(M
 window.ubRun=(el,k,stopIf)=>{cancelAnimationFrame(skAnim);const f=now=>{if(stopIf&&stopIf())return;el.innerHTML=ubFrame(k,now);skAnim=requestAnimationFrame(f)};skAnim=requestAnimationFrame(f)};
 // 13.12.2026: nur sichtbare Figuren, höchstens 20 Bilder/s
 const vis=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.width>0};
-let allR=0;window.ubAll=(sel,stopIf)=>{cancelAnimationFrame(allR);let last=-1e9,first=true;const f=now=>{if(stopIf())return;if(now-last>=50){last=now;document.querySelectorAll(sel).forEach(el=>{if(first||vis(el))el.innerHTML=ubFrame(el.dataset.ub,now)});first=false}allR=requestAnimationFrame(f)};allR=requestAnimationFrame(f)};
+let allR=0;window.ubAll=(sel,stopIf)=>{cancelAnimationFrame(allR);let last=-1e9,first=true;const f=now=>{if(stopIf())return;if(now-last>=50){last=now;document.querySelectorAll(sel).forEach(el=>{if(window.VFIG&&VFIG.has(el.dataset.ub)){if(first)el.innerHTML=skSvg(el.dataset.ub,'e');return}if(first||vis(el))el.innerHTML=ubFrame(el.dataset.ub,now)});first=false}allR=requestAnimationFrame(f)};allR=requestAnimationFrame(f)};
 })();
