@@ -35,9 +35,11 @@ const vs=(a,b)=>a.map((v,i)=>v-b[i]),va=(a,b,k)=>a.map((v,i)=>v+b[i]*(k==null?1:
 function IK2(S,T,a,b,hint){const v=vs(T,S),d=Math.max(.05,Math.min(vl(v),a+b-.004)),w=vn(v),x=(a*a+d*d-b*b)/(2*d),hh=Math.sqrt(Math.max(0,a*a-x*x)),dt=hint[0]*w[0]+hint[1]*w[1]+hint[2]*w[2],p=vn(va(hint,w,-dt));return [va(va(S,w,x),p,hh),va(S,w,d)]}
 // nk/hd = Hals/Kopf, rot = Drehung des Oberkörpers (+ = linke Schulter nach vorn), hL/hR Hände, eH Ellbogenrichtung [L,R], fL/fR Füße
 function LY(o){const pv=o.pv||[0,.1,0],up=vn(vs(o.nk,pv)),f=vn([up[1],-up[0],0]),a=(o.rot||0)*Math.PI/180,sd=[f[0]*Math.sin(a),f[1]*Math.sin(a),Math.cos(a)],r={hd:o.hd,nk:o.nk,pv,sL:va(o.nk,sd,.2),sR:va(o.nk,sd,-.2),pL:va(pv,[0,0,.11]),pR:va(pv,[0,0,-.11])};
-  ["L","R"].forEach((s,i)=>{const h=typeof o["h"+s]==="function"?o["h"+s](r["s"+s],f,sd):o["h"+s],e=IK2(r["s"+s],h,.315,.285,o.eH[i]);r["e"+s]=e[0];r["h"+s]=e[1];const k=IK2(r["p"+s],o["f"+s],.47,.46,[0,1,0]);r["k"+s]=k[0];r["f"+s]=k[1]});return r}
+  ["L","R"].forEach((s,i)=>{const h=typeof o["h"+s]==="function"?o["h"+s](r["s"+s],f,sd):o["h"+s],e=IK2(r["s"+s],h,.315,.285,o.eH[i]);r["e"+s]=e[0];r["h"+s]=e[1];const k=IK2(r["p"+s],o["f"+s],.47,.46,o.kH?o.kH[i]:[0,1,0]);r["k"+s]=k[0];r["f"+s]=k[1]});return r}
 // Arme/Beine mit echten Längen an Rumpfpunkte setzen. eH/kH = Richtung, in die Ellbogen/Knie zeigen
 function LM(r,o){["L","R"].forEach((s,i)=>{const z=i?-1:1,e=IK2(r["s"+s],o["h"+s],.315,.285,(o.eH||[[-1,0,0],[-1,0,0]])[i]);r["e"+s]=e[0];r["h"+s]=e[1];const k=IK2(r["p"+s],o["f"+s],.47,.46,(o.kH||[[1,0,0],[1,0,0]])[i]);r["k"+s]=k[0];r["f"+s]=k[1]});return r}
+// WL = Wand (Abstand, halbe Breite); WC = Crunch mit Füßen an der Wand, c 0..1 = hoch
+function WC(c,q){const z=q.lz||0,o=LY(Object.assign({nk:[-.52+.12*c,.15+.27*c,z],hd:[-.68+.17*c,.17+.4*c,z*1.4],eH:[[0,-.3,1],[0,-.3,-1]],fL:[.61,.6,.15],fR:[.61,.6,-.15]},q));o.WL=[.67,.42,0];return o}
 // Bauchlage, Kopf nach +x; sx = Schulterblätter vor/zurück
 function PR(o){const y=.13,sx=.46+(o.sx||0);return LM({pv:V(-.1,.11,0),nk:V(.46,y,0),hd:V(.63,.13,0),sL:V(sx,y,.2),sR:V(sx,y,-.2),pL:V(-.1,.1,.11),pR:V(-.1,.1,-.11)},{hL:o.hL,hR:o.hR,eH:o.eH||[[-.2,1,0],[-.2,1,0]],fL:[-1.02,.06,.12],fR:[-1.02,.06,-.12],kH:[[0,-1,0],[0,-1,0]]})}
 // Stand, Blick nach +x; py/px/pz = Becken, ln = Vorneigung
@@ -92,6 +94,12 @@ const SEQ={
  c4:()=>{const P=z=>LY({nk:[-.45,.33,.13*z],hd:[-.56,.46,.19*z],hL:[z>0?.14:-.04,.13,.3+(z>0?.03:0)],hR:[z<0?.14:-.04,.13,-.3-(z<0?.03:0)],eH:[[0,.2,1],[0,.2,-1]],fL:[.5,.05,.13],fR:[.5,.05,-.13]});return [[P(1),1.2,.85],[P(-1),1.2,.85]]},
  c5:()=>{const P=z=>LY({nk:[-.33,.55,0],hd:[-.37,.7,0],rot:-38*z,hL:[-.04,.33,.27*z+.03],hR:[-.04,.33,.27*z-.03],eH:z>0?[[-1,0,.6],[1,-.2,0]]:[[1,-.2,0],[-1,0,-.6]],fL:[.72,.16,.07],fR:[.72,.16,-.07]});return [[P(1),1.4,.85],[P(-1),1.4,.85]]},
  c6:()=>{const P=d=>LY({nk:[-.5,.29+d,0],hd:[-.63,.38+d,0],hL:[-.86,.77+d,.15],hR:[-.86,.77+d,-.15],eH:[[0,0,1],[0,0,-1]],fL:[.82,.5+d,.07],fR:[.82,.5+d,-.07]});return [[P(0),3,.8],[P(.015),3,.8]]},
+ // Bauchbrenner 3 (Video grecia.gutierrezz): Rückenlage, Füße an der Wand
+ w1:()=>{const L=[.6,1.02],P=(l,r,hl,hr)=>{const o=LY({pv:[0,.36,0],nk:[-.5,.13,0],hd:[-.67,.11,0],hL:[-.02,.03,.36],hR:[-.02,.03,-.36],eH:[[0,0,1],[0,0,-1]],kH:[hl,hr],fL:[l[0],l[1],.1],fR:[r[0],r[1],-.1]});o.WL=[.67,.42,0];return o},K=[.13,1.02],u=[0,1,0],b=[-1,.2,0];return [[P(L,L,u,u),1.2,.8],[P(K,L,b,u),1.4,.85],[P(L,L,u,u),1.2,.8],[P(L,K,u,b),1.4,.85]]},
+ w2:()=>{const P=c=>WC(c,{hL:[.02+.2*c,.52+.1*c,.04],hR:[.02+.2*c,.52+.1*c,-.04]});return [[P(0),1.3,.8],[P(1),1.3,.8]]},
+ w3:()=>{const P=(c,z)=>WC(c,{rot:-26*z*c,hL:[.02+.2*c,.5+.08*c,.12+.2*z*c],hR:[.02+.2*c,.5+.08*c,-.12+.2*z*c]});return [[P(0,1),1.2,.8],[P(1,1),1.3,.8],[P(0,-1),1.2,.8],[P(1,-1),1.3,.8]]},
+ w4:()=>{const P=c=>WC(c*.8,{hL:[-.4+.08*c,.86+.1*c,.03],hR:[-.4+.08*c,.86+.1*c,-.03]});return [[P(0),1.3,.8],[P(1),1.3,.8]]},
+ w5:()=>{const P=z=>WC(.75,{lz:.13*z,hL:z>0?[.24,.3,.33]:[.02,.3,.34],hR:z<0?[.24,.3,-.33]:[.02,.3,-.34]});return [[P(1),1.3,.8],[P(-1),1.3,.8]]},
  // Schulter-Mobilität (Video igor.system): Bauchlage, Stirn auf einem Buch. BK = Buch in der Hand (Drehwinkel)
  s1:()=>{const P=(y,x)=>PR({hL:[x,y,.79],hR:[x,y,-.79]});return [[P(.09,.42),1.5,.8],[P(.34,.5),1.5,.8]]},
  s2:()=>{const B=PR({hL:[.66,.3,.07],hR:[.66,.3,-.07],eH:[[0,.1,1],[0,.1,-1]]}),T=PR({hL:[.44,.3,.77],hR:[.44,.3,-.77]}),R=PR({hL:[.06,.27,.06],hR:[.06,.27,-.06],eH:[[0,.15,1],[0,.15,-1]]});return [[B,1.4,.8],[T,1.4,1],[R,1.4,.8],[T,1.4,1]]},
@@ -149,9 +157,9 @@ function draw(p){const P={};for(const k in p)P[k]=proj(p[k]);
 ["b1","b2","b3","b4","b5","b6","b7","b8"].forEach(id=>CAMS[id]=[.55,.32,70,118,80]);
 ["s1","s2","s3","s4","s5","s6"].forEach(id=>CAMS[id]=[.9,.62,70,118,80]);
 ["k3","k4"].forEach(id=>CAMS[id]=[1.15,.22,70,118,80]);
-["c3","c4","c5","c6","k1","k2","k5","r1","r2","r3","r4","r6","r7","r8","r9","r10","r11","r12","r13"].forEach(id=>CAMS[id]=[.55,.32,70,118,80]);
+["w1","w2","w3","w4","w5","c3","c4","c5","c6","k1","k2","k5","r1","r2","r3","r4","r6","r7","r8","r9","r10","r11","r12","r13"].forEach(id=>CAMS[id]=[.55,.32,70,118,80]);
 ["lk","ld","lw","lx","lf1","lf2","lf3","lr","lc"].forEach(id=>CAMS[id]=[1.05,.3,74,104,74]);
-const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",bc1:"c1",bc2:"c2",bc3:"c3",bc4:"c4",bc5:"c5",bc6:"c6",sm1:"s1",sm2:"s2",sm3:"s3",sm4:"s4",sm5:"s5",sm6:"s6",sk1:"k1",sk2:"k2",sk3:"k3",sk4:"k4",rb1:"r1",rb2:"r2",rb3:"r3",rb4:"r4",rb5:"k5",rb6:"r6",rb7:"r7",rb8:"r8",rb9:"r9",rb10:"r10",rb11:"r11",rb12:"r12",rb13:"r13",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
+const MAP={ubpj:"pj",ubpu:"pu",ubst:"st",ubmc:"mc",ubpl:"pl",ubpw:"pw",lsk:"lk",lsd:"ld",lsw:"lw",lsx:"lx",bb1:"b1",bb2:"b2",bb3:"b3",bb4:"b4",bb5:"b5",bb6:"b6",bb7:"b7",bb8:"b8",bc1:"c1",bc2:"c2",bc3:"c3",bc4:"c4",bc5:"c5",bc6:"c6",bw1:"w1",bw2:"w2",bw3:"w3",bw4:"w4",bw5:"w5",sm1:"s1",sm2:"s2",sm3:"s3",sm4:"s4",sm5:"s5",sm6:"s6",sk1:"k1",sk2:"k2",sk3:"k3",sk4:"k4",rb1:"r1",rb2:"r2",rb3:"r3",rb4:"r4",rb5:"k5",rb6:"r6",rb7:"r7",rb8:"r8",rb9:"r9",rb10:"r10",rb11:"r11",rb12:"r12",rb13:"r13",lsf1:"lf1",lsf2:"lf2",lsf3:"lf3",lsr:"lr",lsc:"lc"};
 window.UBA=MAP;window.ubLen=k=>SEQ[MAP[k]]().reduce((a,x)=>a+x[1],0)*BEAT;
 window.ubFrame=(k,ms)=>{CAM=CAMS[MAP[k]]||null;return draw(poseAt(MAP[k],ms||0))};
 // 17.12.2026: Gelenke für die neue Figur (kbfig.js)

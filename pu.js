@@ -59,18 +59,23 @@ function open(a){const free=a==="frei",k=free?todayK():a,n=free?0:day(k);hist=[]
   const get=()=>free?+((zl().pu||{})[k]||0):cnt(zl(),k);
   const add=v=>{const old=get(),nw=Math.max(0,Math.min(5000,old+v));if(nw===old)return;if(free){const z=zl();z.pu=z.pu||{};if(nw)z.pu[k]=nw;else delete z.pu[k];lsSet("zl",z);save()}else put(k,nw);
     if(n&&old<n&&nw>=n)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}draw()};
+  // Vormachen: Figur läuft dauerhaft oben, Knopf wechselt zur Erklärung (24.12.2026)
+  el.innerHTML='<div style="max-width:420px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>'+(free?"Liegestütze zählen":"Tag "+n+(k<todayK()?" · nachholen "+short(k):""))+'</b><button class="chip" data-x>✕ Schließen</button></div>'
+   +'<video id="puV" src="vid/push.mp4" poster="vid/push.jpg" muted loop autoplay playsinline style="display:block;width:100%;aspect-ratio:720/400;border-radius:14px;background:#111418"></video>'
+   +'<button class="chip" id="puG" style="width:100%;margin:8px 0 0;padding:11px">🎬 So geht\'s richtig</button><div id="puB"></div></div>';
+  {const v=el.querySelector("#puV"),g=el.querySelector("#puG");let on=false;g.onclick=()=>{on=!on;v.loop=!on;v.style.aspectRatio=on?"720/740":"720/400";v.poster=on?"":"vid/push.jpg";v.src=on?"vid/push-richtig.mp4":"vid/push.mp4";g.textContent=on?"↩ Zurück zum Vormachen":"🎬 So geht's richtig";v.play().catch(()=>{})};v.onended=()=>{if(on)g.onclick()}}
+  const bd=el.querySelector("#puB");
   const close=()=>{el.remove();document.body.style.overflow=ov;try{wl&&wl.release()}catch(e){}wl=null;sync();card()};
   function draw(){const c=get(),left=n-c,pct=n?Math.min(100,Math.round(c/n*100)):0;
-    const head=free?"Liegestütze zählen":"Tag "+n+(k<todayK()?" · nachholen "+short(k):"");
-    const top=free?'<div style="font-size:92px;font-weight:800;line-height:1.05;margin-top:18px;color:var(--acc)" id="puLeft">'+c+'</div><div style="font-size:19px;margin-bottom:6px">heute gemacht</div><div class="note" style="margin-bottom:16px">Zählt in deinem normalen Zähler. Die Challenge startet am 1.1.</div>'
-     :'<div style="font-size:92px;font-weight:800;line-height:1.05;margin-top:18px;color:var(--acc)" id="puLeft">'+(left>0?left:"✅")+'</div>'
+    const top=free?'<div style="font-size:72px;font-weight:800;line-height:1.05;margin-top:10px;color:var(--acc)" id="puLeft">'+c+'</div><div style="font-size:19px;margin-bottom:6px">heute gemacht</div><div class="note" style="margin-bottom:16px">Zählt in deinem normalen Zähler. Die Challenge startet am 1.1.</div>'
+     :'<div style="font-size:72px;font-weight:800;line-height:1.05;margin-top:10px;color:var(--acc)" id="puLeft">'+(left>0?left:"✅")+'</div>'
      +'<div style="font-size:19px">'+(left>0?"noch zu machen":"Geschafft!"+(left<0?" Sogar "+(-left)+" extra.":""))+'</div>'
      +'<div class="bar" style="margin:14px 0 6px;height:10px;border-radius:5px;background:#333;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--acc)"></div></div>'
      +'<div class="note" style="margin-bottom:16px">gemacht: <b id="puDone">'+c+'</b> von '+n+'</div>';
-    el.innerHTML='<div style="max-width:420px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+head+'</b><button class="chip" data-x>✕ Schließen</button></div>'+top
+    bd.innerHTML=top
      +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">'+STEPS.map(s=>'<button class="chip" data-p="'+s+'" style="font-size:28px;font-weight:700;padding:22px 0;margin:0">+'+s+'</button>').join("")+'</div>'
      +'<div style="display:flex;gap:10px;margin-top:14px"><button class="chip" data-u style="flex:1;padding:12px;margin:0"'+(hist.length?"":" disabled")+'>↶ Letzte zurück'+(hist.length?" (+"+hist[hist.length-1]+")":"")+'</button><button class="chip" data-m style="flex:1;padding:12px;margin:0">−1</button></div>'
-     +'<p class="note" style="margin-top:14px">Wird sofort gespeichert – du kannst Pause machen, die App schließen und später weitermachen.</p></div>';
+     +'<p class="note" style="margin-top:14px">Wird sofort gespeichert – du kannst Pause machen, die App schließen und später weitermachen.</p>';
     el.querySelector("[data-x]").onclick=close;
     el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{hist.push(+b.dataset.p);add(+b.dataset.p)});
     el.querySelector("[data-u]").onclick=()=>{if(hist.length)add(-hist.pop())};

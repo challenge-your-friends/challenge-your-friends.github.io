@@ -221,6 +221,8 @@ function paint(cv,J,F){const r=cv.getBoundingClientRect(),dpr=Math.min(2,deviceP
      const dotm=(f,u,s,r,col)=>{if(vis(f,u,s)<.12)return;const a=p(at(f,u,s));g.fillStyle=col;g.beginPath();g.arc(a[0],a[1],r*K,0,7);g.fill()},ln=(q,w,col)=>{if(vis(...q[1])<.15)return;g.strokeStyle=col;g.lineWidth=w*K;g.lineCap="round";g.beginPath();q.forEach((x,i)=>{const a=p(at(...x));i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.stroke()};
      [-1,1].forEach(z=>{dotm(.9,.06,.4*z,.0105,"#2b1c14");ln([[.93,.2,.2*z],[.88,.25,.4*z],[.78,.2,.6*z]],.011,HAIR)});
      ln([[.98,.06,0],[1.17,-.14,0],[1.0,-.2,0]],.016,shade(SKIN,.84));ln([[.87,-.46,-.2],[.93,-.48,0],[.87,-.46,.2]],.01,"#9c5a45")}])}
+  // Wand: Fläche hinter der Figur
+  if(J.wl)L.push([-1e3,()=>{g.fillStyle="#3a3630";g.strokeStyle="#6b6355";g.lineWidth=.012*K;g.beginPath();J.wl.forEach((A,i)=>{const a=p(A);i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])});g.closePath();g.fill();g.stroke()}]);
   if(J.lines)J.lines.forEach(([A,B])=>{const a=p(A),b=p(B);L.push([(a[2]+b[2])/2,()=>{g.strokeStyle="#ffb020";g.lineWidth=.022*K;g.lineCap="round";g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}])});
   // Kettlebell
   if(J.kb){const b=add(J.kb,J.kd,.19),a=p(b),sd=nrm(add(J.sd,J.kd,-dot(J.sd,J.kd)));const q=(u,v)=>p(add(add(J.kb,J.kd,u),sd,v)),pts=[q(.13,-.07),q(.02,-.082),q(-.012,-.045),q(-.012,.045),q(.02,.082),q(.13,.07)];

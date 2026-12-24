@@ -161,6 +161,7 @@ const UBC=new Map(),UBCAM=k=>/^ls/.test(k)?[.62,.26]:k==="ubpj"?[1.0,.42]:/^(ub|
 function ubRaw(k,ms){const r=window.ubPose(k,ms),q=shorten(r.p),s=.95,S=v=>v?[v[0]*s,v[1]*s,v[2]*s]:null;
   const J=build({nk:S(q.nk),pv:S(q.pv),hd:S(q.hd),sd:sub(S(q.sL),S(q.sR)),arms:[[S(q.sL),S(q.eL),S(q.hL)],[S(q.sR),S(q.eR),S(q.hR)]],legs:[[S(q.pL),S(q.kL),S(q.fL)],[S(q.pR),S(q.kR),S(q.fR)]]});
   [0,1].forEach(i=>{if(J["h"+i][1]<.07){const d=[J.fw[0],0,J.fw[2]];if(len(d)>.2)J["hv"+i]=nrm(d)}});
+  if(q.WL)J.wl=[[0,-1],[1.25,-1],[1.25,1],[0,1]].map(([y,z])=>S([q.WL[0],y,q.WL[1]*z]));
   if(q.LN){J.lines=[];for(let i=0;i<q.LN.length;i+=6)J.lines.push([S(q.LN.slice(i,i+3)),S(q.LN.slice(i+3,i+6))])}
   // Buch in jeder Hand, dreht um die Armachse
   if(q.BK){J.lines=[];[0,1].forEach(i=>{const a=nrm(sub(J["h"+i],J["e"+i])),b=nrm(crs([0,1,0],a)),n=crs(a,b),t=q.BK[0]*(i?-1:1),w=add(b.map(v=>v*Math.cos(t)),n,Math.sin(t)),c=add(J["h"+i],a,.07),P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(add(c,w,x*.13),a,y*.09));P.forEach((p,j)=>J.lines.push([p,P[(j+1)%4]]));for(let m=-.8;m<=.8;m+=.2)J.lines.push([add(add(c,w,m*.13),a,-.09),add(add(c,w,m*.13),a,.09)])})}
