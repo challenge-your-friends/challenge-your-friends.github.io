@@ -52,8 +52,11 @@ const path=(K,e)=>{const x=Math.max(0,Math.min(.9999,e))*(K.length-1),i=Math.flo
 const grip=(p,w=.065)=>[[p[0],p[1],p[2]-w],[p[0],p[1],p[2]+w]];
 const FS=[[0,.06,-.2],[0,.06,.2]];
 // Halo: a = Winkel um den Kopf (0 = vorne), fr = Haltepunkt vorne, dn = Kugel vorne unten (sonst oben)
-const halo=(a,fr,dn)=>{const c=Math.cos(a),s=Math.sin(a),k=Math.max(0,c),b=Math.max(0,-c),p=[fr[0]*k-.21*b+.03*(1-k-b),fr[1]*k*k+.24*(1-k)-.1*b,.3*s];
-  return {h:[[p[0]-.05*s,p[1],p[2]-.065*c],[p[0]+.05*s,p[1],p[2]+.065*c]],kb:p,kd:dn?[-.3*b,-c*c*.95+s*s*.6,s]:[.1*k-.45*b,c>0?c:c*1.1,s*1.05],el:[[.35,-.7*k+.8*(1-k),.8]]}};
+const halo=(a,fr,dn)=>{const c=Math.cos(a),s=Math.sin(a),k=Math.max(0,c),b=Math.max(0,-c),K=k*k*(3-2*k),B=b*b*(3-2*b),M=1-K-B,m=b*(1-b)*4;      // m = Übergang Seite -> Nacken: Arm geht über den Kopf
+  const p=[fr[0]*K+(fr[0]>.2?.13:.1)*M-.215*B-.05*m*(1-B),fr[1]*K+.25*M+.13*B+.1*m,.235*s],d=nrm([-.35*s,-(.45+.5*m)*s,.8]),g=.055,ph=(1-c)/2*2.6;
+  const kd=dn?nrm([.1*K-.3*M-.45*B,-1*K-.62*M-.9*B,.62*s]):nrm([-Math.sin(ph)*.8,Math.cos(ph),.5*s]);
+  const E=z=>{const x=Math.max(0,-s*z),o=Math.max(0,s*z);return [.35*K+(1-.7*b)*x+.05*o+.45*B,-.7*K+(.55+.6*b)*x-.15*o+.85*B,.8*K+.25*x+1*o+.6*B]};      // x = Arm muss rüber, o = Arm auf der Seite der Kugel
+  return {h:[add(p,d,-g),add(p,d,g)],kb:p,kd,el:[E(-1),E(1)]}};
 const CH=[.25,-.12,0],stand=(q,o)=>P([0,.905],0,q.h,q.kb,q.kd,Object.assign({loc:true,f:FS,el:q.el,kh:[1,.1,.35]},o));
 const loc=(p,d,el,w)=>({h:grip(p,w),kb:p,kd:d,el:[el]});
 const sqt=(q)=>P([-.23,.46],.42,q.h,q.kb,q.kd,{loc:true,f:FS,el:q.el,kh:[1,.1,.5]});
@@ -106,9 +109,9 @@ const E4=[
  {id:"cp",n:"Curl und Drücken",s:2.8,r:[10,6],cue:"Zur Brust curlen, gerade nach vorne wegdrücken, Rumpf fest",go:"Kettlebell an den Hörnern. Zur Brust curlen, nach vorne drücken.",cam:[.85,.12],f:CP},
  {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte explosiv strecken, Po fest, maximal Schulterhöhe",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))}];
 // Renegade Row (Plank-Rudern): Liegestütz-Position, eine Hand am Boden, andere rudert die Kettlebell zur Hüfte
-const RR=u=>{const x=u%1,half=x>=.5,e=S(half?(x-.5)*2:x*2),z=half?-1:1,b=PU(.12),kb=[mix(.02,-.2,e),mix(.295,.66,e),.11*z],fl=[.02,.03,-.13*z];
-  return Object.assign({},b,{h:half?[[kb[0],kb[1]+.005,kb[2]],fl]:[fl,[kb[0],kb[1]+.005,kb[2]]],kb:[kb[0],kb[1],kb[2]],kd:[0,-1,0],el:[[-.5,.6,z*.6]]})};
-const RRX={id:"rr",n:"Renegade Row",s:3.6,r:[8,6],half:true,cue:"Liegestütz-Position, Hüfte ruhig, Ellbogen eng am Körper nach hinten",go:"In die Liegestütz-Position. Eine Hand am Boden, mit der anderen die Kettlebell zur Hüfte ziehen.",cam:[.6,.3],f:RR};
+const RR=(u,n)=>{const z=u<(n||12)/2?-1:1,x=u%1,e=x<.12||x>.88?0:S((x-.12)/.76),b=PU(.57),X=.1,kb=[mix(X,-.27,Math.pow(e,.6)),mix(.24,.52,Math.pow(e,1.15)),mix(.2,.225,Math.min(1,e*2))*z],fl=[X,.03,-.21*z];
+  return Object.assign({},b,{f:[[-1.23,.1,-.2],[-1.23,.1,.2]],tw:(.18+.12*e)*z,h:z>0?[fl,kb]:[kb,fl],kb,kd:[0,-1,0],el:z>0?[[-.35,.1,.5],[-.6,1,.12]]:[[-.6,1,.12],[-.35,.1,.5]]})};
+const RRX={id:"rr",n:"Renegade Row",s:2.4,r:[12,8],half:true,cue:"Füße breit, Hüfte ruhig, Ellbogen eng am Körper nach hinten oben",go:"In die Liegestütz-Position. Eine Hand am Boden, mit der anderen die Kettlebell zur Hüfte ziehen. Nach der Hälfte Seite wechseln.",cam:[.6,.3],f:RR};
 // Basics: einfache Einzelübungen für Woche 1
 const GOBX=E4[2];E2.splice(2,0,RRX);E4[2]=E1[6];
 const E5=[E4[5],GOBX,E1[0],E1[5],E1[4],E1[6]];
@@ -140,12 +143,14 @@ const E6=[
  {id:"ku",n:"Uppercut im Knien",s:1.9,r:[20,12],half:1,cue:"Von der Hüfte schräg nach oben, Rumpf bleibt stabil",go:"Hinknien. Kettlebell von der Hüfte schräg nach oben ziehen. Nach der Hälfte Seite wechseln.",cam:[.85,.14],f:KU}];
 // ---------- Atlas (Reel Andrew Papakle, 20.12.2026): 9 Übungen je 5 ----------
 const asT=P([.02,.9],-.04,two(.08,1.93,.05),[.08,1.93,0],[-.15,1,0],{el:[[.6,0,.8]]});
+const ASW=u=>{const e=S(u),m=ez(e/.55),ln=mix(1.05,-.03,m),pv=[mix(-.3,.02,m),mix(.77,.905,m)],y=mix(-38,173,e)*Math.PI/180,nk=[pv[0]+TO*Math.sin(ln),pv[1]+TO*Math.cos(ln)],L=.545,d=[Math.sin(y),-Math.cos(y)],p=[nk[0]+d[0]*L,nk[1]+d[1]*L,0],y2=y-.35*Math.sin(Math.PI*e);
+  return P(pv,ln,two(p[0],p[1],.045),p,[Math.sin(y2),-Math.cos(y2),0],{el:[[-.05,-.2,1]],kh:[1,.1,mix(.8,.45,m)]})};
 const pLow=stand(loc([.22,-.5,0],[.35,-1,0],[-.4,0,1])),pFr=stand(loc([.44,-.08,0],[1,.25,0],[-.1,-.6,.9])),pM=stand(loc([.26,.4,0],[.5,1,0],[.5,0,.9])),pT=stand(loc([.02,.46,0],[-.6,.8,0],[.6,.4,.8])),pB=stand(loc([-.17,.27,0],[-.55,-1,0],[.7,.9,.5]));
 const E7=[
  {id:"row",n:"Rudern",s:2.2,r:[5,4],cue:"Rücken gerade, Griff zum Bauch ziehen",go:"Breiter Stand, vorbeugen, zum Bauch ziehen.",cam:[.75,.16],f:u=>row(S(u))},
  {id:"clean",n:"Clean",s:2.6,r:[5,4],cue:"Schwung aus der Hüfte, nah am Körper hoch",go:"Vom Boden vor die Brust. Schwung aus der Hüfte.",cam:[.85,.14],f:u=>mix3(clA,clM,clB,S(u))},
  {id:"swing",n:"Swing",s:1.9,r:[5,4],cue:"Hüfte nach vorne schnappen, Arme bleiben locker",go:"Hüfte nach hinten und nach vorne schnappen. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))},
- {id:"aswing",n:"American Swing",s:2.3,r:[5,4],cue:"Wie der Swing, aber bis über den Kopf. Oben kontrolliert abbremsen",go:"Jetzt bis ganz über den Kopf schwingen. Oben abbremsen.",cam:[.4,.1],f:u=>mix3(swA,swM,asT,S(u))},
+ {id:"aswing",n:"American Swing",s:2.3,r:[5,4],cue:"Wie der Swing, aber bis über den Kopf. Oben kontrolliert abbremsen",go:"Jetzt bis ganz über den Kopf schwingen. Oben abbremsen.",cam:[.4,.1],f:ASW},
  {id:"gob",n:"Goblet Squat",s:2.4,r:[5,4],cue:"Kettlebell an der Brust, tief und kontrolliert, Rumpf stabil",go:"Kettlebell vor die Brust. Tiefe Kniebeugen.",cam:[.8,.12],f:GOB},
  {id:"curl",n:"Bizeps-Curl",s:2.2,r:[5,4],cue:"Ellbogen am Körper, nur die Unterarme bewegen",go:"Arme lang. Kettlebell zur Brust curlen, Ellbogen bleiben am Körper.",cam:[.85,.12],f:u=>mix(stand(loc([.2,-.5,0],[.2,-1,0],[-.4,0,1])),stand(loc([.25,-.06,0],[0,-1,0],[-.1,-1,.7],.085)),S(u))},
  {id:"tri",n:"Trizeps-Strecken",s:2.4,r:[5,4],cue:"Ellbogen zeigen nach vorne oben, nur die Unterarme strecken",go:"Kettlebell hinter den Kopf. Arme nach oben strecken, Ellbogen bleiben eng.",cam:[.85,.1],f:u=>mix(pB,pT,S(u))},
@@ -154,11 +159,12 @@ const E7=[
 // ---------- Tabata (Reel thecrazytrainer, 24.12.2026): 20 s Arbeit, 10 s Pause, 6 Übungen, 6 Runden ----------
 // Gladiator Deadlift: einarmig neben dem Fuß abstellen, andere Hand greift quer rüber und hebt auf ihre Seite
 const GL=u=>{const z=Math.floor(u)%2?1:-1,x=u%1,FN=[[0,.06,-.17],[0,.06,.17]],w=(z,p,fr)=>z<0?[p,fr]:[fr,p];
-  const Q=(pv,ln,tw,s,p,fr,eh)=>P(pv,ln,w(s,p,fr),p,[0,-1,0],{f:FN,tw,el:s<0?[[-.6,.1,.4],eh||[-.5,.2,.5]]:[eh||[-.5,.2,.5],[-.6,.1,.4]],kh:[1,.1,.25]});
-  const top=s=>Q([0,.92],.03,0,s,[.08,.86,.33*s],[.02,.9,-.42*s]),pb=[.28,.238,.33*z];
-  const dn=Q([-.13,.77],.62,0,z,[.2,.64,.35*z],[-.02,1,-.62*z]),bA=Q([-.22,.525,.07*z],1.12,.02*z,z,pb,[.02,.95,-.72*z]);                     // Kugel steht neben dem Fuß
-  const bM=Object.assign(Q([-.22,.54,.065*z],1.12,.55*z,-z,[.36,.4,.02*z],[.12,.72,.5*z]),{kb:pb}),bB=Q([-.22,.55,.06*z],1.12,1.02*z,-z,pb,[-.12,1.12,.62*z],[-.3,.6,.6]);
-  const cr=Q([-.16,.74],.72,.35*z,-z,[.4,.53,.02*z],[-.12,1.12,.62*z],[-.3,.6,.6]),c2=Q([-.05,.88],.25,.05*z,-z,[.28,.8,-.24*z],[-.04,1.05,.6*z]);
+  const Q=(pv,ln,tw,s,p,fd)=>{const nk=[pv[0]+TO*Math.sin(ln),pv[1]+TO*Math.cos(ln),pv[2]||0],f0=[Math.cos(ln),-Math.sin(ln),0],sd=add([0,0,Math.cos(tw)],f0,-Math.sin(tw)),fr=add(add(nk,sd,-s*SW),nrm(fd),.555);   // freie Hand: Arm fast gestreckt in Richtung fd
+    return P(pv,ln,w(s,p,fr),p,[0,-1,0],{f:FN,tw,el:s<0?[[-.7,.1,.25],[-.8,-.2,.1]]:[[-.8,-.2,.1],[-.7,.1,.25]],kh:[1,.1,.25]})};
+  const top=s=>Q([0,.92],.03,0,s,[.05,.852,.29*s],[.02,-1,-.24*s]),pb=[.28,.238,.3*z];
+  const dn=Q([-.13,.77],.62,0,z,[.2,.62,.36*z],[-.12,-.75,-.75*z]),bA=Q([-.22,.525,.07*z],1.12,.02*z,z,pb,[-.3,-.1,-1*z]);                    // Kugel steht neben dem Fuß
+  const bM=Object.assign(Q([-.22,.54,.065*z],1.12,.55*z,-z,[.36,.42,0],[-.1,-.55,.75*z]),{kb:pb}),bB=Q([-.22,.55,.11*z],1.14,1.12*z,-z,pb,[-.45,.3,.85*z]);
+  const cr=Q([-.16,.74],.72,.35*z,-z,[.4,.5,.02*z],[-.3,-.1,1*z]),c2=Q([-.05,.88],.25,.05*z,-z,[.27,.8,-.25*z],[-.1,-.7,.7*z]);
   if(x<.31)return path([top(z),dn,bA],ez(x/.31));if(x<.35)return bA;if(x<.58)return path([bA,bM,bB],ez((x-.35)/.23));if(x<.62)return bB;return path([bB,cr,c2,top(-z)],ez((x-.62)/.38))};
 const SH2=u=>{const x=u%1,d=Math.floor(u)%2?-1:1,c=loc(CH,[.1,1,0],[-.1,-1,.6]),st=stand(c),sq=sqt(c);if(x<.5)return stand(halo(ez(x/.5)*2*Math.PI*d,CH));return mix(st,sq,x<.76?ez((x-.5)/.26):1-ez((x-.76)/.24))};
 // Ballistic Row: vorgebeugt, eine Hand zieht, oben in der Luft umgreifen, andere Hand lässt ab
