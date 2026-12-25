@@ -9,7 +9,7 @@ let base=null;KBF.W.forEach(w=>w.ex.forEach(e=>{if(e.id==="push"&&!base)base=e})
 const key=E=>E.id==="push"&&base&&E.n!==base.n?"kpush":E.id;
 function get(cv,k){let s=S.get(cv);if(!s){s={v:{},cur:null,wk:null};S.set(cv,s)}
   if(s.wk!==KBF.cur){s.wk=KBF.cur;const keep=new Set(KBF.EX.map(e=>e.id).concat("kpush"));for(const q in s.v)if(!keep.has(q)){s.v[q].removeAttribute("src");s.v[q].load();s.v[q].remove();delete s.v[q]}}
-  const mk=(q,pre)=>{if(s.v[q]||bad[q])return;const v=document.createElement("video");v.className="kbv";v.muted=v.playsInline=v.loop=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";v.poster="vid/kb_"+q+".jpg?v=2";v.src="vid/kb_"+q+".mp4?v=2";v.hidden=true;v.setAttribute("aria-label",cv.getAttribute("aria-label")||"");
+  const mk=(q,pre)=>{if(s.v[q]||bad[q])return;const v=document.createElement("video");v.className="kbv";v.muted=v.playsInline=v.loop=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.preload="auto";v.poster="vid/kb_"+q+".jpg?v=3";v.src="vid/kb_"+q+".mp4?v=3";v.hidden=true;v.setAttribute("aria-label",cv.getAttribute("aria-label")||"");
     v.onerror=()=>{if(!v.getAttribute("src"))return;bad[q]=1;v.remove();delete s.v[q];if(s.cur===q){s.cur=null;cv.hidden=false}};s.v[q]=v;cv.after(v)};
   mk(k);if(cv.id==="c1"){const i=KBF.EX.findIndex(e=>e.id===(k==="kpush"?"push":k)),n=KBF.EX[(i+1)%KBF.EX.length];if(n&&s.v[k]&&s.v[k].readyState>=3)mk(n.id==="push"&&k==="kpush"?"kpush":n.id)}
   return s}

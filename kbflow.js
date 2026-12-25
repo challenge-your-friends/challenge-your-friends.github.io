@@ -96,16 +96,17 @@ const FW=[[0,.06,-.34],[0,.06,.34]],CQ=loc(CH,[.1,1,0],[-.1,-1,.6]);
 const THR=u=>{const x=u%1,st=stand(CQ),sq=sqt(CQ),md=stand(loc([.23,.2,0],[.1,1,0],[.4,-.4,.9])),top=stand(loc([.06,.51,0],[.12,1,0],[.6,0,.8]));
   if(x<.4)return mix(st,sq,ez(x/.4));if(x<.72)return path([sq,st,md,top],ez((x-.4)/.32));return path([top,md,st],ez((x-.72)/.28))};
 const GOB=u=>mix(stand(CQ),sqt(CQ),S(u));
-const GD=u=>{const x=u%1,bot=P([-.12,.5],.32,grip([.3,-.55,0],.05),[.3,-.55,0],[0,-1,0],{loc:true,f:FW,el:[[-.3,0,1]],kh:[1,.1,.2]}),
-    md=stand(loc([.4,.12,0],[.3,1,0],[-.1,-.6,.9],.05),{f:FW}),top=stand(loc([-.02,.5,0],[-.6,.8,0],[.6,.4,.8],.05),{f:FW});
-  if(x<.55)return path([bot,md,top],ez(x/.55));return path([top,md,bot],ez((x-.55)/.45))};
+const FG=[[0,.06,-.43],[0,.06,.43]],bsp=(K,e)=>{const n=K.length-2,x=Math.max(0,Math.min(.99999,e))*n,i=Math.floor(x),t=x-i,a=i?mix(K[i],K[i+1],.5):K[0],b=i<n-1?mix(K[i+1],K[i+2],.5):K[n+1];return mix(mix(a,K[i+1],t),mix(K[i+1],b,t),t)};      // weiche Kurve durch Haltungen
+const GDK=(()=>{const q=(pv,ln,p,d,e)=>P(pv,ln,grip([p[0],p[1],0],.05),[p[0],p[1],0],[d[0],d[1],0],{loc:true,f:FG,el:[e],kh:[.75,.1,.75]});      // Sumo-Kniebeuge + Pullover: Kugel endet HINTER dem Kopf
+  return [q([-.14,.43],.44,[.22,-.575],[.38,-.92],[-.3,-.2,1]),q([-.13,.52],.4,[.28,-.52],[.45,-.9],[-.3,-.2,1]),q([-.06,.74],.2,[.42,-.3],[.8,-.6],[-.2,-.5,.9]),q([0,.845],.02,[.4,.08],[.7,.7],[0,-.8,.8]),q([.01,.845],0,[.22,.37],[.2,1],[.5,.1,.9]),q([.01,.845],0,[.0,.45],[-.6,.75],[.7,.5,.8]),q([.01,.845],0,[-.15,.35],[-1,-.25],[.7,.8,.7]),q([.01,.845],0,[-.18,.25],[-.5,-.87],[.7,.9,.6])]})();
+const GD=u=>{const x=u%1;return bsp(GDK,x<.06?0:x<.5?ez((x-.06)/.44):x<.6?1:ez((1-x)/.4))};
 const CP=u=>{const x=u%1,lo=stand(loc([.2,-.5,0],[.2,-1,0],[-.4,0,1])),ch=stand(loc([.25,-.06,0],[0,-1,0],[-.1,-1,.7],.085)),fw=stand(loc([.62,-.04,0],[0,-1,0],[-.3,-.3,1],.085));
   if(x<.3)return mix(lo,ch,ez(x/.3));if(x<.55)return mix(ch,fw,ez((x-.3)/.25));if(x<.78)return mix(fw,ch,ez((x-.55)/.23));return mix(ch,lo,ez((x-.78)/.22))};
 const E4=[
  {id:"row",n:"Rudern vorgebeugt",s:2.2,r:[10,6],cue:"Rumpf fest, Kettlebell zu den unteren Rippen ziehen",go:"Vorbeugen, Rücken gerade. Kettlebell zu den Rippen ziehen.",cam:[.75,.16],f:u=>row(S(u))},
  {id:"thr",n:"Thruster",s:2.8,r:[10,6],cue:"Tief in die Hocke, explosiv hoch und über den Kopf drücken",go:"Kettlebell vor die Brust. Tief runter, aus den Beinen hochdrücken.",cam:[.8,.12],f:THR},
  {id:"gob",n:"Goblet Squat",s:2.4,r:[10,6],cue:"Kettlebell an der Brust, tief und kontrolliert, Rumpf stabil",go:"Kettlebell an der Brust lassen. Tiefe Kniebeugen.",cam:[.8,.12],f:GOB},
- {id:"gd",n:"Gravedigger",s:2.8,r:[10,6],cue:"Breiter Stand, tief runter, mit Schwung über den Kopf. Kein Hohlkreuz",go:"Füße breit, Zehen leicht raus. Zwischen den Beinen runter, mit Schwung über den Kopf.",cam:[.8,.14],f:GD},
+ {id:"gd",n:"Gravedigger",s:3.2,r:[10,6],cue:"Sumo-Kniebeuge plus Pullover: tief runter, dann hoch und die Kugel hinter den Kopf. Kein Hohlkreuz",go:"Füße sehr breit, Zehen raus. Tief runter, Kugel zwischen die Füße. Dann hoch und hinter den Kopf.",cam:[.7,.12],f:GD},
  {id:"cp",n:"Curl und Drücken",s:2.8,r:[10,6],cue:"Zur Brust curlen, gerade nach vorne wegdrücken, Rumpf fest",go:"Kettlebell an den Hörnern. Zur Brust curlen, nach vorne drücken.",cam:[.85,.12],f:CP},
  {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte explosiv strecken, Po fest, maximal Schulterhöhe",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))}];
 // Renegade Row (Plank-Rudern): Liegestütz-Position, eine Hand am Boden, andere rudert die Kettlebell zur Hüfte
