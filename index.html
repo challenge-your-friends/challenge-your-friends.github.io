@@ -325,6 +325,7 @@ select.txt{appearance:auto}
 <button class="wbtn" id="mBB"><b>🧨 Bauchbrenner</b><span data-xw="bb8">8 Übungen im Sitzen</span></button>
 <button class="wbtn" id="mB2"><b>🧨 Bauchbrenner 2</b><span data-xw="bb6">6 Übungen · 20 s an, 10 s Pause</span></button>
 <button class="wbtn" id="mB3"><b>🧨 Bauchbrenner 3</b><span data-xw="bw5">5 Übungen · Füße an der Wand</span></button>
+<button class="wbtn" id="mBk"><b>🔥 Bauchbrenner komplett</b><span data-xw="bk3">Teil 1, 2 und 3 am Stück</span></button>
 <button class="wbtn" id="mRf"><b>🦸 Rückenfit</b><span data-xw="rf7">7 Übungen · 2 Runden</span></button>
 <button class="wbtn" id="mLd"><b>🦵 Leg Day</b><span data-xw="ld6">6 Übungen · 2 Runden</span></button>
 <button class="wbtn" id="mOk"><b>💪 Oberkörper ohne Geräte</b><span data-xw="ok3">3 Übungen · 3 Runden</span></button>
@@ -1536,11 +1537,11 @@ $("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreC
 $("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
 $("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mBB").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb8");if(w)xwStart(w,0)};$("mB2").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb6");if(w)xwStart(w,0)};$("mB3").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bw5");if(w)xwStart(w,0)};
 $("mOk").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ok3");if(w)xwStart(w,0)};
-[["mRf","rf7"],["mLd","ld6"]].forEach(([b,i])=>{$(b).onclick=()=>{moreClose();const w=XW.find(x=>x.id===i);if(w)xwStart(w,0)}});
+[["mRf","rf7"],["mLd","ld6"],["mBk","bk3"]].forEach(([b,i])=>{$(b).onclick=()=>{moreClose();const w=XW.find(x=>x.id===i);if(w)xwStart(w,0)}});
 $("mSm").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="sm6");if(w)xwStart(w,0)};
 // 25.12.2026 (Max): Plan Januar – je Tag Klassik oder Kettlebell, dazu ein Fokus-Workout pro Woche (freiwillig, ohne Punkte)
 $("mJan").onclick=()=>{const b=$("mJanW"),on=b.style.display==="none";b.style.display=on?"block":"none";if(!on||b.dataset.ok)return;b.dataset.ok=1;
-  const KB=[["Start 1",8],["Start 2",9],["Start 3",10],["Start 4",11],["Start 5",12],["Start 6",13],["Basics",4],["Ganzkörper",0],["Bauch",2],["Power-Mix",3],["Atlas",6],["Dreh-Mix",5]],FO=["rf7","bb8","ld6","ub3"],W=i=>XW.find(x=>x.id===i),
+  const KB=[["Start 1",8],["Start 2",9],["Start 3",10],["Start 4",11],["Start 5",12],["Start 6",13],["Basics",4],["Ganzkörper",0],["Bauch",2],["Power-Mix",3],["Atlas",6],["Dreh-Mix",5]],FO=["rf7","bk3","ld6","ub3"],W=i=>XW.find(x=>x.id===i),
     c=(a,t,s)=>'<button class="chip" style="margin:0;padding:10px 6px;font-size:15px;width:100%" '+a+'><b>'+t+'</b><br><span class="note">'+s+'</span></button>',mi=w=>Math.round(xwSec(w)/60)+" Min";
   b.innerHTML='<p class="note" style="margin:0 0 8px">Mo, Mi, Fr: such dir Klassik oder Kettlebell aus. Schon jetzt zum Ausprobieren, ohne Punkte.</p>'+[0,1,2,3].map(w=>'<p style="margin:14px 0 6px"><b>Woche '+(w+1)+'</b></p>'+[0,1,2].map(d=>'<div style="display:grid;grid-template-columns:62px 1fr 1fr;gap:8px;align-items:center;margin:0 0 8px"><span class="note">'+["Mo","Mi","Fr"][d]+" "+(4+w*7+d*2)+'.1.</span>'+c('data-x="kj'+(w+1)+"abc"[d]+'"',"Klassik "+"ABC"[d],mi(W("kj"+(w+1)+"abc"[d])))+c('data-kb="'+KB[w*3+d][1]+'"',KB[w*3+d][0],"Kettlebell · 20 Min")+'</div>').join("")+'<div style="display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center"><span class="note">Fokus</span>'+c('data-x="'+FO[w]+'"',W(FO[w]).n,mi(W(FO[w]))+" · Tag frei wählbar")+'</div>').join("");
   b.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{moreClose();xwStart(W(x.dataset.x),0)});b.querySelectorAll("[data-kb]").forEach(x=>x.onclick=()=>{moreClose();kbAuf(+x.dataset.kb)})};
@@ -1706,7 +1707,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=29"></script>
+<script src="rek.js?v=30"></script>
 <script src="ub3d.js?v=14"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
