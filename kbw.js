@@ -8,7 +8,8 @@ function auf(w){if(el||running)return;el=document.createElement("div");el.id="kb
 window.kbAuf=auf;
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="kb-zu")zu()});
 function knopf(){let b=$("bKb");if(!darf()){if(b)b.remove();return}if(b)return;
-  b=document.createElement("button");b.id="bKb";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🏋️ Kettlebell-Workouts</b><span>🧪 Beta zum Ausprobieren · ohne Punkte · Feedback erwünscht</span>';b.onclick=()=>auf();$("bNach").after(b)}
+  b=document.createElement("button");b.id="bKb";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🏋️ Kettlebell-Workouts</b><span>🧪 Beta zum Ausprobieren · ohne Punkte · Feedback erwünscht</span>';b.onclick=()=>auf();$("bNach").after(b);
+  if(!$("bJan")){const j=document.createElement("button");j.id="bJan";j.className="wbtn today ch";j.style.cssText="padding:14px 18px";j.innerHTML='<b style="font-size:18px">📅 Plan Januar</b><span>Klassik oder Kettlebell · ab 4.1. · schon ausprobieren</span>';j.onclick=()=>{if(running)return;moreOpen();if($("mJanW").style.display==="none")$("mJan").click();$("mJan").scrollIntoView()};b.after(j)}}
 {const _r=renderMenu;renderMenu=function(){_r.apply(this,arguments);try{knopf()}catch(e){console.error(e)}}}
 {const _b=backStep;backStep=function(){if(el){let ok=false;try{ok=el.firstChild.contentWindow.kbBack()}catch(e){}if(!ok)zu();return true}return _b()}}
 try{knopf()}catch(e){}
