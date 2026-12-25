@@ -4,7 +4,7 @@ const WER=["machermax"],darf=()=>!!(state&&state.name);
 let el=null;
 function zu(){if(el){el.remove();el=null;document.body.style.overflow=""}}
 function auf(w){if(el||running)return;el=document.createElement("div");el.id="kbW";el.style.cssText="position:fixed;inset:0;z-index:60;background:#111418";
-  el.innerHTML='<iframe src="kb.html?v=17'+(typeof w==="number"?"&w="+w:"")+'" title="Kettlebell-Workouts" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
+  el.innerHTML='<iframe src="kb.html?v=18'+(typeof w==="number"?"&w="+w:"")+'" title="Kettlebell-Workouts" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
 window.kbAuf=auf;
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="kb-zu")zu()});
 function knopf(){let b=$("bKb");if(!darf()){if(b)b.remove();return}if(b)return;

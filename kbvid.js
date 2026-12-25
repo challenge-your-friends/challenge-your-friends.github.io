@@ -14,7 +14,7 @@ function get(cv,k){let s=S.get(cv);if(!s){s={v:{},cur:null,wk:null};S.set(cv,s)}
   mk(k);if(cv.id==="c1"){const i=KBF.EX.findIndex(e=>e.id===(k==="kpush"?"push":k)),n=KBF.EX[(i+1)%KBF.EX.length];if(n&&s.v[k]&&s.v[k].readyState>=3)mk(n.id==="push"&&k==="kpush"?"kpush":n.id)}
   return s}
 let last=null;const stop=cv=>{const s=S.get(cv);if(s)for(const q in s.v)s.v[q].pause()};
-KBF.draw=function(cv,E,u,n){const k=key(E);if(last!==cv){if(last)stop(last);last=cv}if(bad[k])return oD.apply(this,arguments);
+KBF.draw=function(cv,E,u,n){const k=key(E),mu=document.getElementById("musk");if(mu&&mu.dataset.k!==k&&window.MUSK){mu.dataset.k=k;mu.innerHTML=MUSK(k,1)}if(last!==cv){if(last)stop(last);last=cv}if(bad[k])return oD.apply(this,arguments);
   const s=get(cv,k),v=s.v[k];if(!v)return oD.apply(this,arguments);
   if(s.cur!==k){if(s.cur&&s.v[s.cur]){s.v[s.cur].pause();s.v[s.cur].hidden=true}s.cur=k;v.hidden=false;cv.hidden=true;s.u=u;s.t=0;s.r=0}
   const c=CYC[k]||1,h=E.half&&u>=n/2;v.classList.toggle("m",!!h);

@@ -198,14 +198,14 @@ const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Ti
  [1,"b",["x_supr","x_brg","trow","sideL","sideR","wy","ubmc"],["sideL","sideR"]],
  [1,"c",["x_jj","sk1","x_dipsr","yhold","bc3","ubpw"],[]],
  [2,"a",["splitL","splitR","lsr","x_calfr","ok2","squat","bb1"],["splitL","splitR"]],
- [2,"b",["birddogL","birddogR","bw1","tpull","bc4","row","ubpj"],["birddogL","birddogR"]],
+ [2,"b",["birddogL","birddogR","bw1","tpull","bc4","row","xra"],["birddogL","birddogR"]],
  [2,"c",["sk3","x_lunge","lsx","sm1","bw2","ubmc"],[]],
- [3,"a",["x_sq","lsf1","x_rdl1L","x_rdl1R","pike","bb2","x_calfr"],["x_rdl1L","x_rdl1R"]],
- [3,"b",["x_superman","bridge1R","bridge1L","curl","bc5","sm2","ubpj"],["bridge1R","bridge1L"]],
+ [3,"a",["xcq","lsf1","x_rdl1L","x_rdl1R","pike","bb2","x_calfr"],["x_rdl1L","x_rdl1R"]],
+ [3,"b",["x_superman","bridge1R","bridge1L","curl","bc5","sm2","xbe"],["bridge1R","bridge1L"]],
  [3,"c",["x_sqj","lsk","trow","bb6","bc1","x_jj"],[]],
- [4,"a",["x_bssL","x_bssR","lsd","bridge","ok1","x_boat","wallsit"],["x_bssL","x_bssR"]],
+ [4,"a",["x_bssL","x_bssR","lsd","bridge","xhu","x_boat","wallsit"],["x_bssL","x_bssR"]],
  [4,"b",["revplank","deadbugL","deadbugR","sm5","row","bw3","ubpw"],["deadbugL","deadbugR"]],
- [4,"c",["x_burpee","x_lunge","lsf3","sm6","bb8","sk3"],[]]].map(([w,k,l,half])=>{const on=w<3?30:40,off=w<3?20:15;return{id:"kj"+w+k,prev:1,cnt:6,n:"Klassik Woche "+w+", "+k.toUpperCase()+": "+{a:"Beine und Drücken",b:"Rücken und Rumpf",c:"Ganzkörper mit Puls"}[k],d:"6 Übungen – je "+on+" s, "+off+" s Pause, 3 Runden",mus:"upper",rounds:3,on,off,pause:60,half,l,tip:"Sauber vor schnell. Liegestütze gehen auch auf den Knien. Für das Rudern und Ziehen brauchst du ein Handtuch."}}),
+ [4,"c",["x_burpee","xsgL","xsgR","lsf3","sm6","bb8","xim"],["xsgL","xsgR"]]].map(([w,k,l,half])=>{const on=w<3?30:40,off=w<3?20:15;return{id:"kj"+w+k,prev:1,cnt:6,n:"Klassik Woche "+w+", "+k.toUpperCase()+": "+{a:"Beine und Drücken",b:"Rücken und Rumpf",c:"Ganzkörper mit Puls"}[k],d:"6 Übungen – je "+on+" s, "+off+" s Pause, 3 Runden",mus:"upper",rounds:3,on,off,pause:60,half,l,tip:"Sauber vor schnell. Liegestütze gehen auch auf den Knien. Zu schwer? In der Erklärung steht immer eine leichtere Variante. Für das Rudern und Ziehen brauchst du ein Handtuch."}}),
  {id:"ls6",n:"Knieliegestütze Spezial",d:"9 Varianten auf den Knien – Fäuste eng, Normal, Fäuste rückwärts, Fäuste breit, Diamant, Breit, mit Rückschieben, 2× Unterarm-Trizeps – je 10 Wdh. (40 s), 5 s Pause, 2 Runden",
   mus:"upper",rounds:2,on:40,off:5,pause:60,reps:10,l:["lsf1","lsk","lsf2","lsf3","lsd","lsw","lsr","lsx","lsc"],tip:"Grundposition: auf den Knien, Füße hinten hoch, Hüfte gebeugt – nur der Oberkörper geht runter. Ziel: je 10 saubere Wiederholungen, schneller geschafft? Kurz halten und durchatmen. Bei den Faust-Übungen auf eine weiche Matte oder ein Handtuch."}];
 [["ubpj","Plank Jacks","pj","Hoher Liegestütz. Beine springen auseinander und wieder zusammen – wie ein Hampelmann im Liegen. Hüfte bleibt ruhig."],
@@ -246,6 +246,14 @@ const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Ti
  ,["bw3", "Schräger Crunch", "plank", "So geht's: Füße an der Wand. Schultern anheben und mit beiden Händen am rechten Knie vorbei greifen, zurück, dann am linken Knie vorbei.", "Schräger Crunch. Beide Hände abwechselnd rechts und links am Knie vorbei."]
  ,["bw4", "Crunch, Hände zur Decke", "plank", "So geht's: Füße an der Wand, Arme gestreckt nach oben, Hände zusammen. Schultern anheben und die Hände gerade Richtung Decke schieben. Langsam zurück.", "Crunch. Hände gerade zur Decke schieben."]
  ,["bw5", "Seitlich greifen", "plank", "So geht's: Füße an der Wand, Schultern bleiben oben. Den Oberkörper zur Seite neigen und mit der Hand außen am Bein entlang nach vorne greifen, dann die andere Seite.", "Seitlich greifen. Schultern oben lassen, abwechselnd rechts und links nach vorne greifen."]
+  // 25.12.2026 (Max): sechs neue Übungen, jeweils mit leichterer Variante im Text
+  ,["xcq","Cossack Squat","sqj","So geht's: Sehr breiter Stand. Auf einem Bein tief in die Hocke, das andere Bein bleibt gestreckt. Dann rüber zur anderen Seite. Leichter: nur halb so tief gehen oder an einer Stuhllehne festhalten.","Cossack Squat. Breiter Stand, tief von Seite zu Seite. Leichter: nur halb so tief."]
+  ,["xsgL","Einbeinige Kniebeuge zum Stuhl – linkes Bein","sqj","So geht's: Vor einen stabilen Stuhl an der Wand stellen, ein Bein nach vorne strecken. Auf dem anderen Bein langsam runter, bis der Po kurz die Sitzfläche berührt, dann wieder hoch. Leichter: das zweite Bein mit der Ferse am Boden mithelfen lassen.","Einbeinige Kniebeuge zum Stuhl, linkes Bein. Langsam runter, kurz antippen, wieder hoch."]
+  ,["xsgR","Einbeinige Kniebeuge zum Stuhl – rechtes Bein","sqj","So geht's: Vor einen stabilen Stuhl an der Wand stellen, ein Bein nach vorne strecken. Auf dem anderen Bein langsam runter, bis der Po kurz die Sitzfläche berührt, dann wieder hoch. Leichter: das zweite Bein mit der Ferse am Boden mithelfen lassen.","Seitenwechsel, rechtes Bein."]
+  ,["xim","Iron Mike","sqj","So geht's: Arme parallel nach oben. Tiefer Ausfallschritt, hochspringen, in der Luft die Beine wechseln und weich im anderen Ausfallschritt landen. Leichter: ohne Sprung, abwechselnd nach hinten steigen.","Iron Mike. Arme hoch, von Ausfallschritt zu Ausfallschritt springen. Leichter: ohne Sprung."]
+  ,["xhu","Hindu-Liegestütz","push","So geht's: Start mit dem Po weit oben. Kopf und Brust knapp über dem Boden nach vorne durchtauchen, dann Brust hoch und Hüfte tief. Zurück in die Startposition. Leichter: nicht so tief tauchen oder die Knie ablegen.","Hindu-Liegestütz. Po hoch, durchtauchen, Brust hoch. Leichter: Knie ablegen."]
+  ,["xbe","Bärengang","mc","So geht's: Auf Hände und Füße, die Knie schweben knapp über dem Boden. Rechte Hand und linker Fuß gehen zusammen, dann andersrum. Vorwärts und rückwärts, wie der Platz reicht. Leichter: auf der Stelle und die Knie zwischendurch kurz ablegen.","Bärengang. Auf Händen und Füßen laufen, Knie knapp über dem Boden."]
+  ,["xra","Raupengang","pw","So geht's: Aus dem Stand die Hände vor die Füße setzen, mit den Händen nach vorne laufen, bis du im Liegestütz bist, und wieder zurück. Dann aufrichten. Leichter: Knie beugen und nicht ganz so weit nach vorne laufen.","Raupengang. Mit den Händen nach vorne in den Stütz laufen und zurück."]
   ,["lsf1","Enge Faust-Liegestütze","puk","So geht's: Auf die Fäuste stützen, eng nebeneinander unter der Brust, die Knöchel zeigen nach vorne. Ellbogen nah am Körper, Brust runter bis kurz über die Fäuste, dann hoch – trifft Unterarme und Trizeps.","Enge Faust-Liegestütze. Fäuste eng, Knöchel nach vorne."],
  ["lsk","Knieliegestütze","puk","So geht's: Hände etwas weiter als schulterbreit, Finger nach vorne und leicht nach außen. Ellbogen gehen schräg zur Seite, Brust bis kurz über den Boden, dann hochdrücken.","Knieliegestütze. Hände etwas weiter als schulterbreit, Brust tief."],
  ["lsf2","Faust-Liegestütze rückwärts","puk","So geht's: Auf die Fäuste, etwas breiter und weiter hinten als normal – etwa neben der Brust. Die Knöchel zeigen nach hinten zu den Knien. Ellbogen gehen beim Runtergehen nach hinten. Nur schmerzfrei – drückt es im Handgelenk, normale Faust (Knöchel nach vorne) nehmen.","Faust-Liegestütze rückwärts. Fäuste breiter und weiter hinten, Knöchel zeigen nach hinten."],
@@ -269,7 +277,7 @@ const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Ti
     if(sides[x.id]){regX("x_"+x.id+"L",x,"linkes Bein",n2+", linkes Bein");regX("x_"+x.id+"R",x,"rechtes Bein","Seitenwechsel, rechtes Bein");SP_ITEMS.push(["x_"+x.id,["x_"+x.id+"L","x_"+x.id+"R"]])}
     else{regX("x_"+x.id,x,"so viele wie möglich",n2);SP_ITEMS.push(["x_"+x.id])}});
   // Upper Body: was es nur dort gibt
-  ["ubpj","ubpw"].forEach(k=>{if(EX[k])SP_ITEMS.push([k])});
+  ["ubpj","ubpw","xcq","xim","xhu","xbe","xra"].forEach(k=>{if(EX[k])SP_ITEMS.push([k])});SP_ITEMS.push(["xsg",["xsgL","xsgR"]]);
   // Dehnen (Hüftbeuger + Brust sind schon drin)
   LIB.filter(x=>x.m==="s"&&!x.ex).forEach(x=>{XK[x.id]=XK[x.id+"L"]=XK[x.id+"R"]=x;SP_ITEMS.push(x.sd?[x.id,[x.id+"L",x.id+"R"]]:[x.id])});
   const d0=spDef;spDef=function(id){const x=XK[spExs(id)[0]];if(x&&x.m==="s")return SP_TIMES.includes(x.sec)?x.sec:30;if(x&&x.m==="r")return 30;return d0(id)};
