@@ -87,7 +87,7 @@ $("nextR").onclick=()=>{rl0=0;st.rests.push((Date.now()-st.r0)/1000);round()};
 function timeUp(){hush();tone(990,.5);setTimeout(()=>tone(1320,.6),250);if(st.mode==="rest")st.rests.push((Date.now()-st.r0)/1000);finish(true)}
 $("quit").onclick=()=>finish();
 // ---------- Ergebnis ----------
-function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.rests.reduce((a,b)=>a+b,0);st.mode="done";show("done");scrollTo(0,0);hush();try{const l=RATE.liste(KBF.EX.map(e=>"Kettlebell "+e.n),true);$("rate").replaceChildren(...(l?[l]:[]))}catch(e){}
+function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.rests.reduce((a,b)=>a+b,0);st.mode="done";show("done");scrollTo(0,0);hush();if(!TB()?(up||r>=ZIEL):r>=GOAL)try{parent!==window&&parent.postMessage("kb-xp",location.origin)}catch(e){}try{const l=RATE.liste(KBF.EX.map(e=>"Kettlebell "+e.n),true);$("rate").replaceChildren(...(l?[l]:[]))}catch(e){}
   $("dh").textContent=r>=GOAL?"Alle "+r+" Runden geschafft":r===1?"1 Runde geschafft":r+" Runden geschafft";$("ds").textContent=r>=GOAL?"Stark durchgezogen.":"Ziel sind "+GOAL+". Beim nächsten Mal geht mehr.";
   $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen</span><b>"+mm(p)+"</b></li><li><span>Gesamt</span><b>"+mm(w+p)+"</b></li>";
   if(TB())$("res").innerHTML="<li><span>Runden</span><b>"+r+" von "+GOAL+"</b></li><li><span>Zeit</span><b>"+mm(w)+"</b></li>";$("bonus").hidden=r<GOAL||!!TB();st.b0=Date.now();
