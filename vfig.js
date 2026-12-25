@@ -17,7 +17,7 @@ const VF={plank:["plank"],wallsit:["wallsit"],squat:["squath"],splitL:["split"],
  shoulderL:["sh"],shoulderR:["sh",1],triL:["tr"],triR:["tr",1],sidesL:["si"],sidesR:["si",1],deep:["de"],
  x_boat:["bo"],x_bsshL:["bh"],x_bsshR:["bh",1],x_superman:["su"],x_bssL:["bs",0,1],x_bssR:["bs",1,1],x_pu:["pu",0,1],x_puk:["pk",0,1],x_sq:["sq",0,1],x_lunge:["k2",0,1],x_situp:["si2",0,1],x_vup:["vu",0,1],
  x_rdl:["rd",0,1],x_rdl1L:["rl",0,1],x_rdl1R:["rl",1,1],x_dipsr:["dipsr",0,1],x_brg:["k5",0,1],x_calfr:["calfr",0,1],x_supr:["sr",0,1],x_jj:["jj",0,1],x_mc:["mc",0,1],x_taps:["st",0,1],x_burpee:["bu",0,1],x_sqj:["sj",0,1],
- xcq:["cq",0,1],xsgL:["sg",0,1],xsgR:["sg",1,1],xim:["im",0,1],xhu:["hu",0,1],xbe:["be",0,1],xra:["ra",0,1],
+ xcq:["cq",0,1],xsgL:["sg",0,1],xsgR:["sg",1,1],xim:["im",0,1],xhu:["hu",0,1],xbe:["be",0,1],xra:["ra",0,1],xtb:["tb",0,1],xrh:["rh"],xbm:["bm",0,1],
  // nur für die Rekord-Liste
  hstand:["hs",0,1],balance:["ba"],dach:["dach",0,1]};
 const DEHN=/^(hip[LR]|chest|lwall|towelp|catcow|child|cobra|(pigeon|quad|calfs|twist|shoulder|tri|sides)[LR]|ham|fly|deep)$/;
