@@ -97,6 +97,7 @@ const THR=u=>{const x=u%1,st=stand(CQ),sq=sqt(CQ),md=stand(loc([.23,.2,0],[.1,1,
   if(x<.4)return mix(st,sq,ez(x/.4));if(x<.72)return path([sq,st,md,top],ez((x-.4)/.32));return path([top,md,st],ez((x-.72)/.28))};
 const GOB=u=>mix(stand(CQ),sqt(CQ),S(u));
 const FG=[[0,.06,-.43],[0,.06,.43]],bsp=(K,e)=>{const n=K.length-2,x=Math.max(0,Math.min(.99999,e))*n,i=Math.floor(x),t=x-i,a=i?mix(K[i],K[i+1],.5):K[0],b=i<n-1?mix(K[i+1],K[i+2],.5):K[n+1];return mix(mix(a,K[i+1],t),mix(K[i+1],b,t),t)};      // weiche Kurve durch Haltungen
+const bspK=(K,e)=>bsp(K,e);
 const GDK=(()=>{const q=(pv,ln,p,d,e)=>P(pv,ln,grip([p[0],p[1],0],.05),[p[0],p[1],0],[d[0],d[1],0],{loc:true,f:FG,el:[e],kh:[.75,.1,.75]});      // Sumo-Kniebeuge + Pullover: Kugel endet HINTER dem Kopf
   return [q([-.14,.43],.44,[.22,-.575],[.38,-.92],[-.3,-.2,1]),q([-.13,.52],.4,[.28,-.52],[.45,-.9],[-.3,-.2,1]),q([-.06,.74],.2,[.42,-.3],[.8,-.6],[-.2,-.5,.9]),q([0,.845],.02,[.4,.08],[.7,.7],[0,-.8,.8]),q([.01,.845],0,[.22,.37],[.2,1],[.5,.1,.9]),q([.01,.845],0,[.0,.45],[-.6,.75],[.7,.5,.8]),q([.01,.845],0,[-.15,.35],[-1,-.25],[.7,.8,.7]),q([.01,.845],0,[-.18,.25],[-.5,-.87],[.7,.9,.6])]})();
 const GD=u=>{const x=u%1;return bsp(GDK,x<.06?0:x<.5?ez((x-.06)/.44):x<.6?1:ez((1-x)/.4))};
@@ -183,7 +184,47 @@ const E8=[
  {id:"wc",n:"Woodchops im Wechsel",s:2.8,r:[8,6],cue:"Von der Hüfte schräg über die andere Schulter, Rumpf dreht mit",go:"Von der Hüfte schräg über die andere Schulter. Seiten im Wechsel.",cam:[1.0,.12],f:WC},
  {id:"swing",n:"Swing",s:1.9,r:[10,8],cue:"Hüfte nach vorne schnappen, Arme bleiben locker",go:"Hüfte nach hinten und explosiv nach vorne. Bis Schulterhöhe.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))},
  {id:"fp",n:"Bodendrücken in der Brücke",s:1.8,r:[11,8],cue:"Po bleibt oben, Kugel fest zwischen den Händen, gerade hochdrücken",go:"Auf den Rücken, Po hoch. Kettlebell über der Brust hochdrücken.",cam:[.5,.2],f:FP}];
-const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1},{id:"w6",n:"Dreh-Mix",t:"Dreh-Mix",d:"viel Rumpf und Rotation",rest:[60,60],ex:E6,amrap:1200,lvl:2},{id:"w7",n:"Atlas",t:"Atlas",d:"9 Übungen, je 5, Griff bleibt dran",rest:[120,150],ex:E7,amrap:1200,lvl:2},{id:"w8",n:"Tabata",t:"Tabata",d:"20 Sekunden Arbeit, 10 Sekunden Pause",rest:[10,10],ex:E8,tab:[20,10,6,4],lvl:3}];
+// ---------- Einarmige Übungen (25.12.2026) ----------
+// pn = Richtung der Handfläche, rk = Kugel liegt am Unterarm (0 hängt), st = Arm gestreckt, hs = Seite der Kugel, fl = freie Hand flach am Boden
+const sideOf=(u,n,d)=>u<(n||d)/2?-1:1,lr=(z,a,b)=>z<0?[a,b]:[b,a],down=[0,-1,0];
+const one=(z,pv,ln,hold,free,o)=>P(pv,ln,lr(z,hold,free),hold,down,Object.assign({hs:z,pn:[0,0,-z],rk:0,st:0,fl:0,f:FS},o,{el:lr(z,o.eh||[-.7,.3,.3],o.ef||[-.5,-.4,.6])}));
+// Einarm-Rudern: Schrittstellung, freie Hand stützt auf dem vorderen Oberschenkel
+const OR=(u,n)=>{const z=sideOf(u,n,12),e=S(u),f=lr(z,[-.42,.06,.17*z],[.24,.06,-.13*z]),q=k=>{const pv=[-.2,.735],ln=.98,b=one(z,pv,ln,mix([.21,.45,.2*z],[-.07,.8,.21*z],k),[.12,.62,-.14*z],{f,tw:-.1*z*k,st:1-k,eh:mix([-.4,.1,.3],[-.75,.75,.15],k),ef:[-.2,-.3,.9],kh:[1,.1,.15]}),J=solve(b),i=z<0?1:0,H=J["p"+i],K=J["k"+i],d=nrm(sub(K,H)),no=nrm([-d[1],d[0],0]);
+    b.h[i]=add(add(H,sub(K,H),.78),no,no[1]>0?.085:-.085);return b};return q(e)};
+// High Pull: aus der Sumo-Hocke bis vor die Brust, Ellbogen führen
+const HP=u=>{const F=[[0,.06,-.34],[0,.06,.34]],q=(pv,ln,p,el)=>P(pv,ln,grip([p[0],p[1],0],.05),[p[0],p[1],0],down,{f:F,el:[el],kh:[.8,.1,.7]});
+  return bspK([q([-.17,.53],.55,[.13,.4],[-.3,.1,1]),q([-.13,.62],.45,[.15,.5],[-.3,.1,1]),q([-.01,.875],.05,[.2,.87],[-.1,.3,1]),q([0,.89],0,[.2,1.24],[.05,.75,1])],S(u))};
+// Einarm-Drücken: Kugel liegt außen am Unterarm, Hand dreht beim Drücken nach vorne
+const OP1=(u,n)=>{const z=sideOf(u,n,12),q=(p,pn,eh)=>one(z,[0,.905],0,[p[0],p[1],p[2]*z],[.06,.93,-.36*z],{pn:[pn[0],0,pn[1]*z],rk:1,eh,ef:[-.6,-.2,.6]});
+  return bspK([q([.15,1.4,.2],[.35,-1],[.3,-1,.25]),q([.15,1.46,.21],[.5,-.9],[.3,-1,.35]),q([.12,1.72,.27],[.9,-.45],[.25,-.6,.9]),q([.03,1.965,.2],[1,-.1],[.2,-.3,1])],S(u))};
+// Einbeiniges Kreuzheben: Kugel auf der Seite des freien Beins
+const SD=(u,n)=>{const z=sideOf(u,n,12),e=S(u),q=(pv,ln,h,ph,t,fa)=>{const L=.872,nk=[pv[0]+TO*Math.sin(ln),pv[1]+TO*Math.cos(ln)],bk=[pv[0]-L*Math.sin(ph),pv[1]-L*Math.cos(ph),.1*z];
+    return one(z,[pv[0],pv[1],-.05*z],ln,h,[nk[0]+fa[0],nk[1]+fa[1],-(.19+fa[2])*z],{st:1,f:lr(z,bk,[0,.06,-.07*z]),toe:lr(z,t,[.15,-.045,-.02*z]),kh:lr(z,[.6,-.6,.05],[1,.1,.1]),eh:[-.6,.1,.2],ef:[-.5,.3,.6]})};
+  return bspK([q([0,.915],.02,[.05,.86,.27*z],.09,[.11,-.1,.02*z],[.03,-.52,.17]),q([-.04,.9],.4,[.2,.76,.25*z],.5,[.05,-.14,.01*z],[-.02,-.46,.28]),q([-.12,.845],1.0,[.32,.55,.2*z],1.08,[-.04,-.145,0],[-.12,-.34,.41]),q([-.14,.825],1.33,[.36,.375,.17*z],1.4,[-.09,-.12,0],[-.2,-.26,.44])],e)};
+// Koffer-Marsch: Kugel in einer Hand, Knie im Wechsel hoch, Oberkörper bleibt gerade
+const KM=(u,n)=>{const z=sideOf(u,n,12),x=u%1,L=x<.5?S(x*2):0,R=x<.5?0:S(x*2-1),ft=(k,s)=>[mix(0,.34,k),mix(.06,.42,k),s*.11],w=.035*(R-L);
+  return one(z,[0,.915,-w],.01,[.03+.02*L,.85,.3*z],[.04+.12*(z<0?L-R:R-L),.9,-.33*z],{st:1,f:[ft(L,-1),ft(R,1)],toe:[[.15,-.045-.02*L,-.03],[.15,-.045-.02*R,.03]],kh:[1,.35,.05],ef:[-.8,0,.3]})};
+// Halber Turkish Get-up: liegen, auf den Ellbogen, auf die Hand – Kugel bleibt über der Schulter
+const GU=(u,n)=>{const z=-sideOf(u,n,6),x=u%1,HF=[-.27,.03,-.4*z],q=(ln,tw,ef,pv)=>{const b=one(z,[pv||0,.11],ln,[0,1,0],HF,{tw:tw*-z,pn:[1,0,0],rk:1,st:1,fl:1,f:lr(z,[.45,.06,.2*z],[.83,.075,-.3*z]),toe:lr(z,[.15,-.045,.03*z],[.05,.14,-.05*z]),kh:[0,1,.1],eh:[.3,0,1],ef}),J=solve(b),s=J["s"+(z<0?0:1)],h=[s[0],s[1]+.565,s[2]];b.h[z<0?0:1]=h;b.kb=h;return b};
+  const A=q(-1.5,0,[-.2,0,1]),B=q(-.98,.72,[-1,-.6,-.2]),C=q(-.34,.3,[-.9,.2,.3]);
+  if(x<.07)return A;if(x<.33)return path([A,B],ez((x-.07)/.26));if(x<.37)return B;if(x<.54)return path([B,C],ez((x-.37)/.17));if(x<.62)return C;if(x<.76)return path([C,B],ez((x-.62)/.14));return path([B,A],ez((x-.76)/.24))};
+const E9=[
+ {id:"or",n:"Einarm-Rudern",s:2.2,r:[16,10],half:1,cue:"Freie Hand auf dem Oberschenkel, Rücken gerade, Ellbogen eng nach hinten ziehen",go:"Schrittstellung, freie Hand auf den Oberschenkel. Kugel zur Hüfte ziehen.",cam:[.9,.14],f:OR},
+ {id:"hp",n:"High Pull",s:2.2,r:[10,6],cue:"Beine drücken, dann ziehen. Ellbogen führen und bleiben höchstens auf Schulterhöhe",go:"Füße breit. Aus den Beinen hoch und die Kugel bis vor die Brust ziehen.",cam:[.7,.12],f:HP},
+ {id:"op1",n:"Einarm-Drücken",s:2.6,r:[12,8],half:1,cue:"Bauch und Po fest, nicht zur Seite lehnen, Handgelenk gerade",go:"Kugel an die Schulter. Gerade nach oben drücken, langsam zurück.",cam:[.7,.1],f:OP1},
+ {id:"sd",n:"Einbeiniges Kreuzheben",s:3,r:[12,8],half:1,cue:"Standbein leicht gebeugt, Hüfte gerade, freies Bein und Rücken bilden eine Linie",go:"Auf ein Bein. Hüfte beugen, freies Bein geht nach hinten hoch.",cam:[1.0,.12],f:SD},
+ {id:"km",n:"Koffer-Marsch",s:3,r:[12,8],half:1,cue:"Kugel in einer Hand, Oberkörper kippt nicht. Knie langsam im Wechsel hoch",go:"Kugel in eine Hand. Auf der Stelle marschieren, Oberkörper bleibt gerade.",cam:[.55,.1],f:KM},
+ {id:"gu",n:"Halber Get-up",s:5.4,r:[6,4],half:1,cue:"Blick zur Kugel, Arm bleibt senkrecht. Erst auf den Ellbogen, dann auf die Hand. Leicht anfangen",go:"Auf den Rücken, Kugel über die Schulter. Auf den Ellbogen, auf die Hand, langsam zurück.",cam:[.75,.24],f:GU}];
+// Woche 1 und 2 (25.12.2026): je 5 einfache Übungen – Hüfte, Beine, Ziehen, Drücken, Rumpf
+const ALL={};[E1,E2,E3,E4,E5,E6,E7,E8,E9].forEach(L=>L.forEach(e=>{if(!ALL[e.id])ALL[e.id]=e}));
+const mk=L=>L.map(([id,a,b])=>Object.assign({},ALL[id],{r:[a,b]}));
+const S1=mk([["swing",10,8],["gob",10,8],["or",16,10],["push",8,6],["km",12,8]]),
+ S2=mk([["lunge",10,6],["row",10,8],["curl",10,8],["fp",10,8],["world",20,10]]),
+ S3=mk([["swing",12,8],["gob",12,8],["row",12,8],["crush",8,6],["tw",20,12]]),
+ S4=mk([["swing",15,10],["lunge",12,8],["or",16,12],["op1",12,8],["km",12,8]]),
+ S5=mk([["clean",8,6],["gob",12,8],["hp",10,8],["push",10,6],["kh",12,8]]),
+ S6=mk([["sd",12,8],["sh",8,6],["row",12,8],["fp",12,8],["lr",20,12]]);
+const W=[{id:"w1",n:"Ganzkörper",t:"Ganzkörper",d:"ohne Absetzen",rest:[120,150],ex:E1,amrap:1200,lvl:1},{id:"w2",n:"Kombi",t:"Kombi-Workout",d:"am Stück",rest:[120,150],ex:E2,amrap:1200,lvl:3},{id:"w3",n:"Bauch",t:"Bauch-Workout",d:"am Stück",rest:[75,90],ex:E3,amrap:1200,lvl:1},{id:"w4",n:"Power-Mix",t:"Power-Mix",d:"leichte Kombis",rest:[60,60],ex:E4,amrap:1200,lvl:2},{id:"w5",n:"Basics",t:"Basics",d:"einfache Einzelübungen",rest:[60,60],ex:E5,amrap:1200,lvl:1},{id:"w6",n:"Dreh-Mix",t:"Dreh-Mix",d:"viel Rumpf und Rotation",rest:[60,60],ex:E6,amrap:1200,lvl:2},{id:"w7",n:"Atlas",t:"Atlas",d:"9 Übungen, je 5, Griff bleibt dran",rest:[120,150],ex:E7,amrap:1200,lvl:2},{id:"w8",n:"Tabata",t:"Tabata",d:"20 Sekunden Arbeit, 10 Sekunden Pause",rest:[10,10],ex:E8,tab:[20,10,6,4],lvl:3},{id:"s1",n:"Start 1",t:"Start 1",d:"5 einfache Übungen",rest:[60,60],ex:S1,amrap:1200,lvl:1},{id:"s2",n:"Start 2",t:"Start 2",d:"5 einfache Übungen",rest:[60,60],ex:S2,amrap:1200,lvl:1},{id:"s3",n:"Start 3",t:"Start 3",d:"5 einfache Übungen",rest:[60,60],ex:S3,amrap:1200,lvl:1},{id:"s4",n:"Start 4",t:"Start 4",d:"5 einfache Übungen",rest:[60,60],ex:S4,amrap:1200,lvl:1},{id:"s5",n:"Start 5",t:"Start 5",d:"5 einfache Übungen",rest:[60,60],ex:S5,amrap:1200,lvl:1},{id:"s6",n:"Start 6",t:"Start 6",d:"5 einfache Übungen",rest:[60,60],ex:S6,amrap:1200,lvl:1}];
 let cw=W[0];
 const get=(i,easy)=>{const e=cw.ex[i];return easy&&e.alt?Object.assign({},e,e.alt):e};
 // ---------- Kamera und Zeichnen ----------

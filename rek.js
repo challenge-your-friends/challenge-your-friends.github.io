@@ -190,6 +190,22 @@ const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Ti
  // 24.12.2026: Schulter-Mobilität (Video igor.system) und Ski-Fit in 4 Stufen (prev:1 = nur über das Menü, nicht in der Liste)
  {id:"sm6",n:"Schulter-Mobilität",d:"6 Übungen in Bauchlage – je 30 s, 10 s Pause, 1 Runde",mus:"stretch",rounds:1,on:30,off:10,pause:30,l:["sm1","sm2","sm3","sm4","sm5","sm6"],tip:"Stirn auf ein Buch oder gefaltetes Handtuch legen, Nacken lang. Du brauchst zwei leichte Bücher. Langsam bewegen, nur so weit, wie es ohne Schmerz geht."},
  ...[["1–2",2,30,30],["3–4",2,40,20],["5–6",3,40,20],["7–8",3,45,15]].map(([w,r,on,off],i)=>({id:"ski"+(i+1),prev:1,n:"Ski-Fit Woche "+w,d:"8 Übungen – je "+on+" s, "+off+" s Pause, "+r+" Runden",mus:"upper",rounds:r,on,off,pause:60,half:["sideL","sideR"],l:["wallsit","sk1","sk2","sk4","sideL","sideR","rb5","sk3"],tip:"Knie zeigen immer in Richtung Zehen. Skispringer in Woche 1 und 2 nur als großer Seitschritt, ohne Sprung."})),
+ // 25.12.2026 (Max): Fokus-Workouts Rückenfit und Leg Day
+ {id:"rf7",cnt:7,n:"Rückenfit",d:"7 Kräftigungsübungen nur für den Rücken – je 40 s, 15 s Pause, 2 Runden",mus:"upper",rounds:2,on:40,off:15,pause:45,half:["birddogL","birddogR"],l:["birddogL","birddogR","wy","rb5","yhold","row","x_supr","revplank"],tip:"Arme und Brust nur wenige Zentimeter anheben, Blick zum Boden, Nacken lang. Zieht oder sticht es im Rücken: Übung auslassen."},
+ {id:"ld6",cnt:6,n:"Leg Day",d:"6 Übungen für Beine und Po – je 45 s, 15 s Pause, 2 Runden",mus:"upper",rounds:2,on:45,off:15,pause:60,half:["x_rdl1L","x_rdl1R"],l:["x_sq","x_lunge","x_rdl1L","x_rdl1R","x_brg","wallsit","x_calfr"],tip:"Knie zeigen immer in Richtung Zehen, Fersen bleiben am Boden. Sauber vor schnell. Beim einbeinigen Kreuzheben darfst du dich mit einer Hand an der Wand abstützen."},
+ // 25.12.2026 (Max): Klassik im Januar, Mo/Mi/Fr, gemischt aus allen App-Übungen; Woche 1–2 je 30 s, ab Woche 3 je 40 s (prev:1 = noch nicht in der Liste)
+ ...[[1,"a",["x_sq","ubpu","sk2","ubst","wallsit","ubpl"],[]],
+ [1,"b",["x_supr","x_brg","trow","sideL","sideR","wy","ubmc"],["sideL","sideR"]],
+ [1,"c",["x_jj","sk1","x_dipsr","yhold","bc3","ubpw"],[]],
+ [2,"a",["splitL","splitR","lsr","x_calfr","ok2","squat","bb1"],["splitL","splitR"]],
+ [2,"b",["birddogL","birddogR","bw1","tpull","bc4","row","ubpj"],["birddogL","birddogR"]],
+ [2,"c",["sk3","x_lunge","lsx","sm1","bw2","ubmc"],[]],
+ [3,"a",["x_sq","lsf1","x_rdl1L","x_rdl1R","pike","bb2","x_calfr"],["x_rdl1L","x_rdl1R"]],
+ [3,"b",["x_superman","bridge1R","bridge1L","curl","bc5","sm2","ubpj"],["bridge1R","bridge1L"]],
+ [3,"c",["x_sqj","lsk","trow","bb6","bc1","x_jj"],[]],
+ [4,"a",["x_bssL","x_bssR","lsd","bridge","ok1","x_boat","wallsit"],["x_bssL","x_bssR"]],
+ [4,"b",["revplank","deadbugL","deadbugR","sm5","row","bw3","ubpw"],["deadbugL","deadbugR"]],
+ [4,"c",["x_burpee","x_lunge","lsf3","sm6","bb8","sk3"],[]]].map(([w,k,l,half])=>{const on=w<3?30:40,off=w<3?20:15;return{id:"kj"+w+k,prev:1,cnt:6,n:"Klassik Woche "+w+", "+k.toUpperCase()+": "+{a:"Beine und Drücken",b:"Rücken und Rumpf",c:"Ganzkörper mit Puls"}[k],d:"6 Übungen – je "+on+" s, "+off+" s Pause, 3 Runden",mus:"upper",rounds:3,on,off,pause:60,half,l,tip:"Sauber vor schnell. Liegestütze gehen auch auf den Knien. Für das Rudern und Ziehen brauchst du ein Handtuch."}}),
  {id:"ls6",n:"Knieliegestütze Spezial",d:"9 Varianten auf den Knien – Fäuste eng, Normal, Fäuste rückwärts, Fäuste breit, Diamant, Breit, mit Rückschieben, 2× Unterarm-Trizeps – je 10 Wdh. (40 s), 5 s Pause, 2 Runden",
   mus:"upper",rounds:2,on:40,off:5,pause:60,reps:10,l:["lsf1","lsk","lsf2","lsf3","lsd","lsw","lsr","lsx","lsc"],tip:"Grundposition: auf den Knien, Füße hinten hoch, Hüfte gebeugt – nur der Oberkörper geht runter. Ziel: je 10 saubere Wiederholungen, schneller geschafft? Kurz halten und durchatmen. Bei den Faust-Übungen auf eine weiche Matte oder ein Handtuch."}];
 [["ubpj","Plank Jacks","pj","Hoher Liegestütz. Beine springen auseinander und wieder zusammen – wie ein Hampelmann im Liegen. Hüfte bleibt ruhig."],
@@ -269,7 +285,7 @@ function xwBoard(id){const k="xw"+id,me=(myRec()[k]||{}).b||0,L=people().map(u=>
   return '<p class="note" style="margin:4px 0 0">Du: <b>'+me+'×</b> geschafft'+(L.length?' · 🏆 '+L.map(x=>x[0]+' '+x[1]+'×').join(', '):'')+'</p>'}
 function xwStart(w,go,sun){if(!go){const L=w.l.map((k,i)=>"<li>"+EX[k].n+"</li>").join("");
   // 13.12.2026: kurz – Eckdaten + Los, Übungen und Tipp zum Aufklappen
-  ask("<b>"+w.n+"</b><div style=\"margin:6px 0\">"+w.l.length+" Übungen · "+(w.rounds>1?w.rounds+" Runden · ":"")+Math.max(1,Math.round(xwSec(w)/60))+" Min · "+(w.reps?"je "+w.reps+" Wdh.":"je "+w.on+" s")+(w.beat?" im Takt":"")+"</div><details style=\"text-align:left;font-size:14px;line-height:1.45\"><summary>Übungen & Tipp</summary><ol style=\"margin:6px 0 0 20px\">"+L+"</ol>"+(w.tip?"<p class=\"note\" style=\"margin:6px 0 0\">💡 "+w.tip+"</p>":"")+"</details>",()=>xwStart(w,1,sun),null,"▶ Los","Abbrechen");return}
+  ask("<b>"+w.n+"</b><div style=\"margin:6px 0\">"+(w.cnt||w.l.length)+" Übungen · "+(w.rounds>1?w.rounds+" Runden · ":"")+Math.max(1,Math.round(xwSec(w)/60))+" Min · "+(w.reps?"je "+w.reps+" Wdh.":"je "+w.on+" s")+(w.beat?" im Takt":"")+"</div><details style=\"text-align:left;font-size:14px;line-height:1.45\"><summary>Übungen & Tipp</summary><ol style=\"margin:6px 0 0 20px\">"+L+"</ol>"+(w.tip?"<p class=\"note\" style=\"margin:6px 0 0\">💡 "+w.tip+"</p>":"")+"</details>",()=>xwStart(w,1,sun),null,"▶ Los","Abbrechen");return}
   // 12.12.2026: sonntags zählt das Upper Body Workout als Sonntags-Workout (+1)
   if(sun){W.S={t:"Sonntag: "+w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,xw:w.id};$("rek").style.display="none";$("rekd").style.display="none";startChk("S");return}
   W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,xw:w.id,dt:"✅ "+w.n+" geschafft"+(w.rounds>1?" – "+w.rounds+" Runden":"")+"! Zählt noch nicht für Punkte, aber das brennt."};

@@ -318,11 +318,15 @@ select.txt{appearance:auto}
 </div></div>
 <div id="pick" style="display:none;position:fixed;inset:0;background:var(--bg);overflow:auto;padding:20px;z-index:8"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>🎯 Einzelne Übung</h1><button class="chip" id="pickX">Schließen ✕</button></div><p class="sub">Antippen = starten. ℹ️ = Erklärung. Zählt nicht für Punkte.</p><div class="exl" id="pickList"></div></div></div>
 <div id="more" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:9;overflow:auto;padding:20px"><div class="card" style="max-width:440px;margin:40px auto 0;background:var(--bg);border:1px solid #333"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="margin:0">💪 Noch nicht ausgelastet?</h2><button class="chip" id="moreX">✕</button></div><p class="sub" id="moreSub" style="margin:6px 0 12px">Freiwillig · zählt nicht doppelt</p>
+<button class="wbtn" id="mJan"><b>📅 Plan Januar</b><span>Klassik und Kettlebell · Start 4.1.</span></button>
+<div id="mJanW" style="display:none;margin:0 0 12px"></div>
 <button class="wbtn" id="mUB"><b>🏋️ Upper Body</b><span data-xw="ub3">6 Übungen · 3 Runden</span></button>
 <button class="wbtn" id="mLS"><b>💥 Knieliegestütze Spezial</b><span data-xw="ls6">9 Varianten · 2 Runden</span></button>
 <button class="wbtn" id="mBB"><b>🧨 Bauchbrenner</b><span data-xw="bb8">8 Übungen im Sitzen</span></button>
 <button class="wbtn" id="mB2"><b>🧨 Bauchbrenner 2</b><span data-xw="bb6">6 Übungen · 20 s an, 10 s Pause</span></button>
 <button class="wbtn" id="mB3"><b>🧨 Bauchbrenner 3</b><span data-xw="bw5">5 Übungen · Füße an der Wand</span></button>
+<button class="wbtn" id="mRf"><b>🦸 Rückenfit</b><span data-xw="rf7">7 Übungen · 2 Runden</span></button>
+<button class="wbtn" id="mLd"><b>🦵 Leg Day</b><span data-xw="ld6">6 Übungen · 2 Runden</span></button>
 <button class="wbtn" id="mOk"><b>💪 Oberkörper ohne Geräte</b><span data-xw="ok3">3 Übungen · 3 Runden</span></button>
 <button class="wbtn" id="mSm"><b>🧘 Schulter-Mobilität</b><span data-xw="sm6">6 Übungen · 2 leichte Bücher</span></button>
 <button class="wbtn" id="mSki"><b>⛷️ Ski-Fit</b><span>8 Wochen bis zur Piste · 3× pro Woche</span></button>
@@ -1532,7 +1536,14 @@ $("moreX").onclick=moreClose;$("more").onclick=e=>{if(e.target.id==="more")moreC
 $("mUB").onclick=()=>{moreClose();const ub=XW.find(x=>x.id==="ub3");xwStart(ub,0)};
 $("mRnd").onclick=()=>{moreClose();spRandom();spOpen()};$("mBB").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb8");if(w)xwStart(w,0)};$("mB2").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bb6");if(w)xwStart(w,0)};$("mB3").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="bw5");if(w)xwStart(w,0)};
 $("mOk").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ok3");if(w)xwStart(w,0)};
+[["mRf","rf7"],["mLd","ld6"]].forEach(([b,i])=>{$(b).onclick=()=>{moreClose();const w=XW.find(x=>x.id===i);if(w)xwStart(w,0)}});
 $("mSm").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="sm6");if(w)xwStart(w,0)};
+// 25.12.2026 (Max): Plan Januar – je Tag Klassik oder Kettlebell, dazu ein Fokus-Workout pro Woche (freiwillig, ohne Punkte)
+$("mJan").onclick=()=>{const b=$("mJanW"),on=b.style.display==="none";b.style.display=on?"block":"none";if(!on||b.dataset.ok)return;b.dataset.ok=1;
+  const KB=[["Start 1",8],["Start 2",9],["Start 3",10],["Start 4",11],["Start 5",12],["Start 6",13],["Basics",4],["Ganzkörper",0],["Bauch",2],["Power-Mix",3],["Atlas",6],["Dreh-Mix",5]],FO=["rf7","bb8","ld6","ub3"],W=i=>XW.find(x=>x.id===i),
+    c=(a,t,s)=>'<button class="chip" style="margin:0;padding:10px 6px;font-size:15px;width:100%" '+a+'><b>'+t+'</b><br><span class="note">'+s+'</span></button>',mi=w=>Math.round(xwSec(w)/60)+" Min";
+  b.innerHTML='<p class="note" style="margin:0 0 8px">Mo, Mi, Fr: such dir Klassik oder Kettlebell aus. Schon jetzt zum Ausprobieren, ohne Punkte.</p>'+[0,1,2,3].map(w=>'<p style="margin:14px 0 6px"><b>Woche '+(w+1)+'</b></p>'+[0,1,2].map(d=>'<div style="display:grid;grid-template-columns:62px 1fr 1fr;gap:8px;align-items:center;margin:0 0 8px"><span class="note">'+["Mo","Mi","Fr"][d]+" "+(4+w*7+d*2)+'.1.</span>'+c('data-x="kj'+(w+1)+"abc"[d]+'"',"Klassik "+"ABC"[d],mi(W("kj"+(w+1)+"abc"[d])))+c('data-kb="'+KB[w*3+d][1]+'"',KB[w*3+d][0],"Kettlebell · 20 Min")+'</div>').join("")+'<div style="display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center"><span class="note">Fokus</span>'+c('data-x="'+FO[w]+'"',W(FO[w]).n,mi(W(FO[w]))+" · Tag frei wählbar")+'</div>').join("");
+  b.querySelectorAll("[data-x]").forEach(x=>x.onclick=()=>{moreClose();xwStart(W(x.dataset.x),0)});b.querySelectorAll("[data-kb]").forEach(x=>x.onclick=()=>{moreClose();kbAuf(+x.dataset.kb)})};
 $("mSki").onclick=()=>{const b=$("mSkiW"),on=b.style.display==="none";b.style.display=on?"grid":"none";if(!on)return;const l=ls("ski",null);b.innerHTML=XW.filter(w=>/^ski/.test(w.id)).map(w=>'<button class="chip" style="margin:0;padding:12px 6px;font-size:16px'+(w.id===l?';outline:2px solid var(--acc)':'')+'" data-s="'+w.id+'"><b>'+w.n.replace("Ski-Fit ","")+'</b><br><span class="note">'+Math.round(xwSec(w)/60)+' Min'+(w.id===l?" · zuletzt":"")+'</span></button>').join("");b.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{const w=XW.find(y=>y.id===x.dataset.s);lsSet("ski",w.id);b.style.display="none";moreClose();xwStart(w,0)})};
 $("mLS").onclick=()=>{moreClose();const w=XW.find(x=>x.id==="ls6");if(w)xwStart(w,0)};
 $("mOwn").onclick=()=>{moreClose();spOpen()};
@@ -1695,7 +1706,7 @@ backGuard();document.addEventListener("pointerdown",backGuard,{once:true});
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0))showHelp();
 </script>
-<script src="rek.js?v=25"></script>
+<script src="rek.js?v=28"></script>
 <script src="ub3d.js?v=14"></script>
 <script src="sk3d.js?v=1"></script>
 <script src="aus.js?v=1"></script>
@@ -1707,9 +1718,9 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="trophy.js?v=1"></script>
 <script src="soc.js?v=27"></script>
 <script src="push.js?v=1"></script>
-<script src="kbw.js?v=15"></script>
+<script src="kbw.js?v=18"></script>
 <script src="ernw.js?v=6"></script>
-<script src="kbflow.js?v=6"></script>
+<script src="kbflow.js?v=7"></script>
 <script src="kbfig.js?v=12"></script>
 <script src="vfig.js?v=5"></script>
 <script>

@@ -1,14 +1,14 @@
 {
 const $=i=>document.getElementById(i),show=id=>{document.body.classList.toggle("w",id==="work");["home","work","rest","done"].forEach(s=>$(s).hidden=s!==id)};
 const AM=()=>KBF.cur.amrap||0,TB=()=>KBF.cur.tab||null,TR=()=>TB()?TB()[easy()?3:2]:3,READY=[10,6],ZIEL=3;let GOAL=3;
-// Wochenplan Mo/Mi/Fr – Woche 1 einfache Einzelübungen, Woche 2 erste Kombis, ab Woche 3 echte Kombis
+// Wochenplan Mo/Mi/Fr – Woche 1 und 2 Einsteiger (Start 1–6), ab Woche 3 die 8 Workouts der Reihe nach, leicht bis schwer
 const START=new Date(2027,0,4),TAGE=["Mo","Di","Mi","Do","Fr","Sa","So"],SLOT={0:0,2:1,4:2};
-const PLAN=w=>w<=1?[4,0,2]:w===2?[3,4,0]:w===3?[1,3,2]:[[1,3,0],[3,1,2],[1,4,3]][(w-4)%3];
+const SEQ=[4,0,2,3,6,5,1,7],PLAN=w=>w<=1?[8,9,10]:w===2?[11,12,13]:[0,1,2].map(k=>SEQ[((w-3)*3+k)%8]);
 const wo=d=>Math.max(1,Math.floor((d-START)/6048e5)+1);
 const heute=()=>{const d=new Date(),dow=(d.getDay()+6)%7,w=wo(d);return {d,dow,w,slot:dow in SLOT?SLOT[dow]:-1,key:d.toDateString()}};                                       // Pausen-Empfehlung steht je Workout in kbflow.js (rest)
 const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
-let set={wk:"4",lv:"n",tp:"1",vo:"1"};try{set=Object.assign(set,JSON.parse(localStorage.getItem("cyf.kb1.set")||"{}"))}catch(e){}
-{const h=heute();if(h.slot>=0&&set.day!==h.key)set.wk=String(PLAN(h.w)[h.slot])}
+let set={wk:"8",lv:"n",tp:"1",vo:"1"};try{set=Object.assign(set,JSON.parse(localStorage.getItem("cyf.kb1.set")||"{}"))}catch(e){}
+{const h=heute(),q=new URLSearchParams(location.search).get("w");if(q&&KBF.W[+q])set.wk=q;else if(h.d<START){if(set.day!==h.key)set.wk="8"}else if(h.slot>=0&&set.day!==h.key)set.wk=String(PLAN(h.w)[h.slot])}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.max(3,Math.min(6,1.6+ex(i).go.length/26));KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
   left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
@@ -26,7 +26,7 @@ let sel=0;
 function home(){show("home");
   $("list").innerHTML=KBF.EX.map((e,i)=>'<li><button data-i="'+i+'" aria-pressed="'+(i===sel)+'"><span>'+ex(i).n+'</span><b>'+shown(i)+'</b></button></li>').join("");
   ["wk","lv","tp","vo"].forEach(k=>[...$(k).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===set[k])));
-  $("pcue").textContent=ex(sel).cue;$("ttl").textContent=KBF.cur.t;{const h=heute(),P=PLAN(h.w),nm=i=>KBF.W[i].n;let t;if(h.slot>=0)t="📅 Heute ("+TAGE[h.dow]+", Woche "+h.w+"): "+nm(P[h.slot]);else{let k=1;while(!((h.dow+k)%7 in SLOT))k++;const nd=(h.dow+k)%7,nw=wo(new Date(h.d.getTime()+k*864e5));t="Heute kein Kettlebell-Tag. Nächster: "+TAGE[nd]+" – "+nm(PLAN(nw)[SLOT[nd]])}$("plan").textContent=t}
+  $("pcue").textContent=ex(sel).cue;$("ttl").textContent=KBF.cur.t;{const h=heute(),P=PLAN(h.w),nm=i=>KBF.W[i].n;let t;if(h.d<START)t="📅 Der Plan startet Mo, 4.1. mit Start 1. Bis dahin: gern schon ausprobieren.";else if(h.slot>=0)t="📅 Heute ("+TAGE[h.dow]+", Woche "+h.w+"): "+nm(P[h.slot]);else{let k=1;while(!((h.dow+k)%7 in SLOT))k++;const nd=(h.dow+k)%7,nw=wo(new Date(h.d.getTime()+k*864e5));t="Heute kein Kettlebell-Tag. Nächster: "+TAGE[nd]+" – "+nm(PLAN(nw)[SLOT[nd]])}$("plan").textContent=t}
   $("est").textContent=TB()?N()+" Übungen, je "+TB()[0]+" Sekunden Arbeit und "+TB()[1]+" Sekunden Pause. "+TR()+" Runden = "+Math.round(TR()*N()*(TB()[0]+TB()[1])/60)+" Minuten. So viele saubere Wiederholungen wie möglich.":AM()?N()+" Übungen · "+AM()/60+" Minuten · so viele Runden wie möglich. Mindestziel: "+ZIEL+" Runden – jede Runde mehr ist ein Level höher. Eine Runde dauert etwa "+Math.max(1,Math.round(roundSec()/60))+" Minuten. Pause machst du, wann du willst – die Uhr läuft weiter.":N()+" Übungen "+KBF.cur.d+", 3 Runden. Mit Pausen etwa "+Math.round((roundSec()*GOAL+REST()[0]+REST()[1])/60)+" Minuten.";
   $("start").textContent=TB()?Math.round(TR()*N()*(TB()[0]+TB()[1])/60)+" Minuten starten":AM()?"20 Minuten starten":"Runde 1 starten";
   const l=load("cyf.kb1.last."+KBF.cur.id),bb=best();$("last").textContent=l?(AM()?(bb?"🏆 Dein Rekord: "+(lvl(bb.r)?lvl(bb.r)+" · ":"")+rx(bb.r)+(bb.x?" + "+bb.x:"")+" · ":"")+"Zuletzt: "+rx(l.r)+(l.x?" + "+l.x+" Übungen":"")+" in 20 Minuten":"Zuletzt: "+rx(l.r)+" in "+mm(l.t)+" Minuten"):"Immer erst kurz aufwärmen. Bei Schmerzen aufhören."}

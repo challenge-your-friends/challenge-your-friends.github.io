@@ -3,11 +3,12 @@
 const WER=["machermax"],darf=()=>!!(state&&state.name);
 let el=null;
 function zu(){if(el){el.remove();el=null;document.body.style.overflow=""}}
-function auf(){if(el||running)return;el=document.createElement("div");el.id="kbW";el.style.cssText="position:fixed;inset:0;z-index:60;background:#111418";
-  el.innerHTML='<iframe src="kb.html?v=14" title="Kettlebell-Workouts" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
+function auf(w){if(el||running)return;el=document.createElement("div");el.id="kbW";el.style.cssText="position:fixed;inset:0;z-index:60;background:#111418";
+  el.innerHTML='<iframe src="kb.html?v=17'+(typeof w==="number"?"&w="+w:"")+'" title="Kettlebell-Workouts" allow="autoplay; screen-wake-lock" style="border:0;width:100%;height:100%;display:block"></iframe>';document.body.appendChild(el);document.body.style.overflow="hidden";backGuard()}
+window.kbAuf=auf;
 window.addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="kb-zu")zu()});
 function knopf(){let b=$("bKb");if(!darf()){if(b)b.remove();return}if(b)return;
-  b=document.createElement("button");b.id="bKb";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🏋️ Kettlebell-Workouts</b><span>🧪 Beta zum Ausprobieren · ohne Punkte · Feedback erwünscht</span>';b.onclick=auf;$("bNach").after(b)}
+  b=document.createElement("button");b.id="bKb";b.className="wbtn today ch";b.style.cssText="padding:14px 18px";b.innerHTML='<b style="font-size:18px">🏋️ Kettlebell-Workouts</b><span>🧪 Beta zum Ausprobieren · ohne Punkte · Feedback erwünscht</span>';b.onclick=()=>auf();$("bNach").after(b)}
 {const _r=renderMenu;renderMenu=function(){_r.apply(this,arguments);try{knopf()}catch(e){console.error(e)}}}
 {const _b=backStep;backStep=function(){if(el){let ok=false;try{ok=el.firstChild.contentWindow.kbBack()}catch(e){}if(!ok)zu();return true}return _b()}}
 try{knopf()}catch(e){}
