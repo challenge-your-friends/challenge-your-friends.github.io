@@ -961,6 +961,8 @@ document.querySelectorAll("#menu .tabs button").forEach(b=>b.onclick=()=>{const 
 
 // ---------- Einstellungen ----------
 let bonus=ls("bonus",0), rate=ls("rate",1.2), quiet=ls("quiet",0);
+// 26.12.2026: Übungs-Bewertungen lagen versehentlich unter dem Namen des Sprechtempos ("rate") – dadurch zeigten die Zeiten NaN. Umziehen und Tempo zurücksetzen.
+if(typeof rate!=="number"||!(rate>=.5&&rate<=2)){if(rate&&typeof rate==="object")lsSet("ubRate",Object.assign({},rate,ls("ubRate",{})));rate=1.2;lsSet("rate",rate)}
 function chips(id,vals,cur,lab,set){const el=$(id);el.innerHTML="";vals.forEach(v=>{const b=document.createElement("button");b.className="chip"+(v===cur?" on":"");b.setAttribute("aria-pressed",v===cur);b.textContent=lab(v);b.onclick=()=>{set(v);chips(id,vals,v,lab,set)};el.appendChild(b)})}
 chips("bonus",[0,5,10,15,20,30],bonus,v=>"+"+v+" s",v=>{bonus=v;lsSet("bonus",v);save();renderRank()});
 chips("quiet",[0,1],quiet,v=>v?"🔕 nur Piepen":"🗣️ Stimme",v=>{quiet=v;lsSet("quiet",v);unlockAudio().then(()=>v?beep(800,.12):say(["test"],true))});
@@ -1280,7 +1282,7 @@ let steps=[],idx=0,remain=0,total=0,running=false,paused=false,lastTick=0,timer=
 // ---------- Ansagen zeitlich passend machen ----------
 // Sprechdauer grob schätzen (Handy-Stimme ca. 13 Zeichen/s bei Tempo 1) – lieber etwas zu lang als abgeschnitten
 function txtOf(k){return typeof k==="string"?(TXT[k]||""):(k.t||"")}
-function estSec(keys){return keys.reduce((a,k)=>a+txtOf(k).length/(13*rate)+.35,0)}
+function estSec(keys){return keys.reduce((a,k)=>a+txtOf(k).length/(13*(+rate||1.2))+.35,0)}
 function introKeys(k,ex){const C=k==="C",X=k==="X",nm=(state.name||"").trim(),ch=W[k]&&W[k].chair,tw=W[k]&&W[k].towel;
   if(X)return ["single","n_"+ex,"c_"+ex];
   // 13.12.2026: wer das Intro schon 3× übersprungen hat, bekommt nur noch die erste Übung angesagt
@@ -1435,7 +1437,7 @@ window.addEventListener("popstate",()=>{
   toast("Nochmal Zurück drücken zum Schließen");
   exitArm=setTimeout(()=>{exitArm=null;backGuard()},2500)});
 function checkResume(){const r=ls("run",null);if(!r)return;
-  if(!r.steps||r.d!==todayK()||Date.now()-r.at>6*3600e3||r.idx>=r.steps.length){clearRun();return}
+  if(!r.steps||r.steps.some(x=>!(x.sec>0))||!(r.remain>=0&&r.remain!==null)||r.d!==todayK()||Date.now()-r.at>6*3600e3||r.idx>=r.steps.length){clearRun();return}
   const w=r.steps.filter(x=>x.type==="work").length,dn=r.steps.slice(0,r.idx).filter(x=>x.type==="work").length;
   ask("⏸️ <b>Dein Workout wurde unterbrochen</b> (Übung "+Math.min(dn+1,w)+" von "+w+").<br>Weitermachen, wo du aufgehört hast?",()=>resumeRun(r),()=>clearRun(),"Weitermachen","Verwerfen")}
 async function resumeRun(r){curW=r.k;steps=r.steps;idx=r.idx;easy=r.easy||0;noPts=!!r.noPts;usedL={};
@@ -1726,7 +1728,7 @@ setupVoice();renderMenu();initApi();checkResume();if(!API_URL&&!ls("helpSeen",0)
 <script src="trophy.js?v=1"></script>
 <script src="soc.js?v=27"></script>
 <script src="push.js?v=1"></script>
-<script src="kbw.js?v=23"></script>
+<script src="kbw.js?v=24"></script>
 <script src="ernw.js?v=6"></script>
 <script src="kbflow.js?v=7"></script>
 <script src="kbfig.js?v=12"></script>
@@ -1758,7 +1760,7 @@ new ResizeObserver(()=>{cur=null;place(true)}).observe(box);place(true);return p
 FX.pill(document.querySelector("#menu>.tabs"),"button.on",{r:12});FX.pill(document.querySelector("#login .tabs"),"button.on",{r:9});
 </script>
 <script src="xp.js?v=3"></script>
-<script src="rate.js?v=4"></script>
+<script src="rate.js?v=5"></script>
 <script src="beat.js?v=3"></script>
 </body>
 </html>
