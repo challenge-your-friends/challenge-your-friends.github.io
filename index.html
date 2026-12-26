@@ -459,7 +459,12 @@ state=Object.assign(state,ls("state",{}));
 // App-Version: der Server lehnt Anfragen ohne/alter Version ab → Hinweis „neu laden“
 const APP_V=2;
 function oldApp(){if(document.getElementById("oldApp"))return;document.body.insertAdjacentHTML("beforeend",'<div id="oldApp" style="position:fixed;inset:0;z-index:99;background:#111418;color:#eee;padding:30px 22px;font-family:system-ui"><h2 style="color:#3ddc84">🔄 Neue Version da</h2><p>Bitte einmal neu laden – dann geht es weiter.</p><button onclick="location.reload()" style="width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#3ddc84">Neu laden</button></div>')}
-async function api(a,body){
+// 26.12.2026: Speichern und Abschluss eines Workouts immer nacheinander senden, nie gleichzeitig –
+// sonst schreibt der Server beim Speichern einen alten Stand zurück und der gerade gezählte Tag ist weg
+let wq=Promise.resolve();
+function api(a,body){if(a!=="save"&&a!=="finish")return api0(a,body);
+  const p=wq.then(()=>api0(a,body));wq=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,800)));return p}
+async function api0(a,body){
   if(!API_URL)throw new Error("noapi");
   const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({a},body||{},{av:APP_V}))});
   const j=await r.json();if(j&&j.err==="update")oldApp();return j;
@@ -1334,10 +1339,12 @@ let sidP=null;
 async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k==="S"?"K":k,c:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;return ""}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
 function pendL(){return ls("pend",[])}
 function warnSync(t){setSync(t);const d=$("doneTxt");if(d&&$("done").style.display==="block")d.insertAdjacentHTML("beforeend",'<br><span style="color:var(--warn)">'+t+'</span>')}
-function finSid(it){const pp=String(it).split("|"),sid=pp[0];return api("finish",{token,sid,easy:pp[1]==="1",xs:+pp[2]||0}).then(res=>{lsSet("pend",pendL().filter(x=>x!==it));
-  if(res.ok){state.days=res.data.days||{};state.ch=res.data.ch||{};lsSet("state",state);renderMenu();setSync("☁️ synchronisiert")}
+const finOn={};
+function finSid(it){if(finOn[it])return;finOn[it]=1;{const l=pendL();if(!l.includes(it)){l.push(it);lsSet("pend",l)}} // gleich merken: geht nicht verloren, wenn die App sofort geschlossen wird
+  const pp=String(it).split("|"),sid=pp[0];return api("finish",{token,sid,easy:pp[1]==="1",xs:+pp[2]||0}).then(res=>{if(!res.ok&&/besch/.test(res.err||""))throw new Error("busy");lsSet("pend",pendL().filter(x=>x!==it));
+  if(res.ok){const lc=state.ch||{};state.days=res.data.days||{};state.ch=res.data.ch||{};["rec","zl","tst","aus"].forEach(k=>{if(lc[k])state.ch[k]=lc[k]});lsSet("state",state);renderMenu();setSync("☁️ synchronisiert")}
   else{warnSync(res.err==="zu schnell"?"⚠️ Server: Workout war zu kurz und zählt nicht.":res.err==="abgelaufen"?"⚠️ Server: Workout-Sitzung abgelaufen, zählt nicht.":"⚠️ Server: "+res.err);api("me",{token}).then(m=>{if(m.ok)applyServer(m)}).catch(()=>{})}})
-  .catch(()=>{const l=pendL();if(!l.includes(it)){l.push(it);lsSet("pend",l)}setSync("⚠️ offline – Workout wird nachgereicht")})}
+  .catch(()=>{setSync("⚠️ Workout wird nachgereicht");setTimeout(runPend,20000)}).then(()=>{delete finOn[it]})}
 function runPend(){if(!token)return;pendL().forEach(finSid)}
 window.addEventListener("online",()=>setTimeout(runPend,1500));
 // 13.12.2026: nach längerer Pause erst den Stand vom Server holen (sonst überschreibt ein alter Tab neuere Daten)
@@ -1752,5 +1759,6 @@ FX.pill(document.querySelector("#menu>.tabs"),"button.on",{r:12});FX.pill(docume
 </script>
 <script src="xp.js?v=2"></script>
 <script src="rate.js?v=4"></script>
+<script src="beat.js?v=1"></script>
 </body>
 </html>
