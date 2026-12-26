@@ -14,7 +14,7 @@ const PLAN = {1:'Tag A', 2:'Kurztag', 3:'Tag B', 4:'Kurztag', 5:'Tag A', 6:'Kurz
 function planName_(t) { const n = PLAN[dow_(t)]; if (!n || n === 'Kurztag') return n; const wk = Math.round((new Date(weekKey_(t) + 'T12:00:00Z') - new Date('2026-11-23T12:00:00Z')) / 6048e5); return (((wk % 2) + 2) % 2 === 1) ? (n === 'Tag A' ? 'Tag B' : 'Tag A') : n; }
 const CH_START = '2026-12-01', CH_END = '2026-12-31';
 // Schummel-Schutz: Workouts zählen nur mit Start-/End-Meldung und Mindestdauer
-const MIN_SEC = { A: 600, B: 680, K: 320, C: 100 }; // 25.11.2026: Plank 60 s, kürzere Pausen
+const MIN_SEC = { A: 600, B: 680, K: 290, C: 100 }; // 25.11.2026: Plank 60 s, kürzere Pausen
 const CH_P = { d: 2, w: 5 };
 function dstr_(v) { return (v instanceof Date) ? Utilities.formatDate(v, 'Europe/Berlin', 'yyyy-MM-dd') : String(v || ''); }
 function weekKey_(k) { return addDays_(k, -((dow_(k) + 6) % 7)); }
@@ -72,7 +72,7 @@ function finish_(d, start0, s, t, easy) {
   // Ist nichts verpasst oder schon nachgeholt, zählt es als freiwilliges Sonntags-Workout (+1).
   if (dow_(t) === 0) {
     const used = Object.keys(d.days).some(k => k !== t && d.days[k] && d.days[k].done && d.days[k].at === t);
-    if (!used) for (let i = 1; i <= 6; i++) { const k = addDays_(t, -i); if (k < start) break; if (!(d.days[k] && d.days[k].done)) { d.days[k] = D(); return 'so:' + k; } }
+    if (!used && t <= CH_END) for (let i = 1; i <= 6; i++) { const k = addDays_(t, -i); if (k < start) break; if (!(d.days[k] && d.days[k].done)) { d.days[k] = D(); return 'so:' + k; } }
     if (!(d.days[t] && d.days[t].done)) { d.days[t] = D(); return 'today'; }
     return 'extra';
   }
@@ -210,6 +210,7 @@ function doPost(e) {
       if (Array.isArray(cd.pz)) cur.ch.pz = cd.pz.filter(z => Array.isArray(z) && okD(z[0])).slice(-10).map(z => [String(z[0]), okD(z[1]) ? String(z[1]) : '']);
       else if (cd.pz === null) delete cur.ch.pz;
       Object.keys(cd).forEach(k => { const v = cd[k]; if (/^(d|w|wd|m|e):/.test(k) && v && v.failed && v.at === t) cur.ch[k] = { p: 0, n: String((cur.ch[k] || {}).n || v.n || '').slice(0, 40), at: t, failed: true }; });
+      [weekKey_(t), weekKey_(addDays_(t, -1))].forEach(k => { const w = cur.ch['w:' + k], so = cur.ch['wd:' + addDays_(k, 6)]; if (w && !w.failed && w.p === 5 && so && so.failed) w.p = 4; }); // Sonntag zurückgegeben: wieder +4
       // Verzicht-Januar (20.12.2026): freiwillig, keine Punkte – {o:['s','a'], s:[Tage], a:[Tage]}, nur Januar-Tage bis heute
       if (cd.vz && typeof cd.vz === 'object') { const V = cd.vz, okJ = x => /^2027-01-\d\d$/.test(String(x || '')) && String(x) <= t;
         const o = (Array.isArray(V.o) ? V.o : []).filter(k => k === 's' || k === 'a').filter((k, i, x) => x.indexOf(k) === i), w = { o: o };
@@ -233,9 +234,9 @@ function doPost(e) {
         cur.ch.aus = { o: (Array.isArray(A.o) ? A.o : []).slice(0, 10).map(o => [k_(o && o[0]), String((o && o[1]) || '').slice(0, 20), String((o && o[2]) || '').slice(0, 4), o && o[3] === 'n' ? 'n' : 'km']),
           l: (Array.isArray(A.l) ? A.l : []).slice(-150).map(e => [k_(e && e[0]), d_(e && e[1]), k_(e && e[2]), f_(e && e[3]), n_(e && e[4])]), m: m, b: bb }; }
       // Tageszähler (Wiederholungen pro Tag, keine Punkte): {übung:{datum:anzahl}}
-      if (cd.zl && typeof cd.zl === 'object') { const z = {}; Object.keys(cd.zl).slice(0, 25).forEach(k => { const e = cd.zl[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !e || typeof e !== 'object') return;
+      if (cd.zl && typeof cd.zl === 'object') { const z = {}; Object.keys(cd.zl).slice(0, 60).forEach(k => { const e = cd.zl[k]; if (!/^[a-z0-9]{1,12}$/i.test(k) || !e || typeof e !== 'object') return;
         const o = {}; Object.keys(e).filter(x => okD(x)).sort().slice(-120).forEach(x => { const v = Math.max(0, Math.min(5000, Math.round(+e[x] || 0))); if (v) o[x] = v; }); z[k] = o; });
-        const Z = cur.ch.zl || {}; Object.keys(Z).forEach(k => { if (!z[k] && Z[k] && Object.keys(Z[k]).length) z[k] = Z[k]; }); cur.ch.zl = z; }
+        const Z = cur.ch.zl || {}; ['rta', 'rtb'].forEach(k => { if (Z[k] && z[k]) z[k] = Object.assign({}, Z[k], z[k]); }); Object.keys(Z).forEach(k => { if (!z[k] && Z[k] && Object.keys(Z[k]).length) z[k] = Z[k]; }); cur.ch.zl = z; }
       // Meine Werte (Gewicht, Bauch …): nur für den Nutzer selbst, wird in 'list' nie an andere geschickt
       if (d.pv && typeof d.pv === 'object') { const P = d.pv, nm = v => { v = +v; return isFinite(v) && v > 0 && v < 1000 ? Math.round(v * 10) / 10 : null; }, o = {};
         if (P.sex === 'm' || P.sex === 'w' || P.sex === 'd') o.sex = P.sex; ['h', 'w0', 'wz', 'b0', 'p0'].forEach(k => { const v = nm(P[k]); if (v != null) o[k] = v; });
@@ -261,19 +262,20 @@ function doPost(e) {
       const r = byToken(q.token);
       if (!r) return out_({ ok: false, err: 'auth' });
       const cache = CacheService.getScriptCache(), raw = cache.get('s_' + q.sid);
+      if (!raw && cache.get('f_' + q.sid)) return out_({ ok: true, kind: cache.get('f_' + q.sid), data: parseData_(r.o) }); // schon gezählt, nur die Antwort ging verloren
       if (!raw) { stat_('fin', r.o.name + ' abgelaufen ' + String(q.sid || '-').slice(0, 4)); return out_({ ok: false, err: 'abgelaufen' }); }
       const s = JSON.parse(raw);
       if (s.u !== r.o.nameKey) return out_({ ok: false, err: 'auth' });
       if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) { stat_('fin', r.o.name + ' zu schnell ' + s.w + ' ' + Math.round((Date.now() - s.t) / 1000) + 's'); return out_({ ok: false, err: 'zu schnell' }); }
-      cache.remove('s_' + q.sid);
       // Es zählt der Tag, an dem gestartet wurde (Start 23:55, fertig 0:10 → zählt für gestern), wenn innerhalb von 3 Std. fertig
-      const tS = Utilities.formatDate(new Date(s.t), 'Europe/Berlin', 'yyyy-MM-dd'), tF = (Date.now() - s.t) < 108e5 ? tS : today_();
+      const tS = Utilities.formatDate(new Date(s.t), 'Europe/Berlin', 'yyyy-MM-dd'), tF = tS; // immer der Starttag, auch wenn die Meldung erst Stunden später ankommt
       const d = parseData_(r.o), kind = finish_(d, dstr_(r.o.start), s, tF, !!q.easy);
       // Extra-Sekunden (Plus-Zeit) – entscheiden bei Punktgleichheit; nur wenn das Workout auch entsprechend länger gedauert hat
       const xs = q.easy ? 0 : Math.max(0, Math.min(900, Math.round(+q.xs || 0)));
       if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = tF; d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
+      SpreadsheetApp.flush(); cache.remove('s_' + q.sid); cache.put('f_' + q.sid, String(kind), 21600); // erst nach dem Schreiben erledigt
       try { if (d.days[today_()] && d.days[today_()].done && cache.get('pt_' + q.token)) cache.put('pt_' + q.token, JSON.stringify({ t: '✅ Workout erledigt', b: 'Für heute bist du durch. Stark!' }), 21600); } catch (x) {}
       return out_({ ok: true, kind: kind, data: d });
     }
@@ -333,6 +335,7 @@ function doPost(e) {
     return out_({ ok: false, err: String(err) });
   } finally {
     if (!/^(list|me|ping|cheer|push)$/.test(q0.a || '') && !(q0.a === 'chat' && q0.do === 'sync')) try { CacheService.getScriptCache().remove('lst'); } catch (x) {}
+    try { if (!/^(list|me|ping|cheer|begin)$/.test(q0.a || '')) SpreadsheetApp.flush(); } catch (x) {} // sonst liest die nächste Anfrage einen alten Stand
     lock.releaseLock();
   }
 }
@@ -376,6 +379,7 @@ function paused_(days, ch, k) {
 // Rausgeworfen (ch.kk = Datum): raus aus Ranking, Gruppe und Mails – mit dem nächsten Workout danach wieder dabei
 function kicked_(days, ch, k) { const z = ch && ch.kk; return !!z && z <= k && !actKeys_(days).some(d => d > z && d <= k); }
 function grp_(days, ch, t) {
+  if (t > CH_END) t = CH_END; // nach der Challenge bleibt der Endstand stehen
   if (t < CH_START) return { inn: true, idle: 0, pz: false, cnt: true };
   const l = lastAct_(days, t); if (!l) return { inn: false, idle: -1, pz: false, cnt: false, never: true };
   if (kicked_(days, ch, t)) return { inn: false, idle: dd_(l, t), pz: false, cnt: false, kick: true };
@@ -901,11 +905,11 @@ function sicherung() {
   const ss = sheet_().getParent(), z = Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM. HH:mm');
   ss.getSheets().filter(x => !/^Sicherung/.test(x.getName())).forEach(x => x.copyTo(ss).setName('Sicherung ' + z + ' ' + x.getName()).hideSheet());
 }
-// einmal im Editor ausführen: Sicherung 30.11. 23:30, Siegerehrung 1.1.2027 10:00
+// einmal im Editor ausführen: Sicherung 30.11. 23:30, Siegerehrung 2.1.2027 10:00 (am 1.1. darf der 31.12. noch nachgeholt werden)
 function planFinal() {
   ScriptApp.getProjectTriggers().filter(x => /^(finalMail|sicherung)$/.test(x.getHandlerFunction())).forEach(x => ScriptApp.deleteTrigger(x));
   ScriptApp.newTrigger('sicherung').timeBased().at(new Date('2026-11-30T23:30:00+01:00')).create();
-  ScriptApp.newTrigger('finalMail').timeBased().at(new Date('2027-01-01T10:00:00+01:00')).create();
+  ScriptApp.newTrigger('finalMail').timeBased().at(new Date('2027-01-02T10:00:00+01:00')).create();
 }
 
 // Test: zeigt die Mail im Ausführungsprotokoll, ohne etwas zu senden

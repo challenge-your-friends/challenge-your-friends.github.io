@@ -95,7 +95,7 @@ function newsHtml(){const t=todayK(),n=ls("rkNews",null),me=RK.find(r=>r.me);
   if(still.length)h+='<div class="banner bad"><span class="bx" data-nx="1">✕</span>⚡ <b>'+nameList(still,3)+'</b> '+(still.length>1?"haben":"hat")+' dich überholt – du bist jetzt auf Platz '+me.pl+'. Hol dir den Platz zurück!</div>';
   if(beh.length)h+='<div class="banner good"><span class="bx" data-nx="1">✕</span>🚀 Du hast <b>'+nameList(beh,3)+'</b> überholt – jetzt Platz '+me.pl+'!</div>';
   return h}
-function cbHtml(){const st=compute();if(!st.cb||!st.cb.on||todayK()<MYS())return"";
+function cbHtml(){if(AFT())return"";const st=compute();if(!st.cb||!st.cb.on||todayK()<MYS())return"";
   const left=3-st.cb.n;
   return '<div class="banner info" style="background:#1d2a3a;color:#bcd8ff">🔁 <b>Comeback-Mission:</b> '+st.cb.n+' von 3. Noch '+left+' Workout'+(left===1?"":"s")+' in Folge, dann gibt\'s <b>+3 zurück</b>.</div>'}
 function renderExtra(){const b=$("banners");if(!b)return;
@@ -475,7 +475,7 @@ function duPop1(mine,coin,ssp){const me=state.name,L=window.DU||[];if(!me||runni
   const R=L.filter(x=>["done","coindone","sspdone","sspcoin","declined"].includes(x.st)&&(x.von===me||(x.an===me&&x.st!=="done"&&x.st!=="declined"))&&!ls("duR_"+x.id,0));
   d=R[0];if(!d)return;lsSet("duR_"+d.id,1);const other=d.von===me?d.an:d.von,n=E((duX(d.ex)||{}).n||d.exn);
   let t;if(d.st==="declined")t="🙅 <b>"+E(d.an)+"</b> hat dein Duell ("+n+") abgelehnt.";
-  else if(d.st==="done")t=(d.w===me?"🏆 Gewonnen! <b>"+E(other)+"</b> hat dein "+n+" nicht geknackt":d.w?"😤 <b>"+E(other)+"</b> hat dich geschlagen":"🤝 Unentschieden gegen <b>"+E(other)+"</b>")+"<br>"+n+": du "+E(duV(d.ex,d.v1))+" · "+E(other)+" "+E(duV(d.ex,d.v2))+(d.w===me&&d.tie?"<br>+1 Extrapunkt!":"");
+  else if(d.st==="done")t=(d.w===me?"🏆 Gewonnen! <b>"+E(other)+"</b> "+(d.v2==null||d.v2===""?"ist nicht angetreten":"hat dein "+n+" nicht geknackt"):d.w?"😤 <b>"+E(other)+"</b> hat dich geschlagen":"🤝 Unentschieden gegen <b>"+E(other)+"</b>")+"<br>"+n+": du "+E(duV(d.ex,d.v1))+" · "+E(other)+" "+(d.v2==null||d.v2===""?"nicht angetreten":E(duV(d.ex,d.v2)))+(d.w===me&&d.tie?"<br>+1 Extrapunkt!":"");
   else t=(d.st==="sspcoin"?"✂️🪨📄 2× Unentschieden – der Münzwurf entscheidet:":d.st==="sspdone"?"✂️🪨📄 "+E(d.von)+" "+(SSPI[d.sv]||"")+" · "+E(d.an)+" "+(SSPI[d.sa]||""):"🪙 Münzwurf:")+"<br><b style=\"font-size:20px\">"+E(d.w)+(d.ex==="ssp"?" gewinnt!":" bekommt den Extrapunkt!")+"</b>";
   if(d.w===me)confetti();ask(t,d.w&&d.w!==me&&d.st==="done"?()=>openDuel(other):()=>{},null,d.w&&d.w!==me&&d.st==="done"?"🔁 Revanche":"Ok",d.w&&d.w!==me&&d.st==="done"?"Später":"Schließen")}
 

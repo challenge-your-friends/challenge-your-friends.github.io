@@ -240,12 +240,14 @@ function hsh(t){let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),
 const SW={f:"f",s:"s",m:"ma",a:"ma"};
 const LAK=new Set(["Skyr","Magerquark","Hüttenkäse","Joghurt 1,5 %","Milch 1,5 %","Butter","Kochsahne 15 %","Feta light","Frischkäse light","Mozzarella light","Eiweißpulver"]);
 const AL={L:"Laktose",G:"Gluten",N:"Nüsse/Erdnüsse",E:"Ei",S:"Soja"};
-function ok(g){const t=TG[g[1]]||"";if(st.fl==="n"&&t.includes("M"))return false;if(st.fi==="n"&&t.includes("F"))return false;
- for(const a in st.al||{})if(a!=="L"&&st.al[a]&&t.includes(a))return false;const no=st.no||{};return !RZ[g[1]][0].some(z=>no[z.split("|")[0]])}
+function okA(g){const t=TG[g[1]]||"";if(st.fl==="n"&&t.includes("M"))return false;if(st.fi==="n"&&t.includes("F"))return false;
+ for(const a in st.al||{})if(a!=="L"&&st.al[a]&&t.includes(a))return false;return true}
+function ok(g){if(!okA(g))return false;const no=st.no||{};return !RZ[g[1]][0].some(z=>no[z.split("|")[0]])}
 let knapp=false;
 function plan(o){o=o===undefined?woff:o;knapp=false;const w=wk(o),r=calc(),R=rnd(hsh(w+"|"+((st.mix||{})[w]||0))),fr=st.fr==="1",ov=(st.ov||{})[w]||{},fav=st.fav||{};
  const anteil=fr?{f:.25,m:.35,a:.30,s:.10}:{m:.45,a:.40,s:.15},used={};
- const pick=t=>{let L=G.filter(g=>g[0]===t&&ok(g));if(L.length<3){knapp=true;if(!L.length)L=G.filter(g=>g[0]===t)}const F=L.filter(g=>fav[g[1]]);let g;
+ const pick=t=>{let L=G.filter(g=>g[0]===t&&ok(g));if(L.length<3){knapp=true;if(!L.length)L=G.filter(g=>g[0]===t&&okA(g));if(!L.length)L=G.filter(g=>ok(g));if(!L.length)L=G.filter(g=>okA(g))} // Allergien, Fleisch und Fisch gelten IMMER, nur „Mag ich nicht“ darf nachgeben
+  if(!L.length)L=[["-","Kein passendes Gericht",1,0]];const F=L.filter(g=>fav[g[1]]);let g;
   for(let i=0;i<8;i++){const P=F.length&&R()<.4?F:L;g=P[Math.floor(R()*P.length)];if(st.fl==="w"&&(TG[g[1]]||"").includes("M")&&R()<.65&&i<7)continue;if(!used[g[1]]||t==="s"&&used[g[1]]<2)break}
   used[g[1]]=(used[g[1]]||0)+1;return g};
  const T=[];for(let d=0;d<7;d++){const meals=[];for(const t of Object.keys(anteil)){let g=pick(t);const on=ov[d+"_"+t];if(on){const x=G.find(y=>y[1]===on);if(x)g=x}let f=r.ziel*anteil[t]/g[2];f=Math.max(.6,Math.min(1.6,Math.round(f*10)/10));meals.push({t,n:g[1],f,k:g[2]*f,p:g[3]*f,own:!!on})}T.push(meals)}
