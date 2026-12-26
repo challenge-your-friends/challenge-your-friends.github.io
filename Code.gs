@@ -905,10 +905,10 @@ function sicherung() {
   const ss = sheet_().getParent(), z = Utilities.formatDate(new Date(), 'Europe/Berlin', 'dd.MM. HH:mm');
   ss.getSheets().filter(x => !/^Sicherung/.test(x.getName())).forEach(x => x.copyTo(ss).setName('Sicherung ' + z + ' ' + x.getName()).hideSheet());
 }
-// einmal im Editor ausführen: Sicherung 30.11. 23:30, Siegerehrung 2.1.2027 10:00 (am 1.1. darf der 31.12. noch nachgeholt werden)
+// einmal im Editor ausführen: Sicherung 31.12. 23:30, Siegerehrung 2.1.2027 10:00 (am 1.1. darf der 31.12. noch nachgeholt werden)
 function planFinal() {
   ScriptApp.getProjectTriggers().filter(x => /^(finalMail|sicherung)$/.test(x.getHandlerFunction())).forEach(x => ScriptApp.deleteTrigger(x));
-  ScriptApp.newTrigger('sicherung').timeBased().at(new Date('2026-11-30T23:30:00+01:00')).create();
+  ScriptApp.newTrigger('sicherung').timeBased().at(new Date('2026-12-31T23:30:00+01:00')).create();
   ScriptApp.newTrigger('finalMail').timeBased().at(new Date('2027-01-02T10:00:00+01:00')).create();
 }
 
