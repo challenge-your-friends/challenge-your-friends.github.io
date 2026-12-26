@@ -29,7 +29,7 @@ h1{font-size:44px;line-height:1.05;font-weight:850;letter-spacing:-.02em;margin:
 <main id="home">
 <button id="zu">‹ Zurück</button>
 <h1>CYF Beat</h1>
-<p>Mach die Übung genau dann, wenn die Note die Linie trifft. Es startet langsam und wird immer schneller. Ton an. Nur zum Spaß, ohne Punkte.</p>
+<p>Mach die Übung genau dann, wenn die Note die Linie trifft. Es startet langsam und wird immer schneller. Ton an. Gibt 1 XP pro Minute, keine Ranking-Punkte.</p>
 <div id="ex"></div>
 <div id="lv"></div>
 <button class="go" id="start">Los</button>
@@ -106,9 +106,10 @@ async function start(){
 const now=()=>ac.currentTime-(ac.outputLatency||0)-G.t0;
 const stage=t=>{let i=0;while(i<G.ST.length-1&&t>=G.ST[i+1][0])i++;return i};
 function stop(fin){const g=G;if(!g)return;const t=now(),i=stage(t),n=g.N.filter(x=>x.t<=t).length,f=g.ST.length;G=null;try{g.wl&&g.wl.release()}catch(x){}$('play').hidden=true;
+ const xpN=t>=20?Math.max(1,Math.round(t/60)):0;if(xpN)try{parent!==self&&parent.postMessage({beatMin:xpN},location.origin)}catch(e){}
  if(!fin){ac.close();ac=null;if(!n){$('home').hidden=false;return}}
  $('end').hidden=false;$('et').textContent=fin?'Komplett geschafft!':'Bis Stufe '+(i+1)+' von '+f;$('en').textContent=n;
- $('ep').textContent=fin?'Bewegungen im Takt, bis zum letzten Ton. Stark!':'Bewegungen bis „'+g.ST[i][1]+'“. Nächstes Mal eine Stufe weiter?'}
+ $('ep').textContent=fin?'Bewegungen im Takt, bis zum letzten Ton. Stark!':'Bewegungen bis „'+g.ST[i][1]+'“. Nächstes Mal eine Stufe weiter?';if(xpN)$('ep').textContent+=' ⭐ +'+xpN+' XP'}
 let W=0,H=0,D=1;const hw=$('hw'),h2=hw.getContext('2d'),fg=$('fig').getContext('2d');
 function size(){D=Math.min(devicePixelRatio||1,2);W=hw.clientWidth;H=hw.clientHeight;hw.width=W*D;hw.height=H*D}
 addEventListener('resize',()=>G&&size());
