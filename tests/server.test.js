@@ -1,0 +1,28 @@
+// Server-Tests gegen den echten Code.gs mit erfundenen Nutzern: node --test tests/server.test.js
+'use strict';
+const test = require('node:test'), A = require('node:assert'), T = require('./server.js');
+const frisch = iso => { T.stelle(iso || '2026-12-29T10:00:00+01:00'); T.saeen(); }, rein = n => T.api({ a: 'login', name: n, pin: T.PIN });
+test('Anmelden: richtige PIN ja, falsche nein, nach 5 Fehlern gesperrt', () => { frisch(); A.ok(rein('TestMax').ok);
+  for (let i = 0; i < 5; i++) A.equal(T.api({ a: 'login', name: 'TestMax', pin: '9999' }).ok, false); A.match(rein('TestMax').err, /15 Minuten/); });
+test('Doppelter Name, Formel-Name und kaputte Mail werden abgelehnt', () => { frisch();
+  for (const x of [{ name: 'testmax' }, { name: '=1+1' }, { name: 'Neu', email: 'quatsch' }]) A.equal(T.api(Object.assign({ a: 'register', pin: T.PIN, email: '' }, x)).ok, false); });
+test('Ohne gültigen Token kommt niemand an Daten', () => { frisch(); for (const a of ['me', 'list', 'save', 'begin', 'finish', 'chat', 'duel', 'push', 'feedback']) A.equal(T.api({ a, token: 'falsch' }).ok, false, a); });
+test('Ranking verrät weder PIN, Token noch Mail oder private Werte', () => { frisch(); const t = rein('TestMax').token; T.api({ a: 'save', token: t, data: { ch: {}, pv: { h: 180, w0: 85 } } });
+  const l = T.api({ a: 'list', token: t }); A.equal(l.users.length, 5); A.doesNotMatch(JSON.stringify(l), /pinHash|salt|token|@example|"pv"|"w0"/); });
+test('Workout: zu schnell zählt nicht, volle Zeit zählt genau einmal', () => { frisch(); const t = rein('Fake-Fred').token, d = T.tag(0);
+  let s = T.api({ a: 'begin', token: t, w: 'K' }).sid; A.equal(T.api({ a: 'finish', token: t, sid: s }).err, 'zu schnell'); T.vor(300e3);
+  const r = T.api({ a: 'finish', token: t, sid: s }); A.equal(r.kind, 'today'); A.ok(r.data.days[d].done);
+  const n = Object.keys(r.data.days).length; A.equal(Object.keys(T.api({ a: 'finish', token: t, sid: s }).data.days).length, n); A.ok(T.api({ a: 'me', token: t }).data.days[d].done); });
+test('Start 23:55, fertig nach Mitternacht: zählt für den Starttag', () => { frisch('2026-12-29T23:55:00+01:00'); const t = rein('Neue-Nele').token, s = T.api({ a: 'begin', token: t, w: 'K' }).sid; T.vor(10 * 60e3);
+  const d = T.api({ a: 'finish', token: t, sid: s }).data.days; A.ok(d['2026-12-29']); A.equal(d['2026-12-30'], undefined); });
+test('Speichern vom Handy kann keine Trainingstage erfinden oder löschen', () => { frisch(); const t = rein('TestMax').token, v = JSON.stringify(T.api({ a: 'me', token: t }).data.days);
+  A.ok(T.api({ a: 'save', token: t, data: { days: { '2026-12-25': { done: true } }, ch: {} } }).ok); A.equal(JSON.stringify(T.api({ a: 'me', token: t }).data.days), v); });
+test('Ein Nutzer ändert nie die Zeile eines anderen', () => { frisch(); const S = T.book.getSheetByName('Users'), v = JSON.stringify(S.d.filter(r => r[0] !== 'Test-Tina')), t = rein('Test-Tina').token;
+  T.api({ a: 'save', token: t, data: { ch: { msg: { t: 'Hallo' } } } }); T.api({ a: 'email', token: t, email: 'neu@example.com', mp: 1 }); A.equal(JSON.stringify(S.d.filter(r => r[0] !== 'Test-Tina')), v); });
+test('Duell, Chat, Feedback und Sicherung laufen durch', () => { frisch(); const t = rein('TestMax').token;
+  A.ok(T.api({ a: 'chat', do: 'sync', token: t }).ok); A.ok(T.api({ a: 'feedback', token: t, kind: 'frage', text: 'Test' }).ok); T.lauf('sicherung()');
+  A.ok(T.book.getSheets().some(s => /^Sicherung .*Users$/.test(s.getName()))); A.deepEqual(T.book.getSheets().find(s => /^Sicherung .*Users$/.test(s.getName())).d, T.book.getSheetByName('Users').d); });
+test('Mails: Erinnerungen und Siegerehrung werden nur abgefangen, nicht verschickt', () => { frisch('2027-01-02T10:00:00+01:00'); T.lauf('finalMail()'); A.ok(T.mails.length > 0);
+  A.ok(T.mails.every(m => /@example\.com$|^m\.spitthoff@googlemail\.com$/.test(m.to))); A.doesNotMatch(T.mails.map(m => m.subject + m.body).join(''), /NaN|undefined|null/); });
+test('Januar: Anmelden, Ranking und Workout funktionieren nach dem Jahreswechsel', () => { frisch('2027-01-04T10:00:00+01:00'); const t = rein('TestMax').token; A.ok(T.api({ a: 'list', token: t }).ok);
+  const s = T.api({ a: 'begin', token: t, w: 'K' }).sid; T.vor(300e3); A.ok(T.api({ a: 'finish', token: t, sid: s }).ok); });
