@@ -528,7 +528,7 @@ function rekRank(){if(!$("rkTut"))return;const P=people(),rows=P.map(u=>({n:u.na
 try{renderMenu()}catch(e){}
 
 // ---------- Starttest-Pflicht ab 1.12. (vor dem ersten Workout / der ersten Challenge) ----------
-{const _st=start;start=function(k){if(k!=="X"&&todayK()>=CH0&&!tstDone(myTst().t0)){
+{const _st=start;start=function(k){if(!LDG()&&k!=="X"&&todayK()>=CH0&&!tstDone(myTst().t0)){
   ask("📏 <b>Erst der Starttest!</b><br>Bevor die Challenge losgeht, einmal kurz testen, wo du stehst: 4 Übungen, jeweils so lange bzw. so oft du kannst – ca. 8 Min<br><br>Ab 27.12. kannst du freiwillig den Abschlusstest machen und siehst, um wie viel Prozent du besser geworden bist.",()=>rekOpen("t"),null,"Zum Starttest","Später");return}
   return _st.apply(this,arguments)}}
 // 13.12.2026: Links/Rechts – die Figur zeigt eine Seite; für die andere Seite wird sie gespiegelt (grün = rechts)
