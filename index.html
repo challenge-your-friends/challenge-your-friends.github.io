@@ -481,8 +481,11 @@ function api(a,body){if(a!=="save"&&a!=="finish")return api0(a,body);
   const p=wq.then(()=>api0(a,body));wq=p.catch(()=>{}).then(()=>new Promise(z=>setTimeout(z,800)));return p}
 async function api0(a,body){
   if(!API_URL)throw new Error("noapi");
-  const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({a},body||{},{av:APP_V}))});
-  const j=await r.json();if(j&&j.err==="update")oldApp();return j;
+  // 30.12.2026: Antwort bleibt manchmal für immer aus (Handy) -> nach Zeitlimit abbrechen, dann greifen die Wiederholungen
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),({me:12e3,begin:12e3,ping:15e3,list:3e4})[a]||6e4);
+  try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({a},body||{},{av:APP_V})),signal:ac.signal});
+    const j=await r.json();if(j&&j.err==="update")oldApp();return j}
+  finally{clearTimeout(tm)}
 }
 function setSync(t){$("sync").textContent=t+(state.name?" · "+state.name:"")}
 async function initApi(){
