@@ -93,5 +93,22 @@ function janTipp(){let el=$("jTip");const t=todayK(),r=JAN()&&t>="2027-01-10"&&t
   if(!r){if(el)el.remove();return}if(!el){el=document.createElement("div");el.id="jTip";el.className="banner info";el.style.cursor="pointer";$("banners").after(el)}
   el.innerHTML="⚔️ <b>Jetzt <span></span> überholen!</b> Ihr habt beide "+r.pts+" Punkte. "+(t>=J_END?"Jetzt ist Stechen, Ablehnen geht nicht.":"Jeder setzt 1 Punkt, der Sieger bekommt beide.")+" <b>Zum Duell ›</b>";el.querySelector("span").textContent=r.name;el.onclick=()=>window.__od(r.name)}
 {const _r=renderRank;renderRank=function(){const r=_r.apply(this,arguments);try{janTipp()}catch(e){console.error(e)}return r}}
+// ---------- Neue Regeln kurz erklärt (1.1.2027, Max): ab 4.1. einmal beim Öffnen. Wer im Dezember dabei war, sieht „Das ist neu“, alle anderen die Kurzanleitung. ----------
+const jAlt=()=>Object.keys(state.days||{}).some(k=>k>=CH_START&&k<=CH_END&&state.days[k]&&state.days[k].done);
+function janRegeln(neu){let el=$("jrM");if(!el){el=document.createElement("div");el.id="jrM";el.style.cssText="display:none;position:fixed;inset:0;z-index:22;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:14px";document.body.appendChild(el)}
+  const P=(i,a,b,p,c)=>'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff14"><span style="font-size:21px;width:26px;text-align:center">'+i+'</span><span style="flex:1;font-size:15px;line-height:1.3"><b>'+a+'</b><br><span style="color:var(--mut);font-size:13px">'+b+'</span></span><b style="font-size:18px;color:var(--'+c+')">'+p+'</b></div>',w=state.g==="w";
+  el.innerHTML='<div class="card" role="dialog" aria-modal="true" aria-labelledby="jrT" style="max-width:400px;width:100%;max-height:94vh;overflow-y:auto;margin:0"><h2 id="jrT" style="margin:0 0 4px;font-size:21px">'+(neu?"👋 So funktioniert CYF":"🚀 Das ist neu im Januar")+'</h2><p style="margin:0 0 8px;font-size:14px;line-height:1.4;color:var(--mut)">'+(neu?"Trainieren, Punkte sammeln, Freunde überholen. Wer am 31.1. vorne liegt, bekommt den Wanderpokal.":"Alle starten bei 0 Punkten. Level und 🔥-Serie behältst du.")+'</p>'
+    +P("💪","Mo, Mi, Fr trainieren","Rund 20 Min, Klassik oder Kettlebell"+(w?"":". Leicht: +2"),"+3","acc")
+    +P("↺","Keine Zeit? Morgen nachholen","Volle Punkte. Erst am Sonntag: +2","+3","acc")
+    +P("✗","Gar nicht gemacht",neu?"Auch am nächsten Tag nicht nachgeholt":"Bisher waren es −3","−2","bad")
+    +P("🎁","Alle 3 Trainings der Woche","Nachgeholt zählt mit","+2","acc")
+    +P("⭐","Fokus-Workout","Einmal pro Woche, Tag egal. Reiter Challenges","+3","acc")
+    +P("🧘","Di, Do, Sa dehnen",neu?"Freiwillig, 8 bis 9 Min":"Freiwillig. Tages- und Wochen-Challenges fallen weg","0","mut")
+    +P("⚔️","Punktgleich? Duell!","Jeder setzt 1 Punkt, die Übung wird ausgelost","±1","warn")
+    +(neu?'<p class="note" style="margin:8px 0 0">🔥 Jedes geschaffte Training von Mo, Mi und Fr verlängert deine Serie. Punkte gibt es nur mit Internet und wenn du bis zum Ende durchziehst.</p>':"")
+    +'<button id="jrX" style="display:block;width:100%;margin-top:12px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#06210f;font-size:17px;font-weight:700;cursor:pointer">Alles klar, los geht\'s</button><button id="jrH" style="display:block;width:100%;margin-top:4px;padding:10px;border:0;background:none;color:var(--mut);font-size:14px;cursor:pointer">Alle Regeln ansehen</button></div>';
+  el.style.display="flex";const zu=()=>{el.style.display="none";lsSet("jRegeln",1)};$("jrX").onclick=zu;$("jrH").onclick=()=>{zu();showHelp()};if(typeof backGuard==="function")backGuard()}
+function janRegelnTry(){const t=todayK(),m=$("jrM");if(!JAN()||t>J_END||!token||!state.name||ls("jRegeln",0)||running||mVis()||(m&&m.style.display==="flex"))return;APOP=true;janRegeln(!jAlt())}
+{const _m=renderMenu;renderMenu=function(){const r=_m.apply(this,arguments);try{janRegelnTry()}catch(e){console.error(e)}return r}}
 window.jReady=1;
 try{renderMenu()}catch(e){console.error(e)}

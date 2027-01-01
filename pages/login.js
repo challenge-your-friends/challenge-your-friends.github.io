@@ -21,7 +21,7 @@ $("lgGo").onclick=async()=>{
     lsSet("hadLogin",1);
     {const prev=ls("state",{}).name||ls("lastUser","");if(prev&&prev.toLowerCase()!==String(r.name||name).toLowerCase())clearUsr();lsSet("lastUser",r.name||name)}
     if(regMode)pvFromForm("rg",name);
-    token=r.token;lsSet("token",token);lsSet("tokAt",Date.now());$("login").style.display="none";if(regMode||!ls("helpSeen",0))showHelp();applyServer(r);online=true;setSync("☁️ synchronisiert");loadRank();
+    token=r.token;lsSet("token",token);lsSet("tokAt",Date.now());$("login").style.display="none";if((regMode||!ls("helpSeen",0))&&!(JAN()&&todayK()<=J_END))showHelp();applyServer(r);online=true;setSync("☁️ synchronisiert");loadRank();
   }catch(e){$("lgErr").textContent="Keine Verbindung zum Server"}
 };
 $("bAcc").onclick=()=>{if(!token){showLogin();return}ask("🚪 <b>Abmelden?</b><br>Angemeldet als <b></b>",()=>$("accOut").onclick(),null,"Abmelden","Abbrechen");const b=$("mTxt").querySelector("b:last-child");if(b)b.textContent=state.name};

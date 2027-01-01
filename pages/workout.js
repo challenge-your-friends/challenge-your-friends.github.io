@@ -146,7 +146,7 @@ function backStep(){
   if(isOpen("modal")){$("mNo").click();return true}
   if(isOpen("rr")){if(typeof RR!=="undefined"&&RR){toast("Rekordversuch läuft – zum Abbrechen den Knopf unten nutzen");return true}
     if($("rrQ"))$("rrQ").click();else $("rr").style.display="none";return true}
-  const X=[["duM",""],["duelO",""],["nhM","nhX"],["jsv","jsvX"],["puRun",""],["spick","spX"],["more","moreX"],["exd","exdX"],["rekd","rekdX"],["rek","rekX"],["sv","svX"],["fb","fbX"],["rem","remX"],["acc","accX"],["pv","pvX"],["pick","pickX"],["help","helpX"]];
+  const X=[["jrM","jrX"],["duM",""],["duelO",""],["nhM","nhX"],["jsv","jsvX"],["puRun",""],["spick","spX"],["more","moreX"],["exd","exdX"],["rekd","rekdX"],["rek","rekX"],["sv","svX"],["fb","fbX"],["rem","remX"],["acc","accX"],["pv","pvX"],["pick","pickX"],["help","helpX"]];
   for(const [o,x] of X)if(isOpen(o)){if(o==="puRun"&&$(o).querySelector("[data-x]")){$(o).querySelector("[data-x]").click();return true}if(x&&$(x))$(x).click();else $(o).style.display="none";return true}
   if(isOpen("login"))return false;
   if(isOpen("done")){$("bBack").click();return true}
