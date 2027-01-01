@@ -8,6 +8,9 @@ async function rrStart(x,test){await unlockAudio();lock();
   $("rrB").innerHTML='<button class="rrb sec" id="rrQ">Abbrechen</button>';$("rrQ").onclick=rrQuit;
   clearInterval(RR.iv);RR.iv=setInterval(rrTick,100);rrTick();
   const P=POSE[x.p],t0=performance.now();cancelAnimationFrame(rkLoop);
+  // 1.1.2027: Navy Seal Burpee hat keine gezeichnete Figur – hier läuft beim Rekordversuch das Video
+  {const o=$("rrVid");if(o){o.pause();o.remove()}$("rrSk").style.display=""}
+  if(x.vid&&window.VFIG){const d=document.createElement("div");$("rrSk").after(d);VFIG.mount(d,VFIG.rk(x));const v=$("rrSk").nextElementSibling;v.id="rrVid";if(v.nextElementSibling&&v.nextElementSibling.classList.contains("vfl"))v.nextElementSibling.remove();$("rrSk").style.display="none";return}
   const f=now=>{if(!RR||$("rr").style.display==="none")return;const hold=x.m==="h"&&!(RR.ph==="prep"&&(RR.t0-Date.now())>4000);$("rrSk").innerHTML=poseAt(P,now-t0,hold);rkLoop=requestAnimationFrame(f)};rkLoop=requestAnimationFrame(f)}
 function rrTick(){if(!RR)return;const x=RR.x,now=Date.now();
   if(RR.ph==="prep"){const r=Math.ceil((RR.t0-now)/1000);$("rrP").textContent="GLEICH GEHT'S LOS";$("rrT").textContent=Math.max(0,r);
@@ -24,7 +27,7 @@ function rrTick(){if(!RR)return;const x=RR.x,now=Date.now();
   if(x.m==="h"){const tr=Math.floor(s/30);
     if(RR.best&&s>RR.best&&!RR.saidRec){RR.saidRec=true;beep(1500,.2);rrSay("Neuer Rekord! Weiter!");$("rrI").textContent="🎉 Neuer Rekord läuft!"}
     else if(tr>RR.lastTier){RR.lastTier=tr;beep(1000,.15);rrSay((tr*30<60?"30 Sekunden":fmtMin(tr).replace(" Min"," Minuten").replace(",5"," einhalb"))+"!"+(tr>tier(x,RR.best)?" Neues Abzeichen!":""));if(!RR.saidRec)$("rrI").textContent=badge(x,tr)+" geschafft"}}}
-function rrQuit(){if(!RR)return;clearInterval(RR.iv);RR=null;$("rr").style.display="none";say([],true);try{if(wl){wl.release();wl=null}}catch(e){}if($("rekd").style.display==="block")rekDetail($("rekd").dataset.k);else if($("rek").style.display==="block")rekRender()}
+function rrQuit(){if(!RR)return;clearInterval(RR.iv);RR=null;$("rr").style.display="none";{const o=$("rrVid");if(o)o.pause()}say([],true);try{if(wl){wl.release();wl=null}}catch(e){}if($("rekd").style.display==="block")rekDetail($("rekd").dataset.k);else if($("rek").style.display==="block")rekRender()}
 function rrStop(){const x=RR.x,el=(Date.now()-RR.s0)/1000;RR.ph="end";RR.el=el;clearInterval(RR.iv);beep(500,.3);
   $("rr").className="";
   if(x.m==="h"){RR.v=Math.floor(el);rrResult()}
