@@ -316,10 +316,10 @@ function doPost(e) {
         o[k] = { b: n_(v.b), bd: d_(v.bd), f: n_(v.f), fd: d_(v.fd), n: n_(v.n), t: n_(v.t), h: (Array.isArray(v.h) ? v.h : []).slice(-8).map(x => [d_(x && x[0]), n_(x && x[1])]) }; });
         // nie Rekorde verlieren: was der Server hat und das Handy nicht (z. B. Handy-Speicher gelöscht), bleibt; Bestwert = Maximum
         const R = cur.ch.rec || {}; Object.keys(R).forEach(k => { if (!o[k]) o[k] = R[k]; else if ((+R[k].b || 0) > o[k].b) { o[k].b = +R[k].b; o[k].bd = R[k].bd; } }); cur.ch.rec = o; }
-      if (cd.tst && typeof cd.tst === 'object') { const o = {}; ['t0', 't1'].forEach(p => { const v = cd.tst[p]; if (!v) return; const w = { d: d_(v.d), k: v.k ? 1 : 0 }; ['pu', 'plank', 'wallsit', 'hollow'].forEach(e => { if (v[e] !== undefined) w[e] = n_(v[e]); }); o[p] = w; });
+      if (cd.tst && typeof cd.tst === 'object') { const o = {}, mk = x => x === 't0' || x === 't1' || (/^20\d\d-(0[1-9]|1[0-2])$/.test(x) && x <= t.slice(0, 7)), P = Object.keys(Object.assign({}, cur.ch.tst, cd.tst)).filter(mk).sort().slice(-40); P.forEach(p => { const v = cd.tst[p]; if (!v) return; const w = { d: d_(v.d), k: v.k ? 1 : 0 }; ['pu', 'plank', 'wallsit', 'hollow'].forEach(e => { if (v[e] !== undefined) w[e] = n_(v[e]); }); o[p] = w; });
         // Tests nie löschen; ein vollständiger Starttest (t0) auf dem Server bleibt fest
         const T0 = cur.ch.tst || {}, full = x => x && ['pu', 'plank', 'wallsit', 'hollow'].every(e => x[e] !== undefined);
-        ['t0', 't1'].forEach(p => { if (T0[p] && (!o[p] || (p === 't0' && full(T0[p])))) o[p] = T0[p]; }); cur.ch.tst = o; }
+        P.forEach(p => { if (T0[p] && (!o[p] || (p === 't0' && full(T0[p])))) o[p] = T0[p]; }); cur.ch.tst = o; }
       // Ausdauer (Joggen/Rad/Schwimmen/Schritte/eigene) – selbst eingetragen, keine Punkte
       if (cd.aus && typeof cd.aus === 'object') { const A = cd.aus, k_ = x => String(x || '').replace(/[^a-z0-9]/gi, '').slice(0, 12), f_ = x => Math.max(0, Math.min(1e6, Math.round((+x || 0) * 1000) / 1000)), mo_ = x => /^\d{4}-\d\d$/.test(String(x || '')) ? String(x) : '';
         const m = {}; Object.keys(A.m || {}).filter(x => /^[a-z0-9]{1,12}\|\d{4}-\d\d$/i.test(x)).slice(-150).forEach(x => m[x] = f_(A.m[x]));
