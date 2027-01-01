@@ -38,12 +38,12 @@ function renderRank(){
   const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,pu:c.pu||0,xs:JAN()?0:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:JAN()?c.log[t]==='done':!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
     // 13.12.2026: Platz nach Punkten, bei Gleichstand entscheiden die Extra-Sekunden (wie die Endstand-Mail)
     .sort((a,b)=>b.pts-a.pts||b.pu-a.pu||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
-  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.pu===q.pu&&r.xs===q.xs?q.pl:i+1});
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&(JAN()||(r.pu===q.pu&&r.xs===q.xs))?q.pl:i+1});
   {const me=rows.find(r=>r.me);$("sRank").textContent=me&&others.length?me.pl+".":"–"}
   RK=rows;
   const med=["🥇","🥈","🥉"];
   renderBoss(rows);
-  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.pu&&rows.some(q=>q!==r&&q.pts===r.pts)?' · '+r.pu+' am Tag selbst':'')+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
+  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
   $("rankList").querySelectorAll(".rk b").forEach((b,i)=>b.textContent=rows[i].name);
 }
 const tbY={};let tbC="train";

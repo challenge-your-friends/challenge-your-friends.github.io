@@ -21,7 +21,7 @@ function janCalc(ch,g,start,tt,base){
     else log[k]=k===t?"open":"pend";
     if(dow===5&&wk>=3){bonus++;add(k,2,"b","Alle 3 Trainings der Woche")}
   }
-  Object.keys(ch||{}).forEach(x=>{const c=ch[x];if(x.slice(0,3)==="du:"&&c&&c.p&&c.at>=J_START&&c.at<=J_END)add(c.at,c.p,"d","Duell"+(c.n?" – "+String(c.n).replace(/^Duell-Extrapunkt\s*/,""):""))});
+  Object.keys(ch||{}).forEach(x=>{const c=ch[x];if(x.slice(0,3)==="du:"&&c&&c.p&&c.at>=J_START&&c.at<=J_END)add(c.at,c.p,"d","Duell"+(c.n?" "+String(c.n).replace(/^Duell-Extrapunkt\s*/,""):""))});
   return {pts,streak,best,total,pu,bonus,lost,log,ev}}
 function janCompute(S){const r=janCalc(S.ch,S.g,S.start||START,todayK(),compute(S,1).streak);return Object.assign(r,{chp:0,hard:0,cb:{on:false,n:0,c:0,last:""}})}
 // offener Sonntags-Nachholtag (Datum) oder ""

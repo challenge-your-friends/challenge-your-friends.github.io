@@ -500,7 +500,7 @@ function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
   // 13.12.2026: bei gleichen Punkten entscheiden die Extra-Sekunden (wie in der App)
-  const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.pu !== undefined ? y.pu > x.pu : (y.xs || 0) > (x.xs || 0)));
+  const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && y.pu === undefined && (y.xs || 0) > (x.xs || 0));
   const pl = 1 + act.filter(x => ah(x, me)).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
   return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
     (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
@@ -531,6 +531,7 @@ function dailyReminder() {
   try { duelSettleDaily(); } catch (e) {}
   const t = today_();
   const dow = dow_(t);
+  if (t >= addDays_(J_START, 13) && t <= J_END && dow === 0) { jDuellTipp_(t); return; }
   if (t >= J_START && t <= J_END && dow !== 0) return jRemind_(t, true);
   if (dow === 0 || t > CH_END) return; // Sonntag Ruhetag / Challenge vorbei
   const y = addDays_(t, -1);
@@ -696,9 +697,32 @@ function duRows_(s) {
   });
 }
 function duSet_(s, o, vals) { Object.keys(vals).forEach(k => s.getRange(o.row, DU_H.indexOf(k) + 1).setValue(vals[k])); }
-function duPoint_(sh, rows, key, id, t, n) {
+// 1.1.2027 (Max): Punkte-Duell im Januar – jeder setzt 1 Punkt, der Sieger bekommt beide (+1/−1, Gesamtpunkte bleiben gleich).
+// Übung zufällig aus den Klassik-Workouts (ohne Geräte), gezogen erst beim Annehmen. extra = 2 heißt Einsatz-Duell. Stechen bis 2 Tage nach Ende.
+const J_DU = { plank: ['Plank', 'h'], push: ['Liegestütz unten halten', 'h'], wallsit: ['Wandsitzen', 'h'], hollow: ['Hollow Body', 'h'], side: ['Seitstütz', 'h'], bridge1: ['Einbeinige Bridge', 'h'], squat: ['Kniebeuge halten', 'h'], split: ['Ausfallschritt halten', 'h'], yhold: ['Y-Halten', 'h'], table: ['Reverse Plank', 'h'], pike: ['Pike halten', 'h'], boat: ['V-Sitz (Boot)', 'h'], superman: ['Superman', 'h'],
+  pu: ['Liegestütze', 'r'], sq: ['Kniebeugen', 'r'], lunge: ['Ausfallschritte', 'r'], situp: ['Sit-ups', 'r'], vup: ['Klappmesser (V-Ups)', 'r'], rdl1: ['Einbeiniges Kreuzheben', 'r'], supr: ['Superman-Heben', 'r'], mc: ['Bergsteiger', 'r'], taps: ['Schulter-Tippen', 'r'], burpee: ['Burpees', 'r'], sqj: ['Strecksprung-Kniebeugen', 'r'] };
+const jDuOk_ = t => t >= J_START && t <= addDays_(J_END, 2);
+function jPush_(rows, key, tit, txt) { try { const r = rows.find(x => x.o.nameKey === key); if (r && pushModes_()[key]) pushTo_(r.o, tit, txt); } catch (e) { Logger.log('jPush ' + e); } }
+// Punkte nach einem Duell: Dezember-Regel +1, Einsatz-Duell +1/−1
+function duWin_(sh, rows, d, w, t, txt) {
+  if (+d.extra !== 2) return duPoint_(sh, rows, w, d.id, t > CH_END ? CH_END : t, 'Duell-Extrapunkt (' + d.exName + txt + ')');
+  const at = t > J_END ? J_END : t, l = w === d.von ? d.an : d.von, wn = w === d.von ? d.vonName : d.anName, ln = w === d.von ? d.anName : d.vonName;
+  duPoint_(sh, rows, w, d.id, at, 'gegen ' + ln + ' gewonnen', 1); duPoint_(sh, rows, l, d.id, at, 'gegen ' + wn + ' verloren', -1);
+}
+// Sonntags 18 Uhr ab Woche 2: Punktgleiche Paare bekommen ein Duell vorgeschlagen (je Person höchstens eins)
+function jDuellTipp_(t) {
+  const { rows } = rows_(), D = duRows_(duSheet_()), wk = 'w' + weekKey_(t), busy = {};
+  D.forEach(x => { if (+x.extra && !/^(expired|declined)$/.test(x.status) && (x.woche === wk || /^(req|go)$/.test(x.status))) busy[x.von] = busy[x.an] = 1; });
+  const L = ranking_(rows, t).filter(r => r.G.inn && !r.G.pz && r.pts > 0 && !busy[r.row.o.nameKey]), out = [];
+  for (let i = 0; i + 1 < L.length; i++) if (L[i].pts === L[i + 1].pts) {
+    const a = L[i], b = L[i + 1], pl = 1 + L.filter(x => x.pts > a.pts).length; i++; out.push([a.name, b.name]);
+    [[a, b], [b, a]].forEach(z => jPush_(rows, z[0].row.o.nameKey, '⚔️ Jetzt ' + z[1].name + ' überholen!', 'Ihr habt beide ' + z[0].pts + ' Punkte. Fordere ' + z[1].name + ' zum Duell: Jeder setzt 1 Punkt, der Sieger bekommt beide. Ranking → ⚔️'));
+  }
+  return out;
+}
+function duPoint_(sh, rows, key, id, t, n, p) {
   const r = rows.find(x => x.o.nameKey === key); if (!r) return;
-  const d = parseData_(r.o); d.ch['du:' + id] = { p: 1, at: t, n: String(n).slice(0, 40) };
+  const d = parseData_(r.o); d.ch['du:' + id] = { p: p || 1, at: t, n: String(n).slice(0, 40) };
   sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
   sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
 }
@@ -706,7 +730,7 @@ function duPoint_(sh, rows, key, id, t, n) {
 function duSettle_(s, D, sh, rows) {
   const t0 = today_(), t = t0 > CH_END && t0 < J_START ? CH_END : t0; D.filter(x => x.st0 === 'go' && x.status === 'done' && x.noshow).forEach(x => {
     duSet_(s, x, { status: 'done', sieger: x.sieger, fertig: new Date() });
-    if (+x.extra) { const w = x.sieger === x.vonName ? x.von : x.an; duPoint_(sh, rows, w, x.id, t, 'Duell-Extrapunkt (' + x.exName + ', nicht angetreten)'); }
+    if (+x.extra) { const w = x.sieger === x.vonName ? x.von : x.an; duWin_(sh, rows, x, w, t, ', nicht angetreten'); }
     x.st0 = 'done'; });
 }
 function duelSettleDaily() { const lk = LockService.getScriptLock(); if (!lk.tryLock(20000)) return; try { const { sh, rows } = rows_(), s = duSheet_(); duSettle_(s, duRows_(s), sh, rows); } finally { lk.releaseLock(); } }
@@ -724,14 +748,24 @@ function duel_(r, rows, sh, q) {
       s.appendRow([sid, new Date(), mk, me.name, to, o.o.name, 'ssp', 'Schere-Stein-Papier', 'ssp', 0, '', 'ssp', '', 0, 'w' + weekKey_(t), '', '', q.h, 1]);
       return { ok: true, id: sid, tie: false };
     }
-    const ex = String(q.ex || '').slice(0, 20), exn = safe_(String(q.exn || '').slice(0, 40)), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h';
+    const pot = q.ex === 'zufall', ex = String(q.ex || '').slice(0, 20), exn = safe_(String(q.exn || '').slice(0, 40)), art = ['h', 'r', 'st'].indexOf(q.art) >= 0 ? q.art : 'h';
     if (!/^[a-z0-9]+$/.test(ex)) return { ok: false, err: 'Ungültige Übung' };
     if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
     if (D.filter(x => /^(open|req|go)$/.test(x.status) && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
     const wk = 'w' + weekKey_(t), pa = season_(me, t).pts, pb = season_(o.o, t).pts;
     // 6.12.2026: je Spieler nur 1 Punkte-Duell pro Woche (abgelaufene/abgelehnte zählen nicht)
     const used = k => D.some(x => +x.extra && x.woche === wk && !/^(expired|declined)$/.test(x.status) && (x.von === k || x.an === k));
-    const tie = pa === pb && !used(mk) && !used(to);
+    if (pot) {
+      if (!jDuOk_(t)) return { ok: false, err: 'Punkte-Duelle gibt es nur während der Challenge' };
+      if (pa !== pb) return { ok: false, err: 'Ihr seid nicht mehr punktgleich' };
+      if (used(mk)) return { ok: false, err: 'Dein Punkte-Duell für diese Woche ist schon gelaufen' };
+      if (used(to)) return { ok: false, err: o.o.name + ' hatte diese Woche schon ein Punkte-Duell' };
+      const pid = Utilities.getUuid().slice(0, 8);
+      s.appendRow([pid, new Date(), mk, me.name, to, o.o.name, 'zufall', 'Zufallsübung', 'h', '', '', 'req', '', 2, wk, '']);
+      jPush_(rows, to, '⚔️ ' + me.name + ' fordert dich zum Punkte-Duell!', 'Ihr habt beide ' + pa + ' Punkte. Jeder setzt 1 Punkt, der Sieger bekommt beide. Du hast 24 Stunden zum Annehmen.');
+      return { ok: true, id: pid, tie: true };
+    }
+    const tie = t <= CH_END && pa === pb && !used(mk) && !used(to);
     const id = Utilities.getUuid().slice(0, 8);
     s.appendRow([id, new Date(), mk, me.name, to, o.o.name, ex, exn, art, '', '', 'req', '', tie ? 1 : 0, wk, '']);
     return { ok: true, id: id, tie: tie };
@@ -740,6 +774,12 @@ function duel_(r, rows, sh, q) {
   if (!d) return { ok: false, err: 'Duell nicht gefunden' };
   if (q.do === 'answer' && d.status === 'req') {
     if (d.an !== mk) return { ok: false, err: 'Das Duell ist nicht für dich' };
+    if (d.ex === 'zufall') {
+      const K = Object.keys(J_DU), e = K[Math.floor(Math.random() * K.length)];
+      duSet_(s, d, { status: 'go', fertig: new Date(), ex: e, exName: J_DU[e][0], art: J_DU[e][1] });
+      jPush_(rows, d.von, '⚔️ ' + me.name + ' hat angenommen!', 'Ausgelost: ' + J_DU[e][0] + '. Du hast 24 Stunden.');
+      return { ok: true, go: true, ex: e, exn: J_DU[e][0] };
+    }
     duSet_(s, d, { status: 'go', fertig: new Date() });
     return { ok: true, go: true };
   }
@@ -753,7 +793,7 @@ function duel_(r, rows, sh, q) {
     if (other === '') { duSet_(s, d, isV ? { v1: v } : { v2: v }); return { ok: true, wait: true }; }
     const v1 = isV ? v : +d.v1, v2 = isA ? v : +d.v2, w = v1 > v2 ? d.von : v2 > v1 ? d.an : '', wn = w === d.von ? d.vonName : w === d.an ? d.anName : '';
     duSet_(s, d, { v1: v1, v2: v2, status: 'done', sieger: wn, fertig: new Date() });
-    if (w && +d.extra) duPoint_(sh, rows, w, d.id, t, 'Duell-Extrapunkt (' + d.exName + ')');
+    if (w && +d.extra) duWin_(sh, rows, d, w, t, '');
     return { ok: true, sieger: wn, v1: v1, v2: v2, extra: !!(+d.extra) };
   }
   if (q.do === 'answer') {
@@ -762,12 +802,12 @@ function duel_(r, rows, sh, q) {
     const v = Math.round(+q.v || 0); if (!(v >= 0 && v < 100000)) return { ok: false, err: 'Ungültiger Wert' };
     const w = v > +d.v1 ? mk : v < +d.v1 ? d.von : '', wn = w === mk ? me.name : w === d.von ? d.vonName : '';
     duSet_(s, d, { v2: v, status: 'done', sieger: wn, fertig: new Date() });
-    if (w && +d.extra) duPoint_(sh, rows, w, d.id, t, 'Duell-Extrapunkt (' + d.exName + ')');
+    if (w && +d.extra) duWin_(sh, rows, d, w, t, '');
     return { ok: true, sieger: wn, v1: +d.v1, v2: v, extra: !!(+d.extra) };
   }
   if (q.do === 'decline') {
     if (d.an !== mk || (d.status !== 'open' && d.status !== 'req')) return { ok: false, err: 'Geht nicht mehr' };
-    const coin = !!q.coin && !!(+d.extra), ssp = !coin && !!(+d.extra) && !!SSP_[q.ssp];
+    const coin = !!q.coin && +d.extra === 1, ssp = !coin && +d.extra === 1 && !!SSP_[q.ssp];
     duSet_(s, d, ssp ? { status: 'ssp', sspAn: q.ssp, sspVon: '', runde: 1, fertig: new Date() } : { status: coin ? 'coin' : 'declined', fertig: new Date() });
     return { ok: true, coin: coin, ssp: ssp };
   }
@@ -803,7 +843,7 @@ function duel_(r, rows, sh, q) {
 }
 function duelList_() {
   const s = sheet_().getParent().getSheetByName('Duelle'); if (!s) return [];
-  return duRows_(s).slice(-120).map(x => ({ id: String(x.id), z: x.ms, von: String(x.vonName), an: String(x.anName), ex: String(x.ex), exn: String(x.exName), art: String(x.art), v1: x.status === 'go' || x.status === 'req' || x.v1 === '' ? null : +x.v1, v2: x.status === 'go' || x.v2 === '' ? null : +x.v2, d1: x.v1 !== '', d2: x.v2 !== '', ns: !!x.noshow, acc: x.status === 'go' ? (x.fertig instanceof Date ? x.fertig.getTime() : Date.parse(x.fertig) || x.ms) : 0, st: String(x.status), w: String(x.sieger || ''), tie: !!(+x.extra), sa: /^ssp(done|coin)$/.test(x.status) ? String(x.sspAn) : !!x.sspAn, sv: /^ssp(done|coin)$/.test(x.status) ? String(x.sspVon) : !!x.sspVon, rd: +x.runde || 0 }));
+  return duRows_(s).slice(-120).map(x => ({ id: String(x.id), z: x.ms, von: String(x.vonName), an: String(x.anName), ex: String(x.ex), exn: String(x.exName), art: String(x.art), v1: x.status === 'go' || x.status === 'req' || x.v1 === '' ? null : +x.v1, v2: x.status === 'go' || x.v2 === '' ? null : +x.v2, d1: x.v1 !== '', d2: x.v2 !== '', ns: !!x.noshow, acc: x.status === 'go' ? (x.fertig instanceof Date ? x.fertig.getTime() : Date.parse(x.fertig) || x.ms) : 0, st: String(x.status), w: String(x.sieger || ''), tie: !!(+x.extra), pot: +x.extra === 2, sa: /^ssp(done|coin)$/.test(x.status) ? String(x.sspAn) : !!x.sspAn, sv: /^ssp(done|coin)$/.test(x.status) ? String(x.sspVon) : !!x.sspVon, rd: +x.runde || 0 }));
 }
 
 // ---------- Freunde & Chat (Blätter "Freunde" und "Nachrichten") ----------

@@ -330,14 +330,15 @@ function duClose(){const el=$("duelO");if(el)el.style.display="none"}
 // ---------- Punkte-Duell (6.12.2026): punktgleich → ⚔️ am Namen; max. 1 Punkte-Duell pro Woche je Spieler ----------
 const duWk=d=>weekKey(key(new Date(d.z||0)));
 function ptUsed(n){const wk=weekKey(todayK());return (window.DU||[]).some(d=>d.tie&&(d.von===n||d.an===n)&&!/^(expired|declined)$/.test(d.st)&&duWk(d)===wk)}
-function ptState(name){const me=RK.find(r=>r.me),him=RK.find(r=>r.name===name);if(!me||!him||name===state.name||me.pts!==him.pts||(todayK()>CH_END&&!JAN())||todayK()>J_END)return "";
+function ptState(name){const me=RK.find(r=>r.me),him=RK.find(r=>r.name===name);if(!me||!him||name===state.name||me.pts!==him.pts||(todayK()>CH_END&&!JAN())||todayK()>addDays(J_END,2)||(JAN()&&me.pts<1&&him.pts<1))return "";
   if(ptUsed(state.name))return "meUsed";if(ptUsed(name))return "himUsed";
   if((window.DU||[]).some(d=>/^(open|req|go|ssp|coin)$/.test(d.st)&&((d.von===name&&d.an===state.name)||(d.an===name&&d.von===state.name))))return "running";return "ok"}
-window.ptState=ptState;window.__rd=()=>renderDuels();window.__po=()=>paintOnline();
+window.ptState=ptState;window.__od=n=>openDuel(n);window.__rd=()=>renderDuels();window.__po=()=>paintOnline();
 function openDuel(name){if(!token){showLogin();return}if(name===state.name)return;
   const open=(window.DU||[]).find(d=>/^(open|req|go)$/.test(d.st)&&((d.von===name&&d.an===state.name)||(d.an===name&&d.von===state.name)));
   if(open){if(duMyTurn(open))duAccept(open);else toast(open.st==="req"?"⚔️ Anfrage läuft – "+name+" muss erst annehmen":"⚔️ Euer Duell läuft schon – "+name+" ist dran");return}
-  const me=RK.find(r=>r.me),tie=ptState(name)==="ok";
+  const me=RK.find(r=>r.me),tie=ptState(name)==="ok"&&!JAN();
+  if(JAN()&&ptState(name)==="ok")return ask('⚔️ <b>Punkte-Duell gegen '+E(name)+'</b><br>Ihr habt beide <b>'+me.pts+' Punkte</b>. Jeder setzt 1 Punkt, der Sieger bekommt beide.<div style="margin:10px 0;font-size:20px;text-align:center"><b style="color:var(--acc)">Sieg '+(me.pts+1)+'</b> · <b style="color:var(--bad)">Niederlage '+(me.pts-1)+'</b></div><span style="font-size:14px;color:var(--mut)">🎲 Die Übung wird beim Annehmen ausgelost. Danach habt ihr 24 Stunden. Bei Unentschieden behält jeder seinen Punkt.</span>',()=>duAct({do:"new",to:name,ex:"zufall",exn:"",art:"h"},()=>toast("⚔️ Anfrage an "+name+" ist raus")),null,"Herausfordern","Abbrechen");
   const H=LIB.filter(x=>x.m==="h"),Rp=LIB.filter(x=>x.m==="r"||x.m==="r60"),el=duOverlay(),rec=myRec();
   const btn=x=>'<button data-x="'+x.id+'">'+E(x.n)+'<small>'+(rec[x.id]?"Dein Rekord: "+E(fmtVL(x,rec[x.id].b)):"noch kein Rekord")+'</small></button>';
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>⚔️ '+(tie?'Punkte-Duell':'Duell')+' gegen <span id="duN"></span></h1><button class="chip" id="duX">✕</button></div>'
@@ -352,7 +353,7 @@ function openDuel(name){if(!token){showLogin();return}if(name===state.name)retur
 function duMyTurn(d){const me=state.name;return (d.st==="req"&&d.an===me)||(d.st==="open"&&d.an===me)||(d.st==="go"&&((d.von===me&&!d.d1)||(d.an===me&&!d.d2)))}
 const duUntil=d=>new Date((d.acc||d.z)+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr";
 function duGo(d,x){DUEL={mode:"res",d,x};rrStart(x)}
-function duAccept(d){const x=duX(d.ex);if(!x){toast("Diese Übung kennt deine App noch nicht – bitte App neu laden");return}
+function duAccept(d){const x=d.ex==="zufall"?{id:"zufall",m:"h",n:"Zufallsübung"}:duX(d.ex);if(!x){toast("Diese Übung kennt deine App noch nicht – bitte App neu laden");return}
   const opp=d.von===state.name?d.an:d.von;
   if(d.st==="req"||d.st==="go")return duCard(d,x,opp);
   ask('⚔️ <b>'+E(d.von)+'</b> fordert dich heraus!<br><b>'+E(x.n)+'</b> – vorgelegt: <b>'+E(duV(d.ex,d.v1))+'</b>. Schlag das!'+(d.tie?'<br><span style="color:var(--warn)">Es geht um +1 Extrapunkt.</span>':'')+'<br><span style="font-size:13px;color:var(--mut)">Zeit bis '+new Date(d.z+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+' Uhr</span>',
@@ -363,16 +364,16 @@ css.textContent+="#duM{display:none;position:fixed;inset:0;z-index:21;background
 function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div");el.id="duM";document.body.appendChild(el)}
   const me=state.name,hold=x.m==="h",oppDone=d.st==="go"&&(d.von===me?d.d2:d.d1),req=d.st==="req";
   const until=req?new Date(d.z+864e5).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"})+" Uhr":duUntil(d);
-  const why='🏅 Der Sieger bekommt ein Abzeichen.'+(d.tie?'<br><b style="color:var(--warn)">⭐ Ihr seid punktgleich – der Sieger bekommt zusätzlich +1 Extrapunkt.</b>':'')+'<br>Verlieren kostet <b>keine</b> Punkte.';
+  const why='🏅 Der Sieger bekommt ein Abzeichen.'+(d.pot?'<br><b style="color:var(--warn)">⭐ Jeder setzt 1 Punkt, der Sieger bekommt beide.</b>':d.tie?'<br><b style="color:var(--warn)">⭐ Ihr seid punktgleich – der Sieger bekommt zusätzlich +1 Extrapunkt.</b>':'')+(d.pot?'':'<br>Verlieren kostet <b>keine</b> Punkte.');
   const how=hold?'Halten – wer <b>länger</b> durchhält, gewinnt.':'Wiederholungen am Stück – wer <b>mehr</b> schafft, gewinnt.';
   let h='<div class="card">';
   // 13.12.2026: kurz – eine Zeile, drei Knöpfe, Regeln zum Aufklappen
   if(req)h+='<h2>⚔️ '+E(d.von)+' fordert dich: '+E(x.n)+'</h2>'
-    +'<div class="ds">'+(d.tie?'<b style="color:var(--warn)">⭐ +1 Punkt möglich</b> · ':'🏅 nur Ehre · ')+'Verlieren kostet nichts</div>'
-    +'<details class="ds"><summary>So läuft\'s</summary>'+how+' Ihr macht beide die Übung innerhalb von 24 Std. – blind, keiner sieht das Ergebnis des anderen. Wer nicht mitmacht, verliert.</details>'
-    +'<button class="db p" data-o="now">✅ Jetzt machen</button>'
-    +'<button class="db" data-o="acc">⏰ Annehmen, später machen<small>24 Std. Zeit · Ranking → ⚔️ Duelle</small></button>'
-    +'<button class="db" data-o="dec">🙅 Ablehnen'+(d.tie?'<small>Oder Münzwurf / Schere-Stein-Papier vorschlagen</small>':'')+'</button>'
+    +'<div class="ds">'+(d.pot?'<b style="color:var(--warn)">⭐ Jeder setzt 1 Punkt, der Sieger bekommt beide.</b><br>🎲 Die Übung wird ausgelost, sobald du annimmst. Ablehnen kostet nichts.':(d.tie?'<b style="color:var(--warn)">⭐ +1 Punkt möglich</b> · ':'🏅 nur Ehre · ')+'Verlieren kostet nichts')+'</div>'
+    +'<details class="ds"><summary>So läuft\'s</summary>'+(d.pot?'':how)+' Ihr macht beide die Übung innerhalb von 24 Std. – blind, keiner sieht das Ergebnis des anderen. Wer nicht mitmacht, verliert.</details>'
+    +'<button class="db p" data-o="now">'+(d.pot?'🎲 Annehmen und Übung auslosen':'✅ Jetzt machen')+'</button>'
+    +(d.pot?'':'<button class="db" data-o="acc">⏰ Annehmen, später machen<small>24 Std. Zeit · Ranking → ⚔️ Duelle</small></button>')
+    +'<button class="db" data-o="dec">🙅 Ablehnen'+(d.tie&&!d.pot?'<small>Oder Münzwurf / Schere-Stein-Papier vorschlagen</small>':'')+'</button>'
     +'<div class="note" style="text-align:center;margin-top:8px"><a class="undo" data-o="x" style="display:inline">Schließen</a> · gilt bis '+E(until)+'</div>';
   else h+='<h2>⚔️ Duell gegen '+E(opp)+' – du bist dran</h2><div class="dx">'+E(x.n)+'</div>'
     +'<div class="ds"><b class="t">Stand</b>'+(oppDone?E(opp)+' ist <b>schon fertig</b>. Das Ergebnis bleibt geheim, bis du deinen Versuch gemacht hast.':'Noch keiner hat seinen Versuch gemacht. Keiner sieht das Ergebnis des anderen, bis beide fertig sind.')+'</div>'
@@ -383,7 +384,7 @@ function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div"
   el.innerHTML=h+'</div>';el.style.display="flex";
   const close=()=>{el.style.display="none";setTimeout(()=>{try{renderRank()}catch(e){}},500)};
   el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{const o=b.dataset.o;el.style.display="none";
-    if(o==="now")duAct({do:"answer",id:d.id},()=>duGo(d,x));
+    if(o==="now")duAct({do:"answer",id:d.id},r=>{if(r.ex){const y=Object.assign({},d,{ex:r.ex,exn:r.exn,st:"go",acc:Date.now()});duSeen[d.id]=1;duCard(y,duX(r.ex),opp);return}duGo(d,x)});
     else if(o==="acc")duAct({do:"answer",id:d.id},()=>toast("✅ Angenommen – du hast 24 Std. Zeit"));
     else if(o==="dec")duDecline(d);
     else if(o==="go")duGo(d,x);
@@ -391,7 +392,7 @@ function duCard(d,x,opp){let el=$("duM");if(!el){el=document.createElement("div"
 async function duAct(body,ok){try{const r=await api("duel",Object.assign({token},body));if(r.ok){if(ok)ok(r)}else toast(r.err==="unbekannte Aktion"?"Duelle werden gerade freigeschaltet – gleich nochmal":r.err||"Fehler");await loadRank();return r}catch(e){toast("Keine Verbindung");return null}}
 const SSPI={s:"✂️",t:"🪨",p:"📄"},SSPN={s:"Schere",t:"Stein",p:"Papier"};
 const sspBtns=attr=>'<div class="row" style="gap:8px;margin-top:6px">'+Object.keys(SSPI).map(k=>'<button class="chip" style="font-size:22px;padding:8px 14px" '+attr+'="'+k+'" title="'+SSPN[k]+'">'+SSPI[k]+'</button>').join("")+'</div>';
-function duDecline(d){if(d.tie){const el=duOverlay();
+function duDecline(d){if(d.tie&&!d.pot){const el=duOverlay();
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1>Duell ablehnen?</h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:8px 0 14px">Es geht um den Extrapunkt. Statt zu kämpfen kannst du das Glück entscheiden lassen – <b id="duV"></b> muss zustimmen.</p>'
    +'<button class="wbtn" id="duCoin" style="text-align:center"><b style="margin:0">🪙 Münzwurf vorschlagen</b><span>50 : 50, entschieden sobald zugestimmt</span></button>'
    +'<div class="card" style="margin-top:10px"><h3>✂️🪨📄 Schere-Stein-Papier</h3><p class="note" style="margin:0">Wähl jetzt geheim – der andere sieht deine Wahl nicht. Bei Gleichstand geht es in die nächste Runde.</p>'+sspBtns("data-sh")+'</div>'
@@ -407,19 +408,19 @@ function duCoin(d,ok){duAct({do:"coin",id:d.id,ok:ok?1:0},r=>{if(ok){confetti();
 {const _r=rrResult;rrResult=function(){const D0=DUEL,v=RR&&RR.v;_r.apply(this,arguments);if(!D0)return;DUEL=null;if(!v)return;
   const box=$("rrI");if(box)box.insertAdjacentHTML("beforeend",'<br><span id="duRes" style="color:var(--warn)">⚔️ Duell wird übertragen …</span>');
   const put=t=>{const e=$("duRes");if(e)e.textContent=t};
-  if(D0.mode==="res"){const opp=D0.d.von===state.name?D0.d.an:D0.d.von;duAct({do:"res",id:D0.d.id,v},r=>{if(r.wait)put("✅ Dein Ergebnis ist gespeichert – geheim, bis "+opp+" auch fertig ist.");else if(r.sieger===state.name){confetti();put("🏆 Du hast das Duell gewonnen ("+duV(D0.d.ex,D0.d.von===state.name?r.v2:r.v1)+" bei "+opp+")"+(r.extra?" – +1 Extrapunkt!":"!"))}else if(r.sieger)put("😤 "+r.sieger+" gewinnt mit "+duV(D0.d.ex,D0.d.von===state.name?r.v2:r.v1)+". Revanche im Ranking!");else put("🤝 Unentschieden – genau gleich!")});return}
+  if(D0.mode==="res"){const opp=D0.d.von===state.name?D0.d.an:D0.d.von;duAct({do:"res",id:D0.d.id,v},r=>{if(r.wait)put("✅ Dein Ergebnis ist gespeichert – geheim, bis "+opp+" auch fertig ist.");else if(r.sieger===state.name){confetti();put("🏆 Du hast das Duell gewonnen ("+duV(D0.d.ex,D0.d.von===state.name?r.v2:r.v1)+" bei "+opp+")"+(r.extra?(D0.d.pot?" – beide Punkte gehen an dich!":" – +1 Extrapunkt!"):"!"))}else if(r.sieger)put("😤 "+r.sieger+" gewinnt mit "+duV(D0.d.ex,D0.d.von===state.name?r.v2:r.v1)+". Revanche im Ranking!");else put("🤝 Unentschieden – genau gleich!")});return}
   if(D0.mode==="new")duAct({do:"new",to:D0.to,ex:D0.x.id,exn:D0.x.n,art:D0.x.u==="st"?"st":D0.x.m==="h"?"h":"r",v},r=>put("⚔️ Herausforderung an "+D0.to+" ist raus"+(r.tie?" – es geht um +1 Extrapunkt!":"! Er/sie hat 24 Std. zum Kontern.")));
   else duAct({do:"answer",id:D0.d.id,v},r=>{if(r.sieger===state.name){confetti();put("🏆 Du hast das Duell gewonnen"+(r.extra?" – +1 Extrapunkt!":"!"))}else if(r.sieger)put("😤 "+r.sieger+" bleibt vorne ("+duV(D0.d.ex,r.v1)+"). Revanche im Ranking!");else put("🤝 Unentschieden – genau gleich!")})}}
 {const _q=rrQuit;rrQuit=function(){DUEL=null;return _q.apply(this,arguments)}}
 function renderDuels(){const rl=$("rankList");if(!rl)return;const me=state.name,L=window.DU||[];
   rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];if(!r)return;el.style.cursor="pointer";el.onclick=e=>{if(e.target.closest("button"))return;r.me?openPtsHist(r.name):openProfile(r.name)}});
   rl.querySelectorAll(".rk").forEach((el,i)=>{const r=RK[i];el.querySelectorAll(".pdu").forEach(x=>x.remove());if(!r||r.me||ptState(r.name)!=="ok")return;const nm=el.querySelector(".nm");if(!nm)return;
-    const b=document.createElement("button");b.className="pdu";b.textContent="⚔️ Punkte-Duell +1";b.onclick=e=>{e.stopPropagation();openDuel(r.name)};nm.appendChild(b)});
+    const b=document.createElement("button");b.className="pdu";b.textContent=JAN()?"⚔️ Punktgleich: Duell":"⚔️ Punkte-Duell +1";b.onclick=e=>{e.stopPropagation();openDuel(r.name)};nm.appendChild(b)});
   rl.querySelectorAll(".dutag").forEach(x=>x.remove()); // Duell-Abzeichen nur noch im Profil (6.12.2026)
   let card=$("duelCard");if(!card){card=document.createElement("div");card.className="card";card.id="duelCard";const rc=rl.closest(".card");if(rc)rc.after(card);else return}
   const mine=me?L.filter(d=>duMyTurn(d)):[],coin=me?L.filter(d=>d.von===me&&d.st==="coin"):[],ssp=me?L.filter(d=>d.st==="ssp"&&((d.von===me&&!d.sv)||(d.an===me&&!d.sa))):[],sspW=me?L.filter(d=>d.st==="ssp"&&((d.von===me&&d.sv)||(d.an===me&&d.sa))):[],wait=me?L.filter(d=>((d.von===me&&d.st==="open")||(d.an===me&&d.st==="coin")||((d.von===me||d.an===me)&&/^(req|go)$/.test(d.st)))&&!duMyTurn(d)):[],done=L.filter(d=>["done","coindone","sspdone","sspcoin"].includes(d.st)).sort((a,b)=>b.z-a.z).slice(0,6);
-  const line=d=>{const x=duX(d.ex),n=x?x.n:d.exn;return '<b>'+E(d.von)+'</b> ⚔️ <b>'+E(d.an)+'</b> · '+E(n)+(d.tie?' · 🏅 um 1 Punkt':'')};
-  let h='<h3>⚔️ Duelle</h3><p class="note" style="margin:-4px 0 8px">⭐ <b>Punkte-Duell:</b> Bei Punktgleichstand steht ⚔️ am Namen – der Sieger bekommt +1 Punkt (je Spieler 1× pro Woche). Name antippen: Punkte-Verlauf, Freunde, Duell um die Ehre.</p>';
+  const line=d=>{const x=duX(d.ex),n=x?x.n:d.exn;return '<b>'+E(d.von)+'</b> ⚔️ <b>'+E(d.an)+'</b> · '+E(n)+(d.pot?' · ⭐ 1 Punkt Einsatz':d.tie?' · 🏅 um 1 Punkt':'')};
+  let h='<h3>⚔️ Duelle</h3><p class="note" style="margin:-4px 0 8px">⭐ <b>Punkte-Duell:</b> Bei Punktgleichstand steht ⚔️ am Namen. '+(JAN()?'Jeder setzt 1 Punkt, der Sieger bekommt beide. Die Übung wird ausgelost':'Der Sieger bekommt +1 Punkt')+' (je Spieler 1× pro Woche). Name antippen: Punkte-Verlauf, Freunde, Duell um die Ehre.</p>';
   mine.forEach(d=>h+='<div class="dui">🔔 '+line(d)+(d.st==="req"?'<br>'+E(d.von)+' fordert dich heraus – nimmst du an?<div class="row"><button class="chip" data-acc="'+E(d.id)+'" style="border-color:var(--acc);color:var(--acc)">Annehmen</button><button class="chip" data-dec="'+E(d.id)+'">Ablehnen</button></div>':d.st==="go"?'<br>Du bist dran – Ergebnis bleibt geheim, bis beide fertig sind. Bis '+duUntil(d)+'<div class="row"><button class="chip" data-acc="'+E(d.id)+'" style="border-color:var(--acc);color:var(--acc)">Jetzt machen</button></div>':'<br>Vorgelegt: <b>'+E(duV(d.ex,d.v1))+'</b> – du bist dran!<div class="row"><button class="chip" data-acc="'+E(d.id)+'" style="border-color:var(--acc);color:var(--acc)">Annehmen & loslegen</button><button class="chip" data-dec="'+E(d.id)+'">Ablehnen</button></div>')+'</div>');
   coin.forEach(d=>h+='<div class="dui">🪙 '+E(d.an)+' schlägt einen Münzwurf um den Extrapunkt vor ('+E((duX(d.ex)||{}).n||d.exn)+').<div class="row"><button class="chip" data-cy="'+E(d.id)+'" style="border-color:var(--acc);color:var(--acc)">Einverstanden – werfen</button><button class="chip" data-cn="'+E(d.id)+'">Nein</button></div></div>');
   ssp.forEach(d=>h+='<div class="dui">✂️🪨📄 '+(d.ex==="ssp"?(d.rd>1?'Runde '+d.rd+' gegen '+E(d.von===me?d.an:d.von)+' – Unentschieden, nochmal wählen:':E(d.von)+' fordert dich zu Schere-Stein-Papier heraus – wähl geheim:'):d.von===me?E(d.an)+' will Schere-Stein-Papier um den Extrapunkt ('+E((duX(d.ex)||{}).n||d.exn)+'). Einverstanden? Dann wähl geheim:':'Runde '+d.rd+' Schere-Stein-Papier gegen '+E(d.von)+' – wähl geheim:')+sspBtns('data-sp="'+E(d.id)+'" data-h')+(d.von===me&&d.rd<=1&&d.ex!=="ssp"?'<div class="row"><button class="chip" data-sn="'+E(d.id)+'">Nein, kein Glücksspiel</button></div>':d.ex==="ssp"&&d.an===me&&d.rd<=1?'<div class="row"><button class="chip" data-sx="'+E(d.id)+'">Ablehnen</button></div>':'')+'</div>');
@@ -507,7 +508,7 @@ function openPtsHist(n){const S=userByName(n);if(!S)return;const el=duOverlay();
 function openProfile(name){if(!token){showLogin();return}const PS=ptState(name),el=duOverlay(),fr=CHAT.fr.includes(name),inc=CHAT.inc.includes(name),out=CHAT.out.includes(name),bl=CHAT.bl.includes(name),on=ONL[name];
   el.innerHTML='<div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><h1 id="pfN"></h1><button class="chip" id="duX">✕</button></div><p class="note" style="margin:4px 0 14px" id="pfS"></p><p class="note" style="margin:-8px 0 14px" id="pfW"></p>'
    +'<button class="wbtn" id="pfP" style="text-align:center"><b style="margin:0">📊 Punkte-Verlauf</b><span>Woher die Punkte kommen – Tag für Tag</span></button>'
-   +(PS==="ok"?'<button class="wbtn" id="pfD" style="text-align:center;border:1px solid var(--warn)"><b style="margin:0;color:var(--warn)">⚔️ Punkte-Duell um +1 Punkt</b><span>Ihr seid punktgleich – wer gewinnt, zieht vorbei</span></button>'
+   +(PS==="ok"?'<button class="wbtn" id="pfD" style="text-align:center;border:1px solid var(--warn)"><b style="margin:0;color:var(--warn)">⚔️ Punkte-Duell</b><span>'+(JAN()?'Jeder setzt 1 Punkt, der Sieger bekommt beide':'Ihr seid punktgleich – wer gewinnt, zieht vorbei')+'</span></button>'
      :'<button class="wbtn" id="pfD" style="text-align:center"><b style="margin:0">⚔️ Herausfordern – nur Ehre</b><span>'+(PS==="meUsed"?"Ohne Punkte – dein Punkte-Duell für diese Woche ist schon gelaufen":PS==="himUsed"?"Ohne Punkte – "+E(name)+" hatte diese Woche schon ein Punkte-Duell":"Ohne Punkte – um Punkte geht es nur bei Punktgleichstand")+'</span></button>')
    +(fr?'<button class="wbtn" id="pfC" style="text-align:center"><b style="margin:0">💬 Nachricht schreiben</b><span>Einzelchat – nur ihr beide</span></button>'
      :bl?'<button class="wbtn" id="pfU" style="text-align:center"><b style="margin:0">🔓 Blockierung aufheben</b><span>Du hast diese Person blockiert</span></button>'
