@@ -20,7 +20,7 @@ function badgeCount(rec){let n=0;Object.keys(rec||{}).forEach(k=>{if(LIBK[k])n+=
 function pct(a,b){return a>0?Math.round((b-a)/a*100):null}
 
 // ---------- Gruppe ----------
-function people(){return others.filter(u=>u.name!==state.name).concat(state.name?[{name:state.name,start:state.start,days:state.days,ch:state.ch,me:true}]:[])}
+function people(alle){return others.filter(u=>u.name!==state.name&&(alle||!u.out)).concat(state.name?[{name:state.name,start:state.start,days:state.days,ch:state.ch,me:true}]:[])}
 function crowns(){const best={};people().forEach(u=>{const r=(u.ch&&u.ch.rec)||{};Object.keys(r).forEach(k=>{const v=r[k].b||0;if(!v||!LIBK[k])return;if(!best[k]||v>best[k].v)best[k]={v,names:[u.name]};else if(v===best[k].v)best[k].names.push(u.name)})});return best}
 
 // ---------- Zeit unter Spannung ----------

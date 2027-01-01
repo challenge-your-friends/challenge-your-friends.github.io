@@ -141,15 +141,19 @@ function season_(o, t) {
   const L = ((c.ch.jn || {}).l) || {}, y = addDays_(t, -1), start = dstr_(o.start) || '2026-11-23', ok = k => jTag_(k) && k >= start && !L[k];
   return Object.assign(c, jan_(c.ch, g, start, t, c.streak), { xs: 0, start: start, done: !ok(t) && !ok(y), cbOn: false, openT: ok(t), openY: ok(y), fok: !!((c.ch.jn || {}).f || {})[weekKey_(t)] });
 }
-// Erinnerungen im Januar: in Woche 1 alle, die im Dezember aktiv waren, danach wer im Januar schon trainiert hat
-function jMail_(me, t) {
+// 1.1.2027 (Max): Ab 4.1. bekommt nur Mails/Push, wer seit dem 1.1. in der App war. Wer bis 4.1., 22 Uhr nicht da war, ist raus aus den Listen – mit dem nächsten Öffnen der App wieder drin.
+const J_IN = '2027-01-01', J_RAUS = '2027-01-04 22:00';
+function jSeen_(o, props) { const f = x => x instanceof Date ? Utilities.formatDate(x, 'Europe/Berlin', 'yyyy-MM-dd') : '', s = String((props || PropertiesService.getScriptProperties().getProperties())['seen_' + o.nameKey] || '').slice(0, 10), u = f(o.updated); return s > u ? s : u; }
+function jRaus_(o, props) { return Utilities.formatDate(new Date(), 'Europe/Berlin', 'yyyy-MM-dd HH:mm') >= J_RAUS && jSeen_(o, props) < J_IN; }
+// Erinnerungen im Januar: wer trainiert hat (bis 14 Tage Pause); wer noch nie trainiert hat, bis 14 Tage nach dem letzten Öffnen der App
+function jMail_(me, t, props) {
   const o = me.row.o; if (me.G.kick || me.G.pz || !o.start) return false; if (!me.G.never) return me.G.inn;
-  return t <= addDays_(J_START, 6) && (actKeys_(me.days).length > 0 || me.start >= '2026-12-20');
+  const s = jSeen_(o, props); return s >= J_IN && t <= addDays_(s > J_START ? s : J_START, 14);
 }
 function jRemind_(t, abends) {
-  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), PM = pushModes_();
+  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), PM = pushModes_(), SP = PropertiesService.getScriptProperties().getProperties();
   rank.forEach(me => { try {
-    const o = me.row.o, pu = PM[o.nameKey]; if (!jMail_(me, t) || !(me.openT || (me.openY && abends))) return;
+    const o = me.row.o, pu = PM[o.nameKey]; if (!jMail_(me, t, SP) || !(me.openT || (me.openY && abends))) return;
     const mailOk = o.email && me.mp >= (abends ? 1 : 2), pushOk = pu && (abends || pu >= 2); if (!mailOk && !pushOk) return;
     const tit = !abends ? '☀️ Guten Morgen ' + o.name + '!' : me.openT ? '😢 ' + o.name + ', dein Training ist noch offen!' : '↺ ' + o.name + ', heute noch nachholen!';
     const txt = me.openT ? (abends ? 'Klassik oder Kettlebell, rund 20 Minuten. Heute nicht? Morgen gibt es noch volle Punkte.' : 'Heute ist Trainingstag: Klassik oder Kettlebell, rund 20 Minuten.') : 'Das Training von gestern zählt heute noch voll. Ab morgen sind es −2 Punkte.';
@@ -160,10 +164,10 @@ function jRemind_(t, abends) {
   archiveCopies_();
 }
 function jWeekly_(t) {
-  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), medal = ['🥇', '🥈', '🥉'], mon = weekKey_(t), gp = jGroupPts_(rank, t);
+  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), medal = ['🥇', '🥈', '🥉'], mon = weekKey_(t), gp = jGroupPts_(rank, t), SP = PropertiesService.getScriptProperties().getProperties();
   const table = act.map((r, j) => (medal[j] || (j + 1) + '.') + ' ' + r.name + ' – ' + r.pts + ' Punkte' + (r.streak >= 3 ? ' (🔥 ' + r.streak + ')' : '') + '\n').join('');
   rank.forEach(me => {
-    const o = me.row.o; if (!o.email || me.mp === 0 || !jMail_(me, t)) return;
+    const o = me.row.o; if (!o.email || me.mp === 0 || !jMail_(me, t, SP)) return;
     const L = ((me.ch.jn || {}).l) || {}, n = [0, 2, 4].filter(i => L[addDays_(mon, i)]).length, so = jSo_(me.ch, me.start, t);
     const body = 'Hey ' + o.name + ',\n\ndiese Woche: ' + n + ' von 3 Trainings' + (me.fok ? ' und das Fokus-Workout' : '') + ' 💪\n' + placeTxt_(me, act) +
       (so ? '↺ Heute ist Nachhol-Tag: ein verpasstes Training gibt noch +2 statt −2.\n' : '') + (dow_(t) === 0 && !me.fok ? '⭐ Fokus-Workout noch offen: bis heute Abend +3 (Reiter Challenges).\n' : '') +
@@ -392,9 +396,10 @@ function doPost(e) {
       const meL = byToken(q.token);
       if (!meL) return out_({ ok: false, err: 'auth' });
       CacheService.getScriptCache().put('tk_' + q.token, JSON.stringify({ k: meL.o.nameKey, n: meL.o.name }), 21600);
+      const SP = PropertiesService.getScriptProperties().getProperties();
       const lo = ({ ok: true, users: rows.map(r => {
         let d = {}; try { d = JSON.parse(r.o.data || '{}'); } catch (e) {}
-        return { name: r.o.name, start: dstr_(r.o.start), days: d.days || {}, ch: d.ch || {}, bx: +d.bx || 0, g: d.g || '' };
+        return { name: r.o.name, start: dstr_(r.o.start), days: d.days || {}, ch: d.ch || {}, bx: +d.bx || 0, g: d.g || '', out: jRaus_(r.o, SP) ? 1 : undefined };
       }), rx: rxList_(rows), du: duelList_() }), js = JSON.stringify(lo);
       if (js.length < 95000) try { CacheService.getScriptCache().put('lst', js, 20); } catch (x) {}
       return ContentService.createTextOutput(js).setMimeType(ContentService.MimeType.JSON);
@@ -988,7 +993,7 @@ function aufraeumen() { archiveCopies_(14); }
 // ---------- Tagesbericht für Max, täglich 23:30 (1.12.2026) ----------
 function tagesberichtText_(t) {
   t = t || today_(); const { rows } = rows_(), P = PropertiesService.getScriptProperties(), props = P.getProperties();
-  const L = rows.map(r => { const d = parseData_(r.o), seen = String(props['seen_' + r.o.nameKey] || ''), upd = r.o.updated instanceof Date ? Utilities.formatDate(r.o.updated, 'Europe/Berlin', 'yyyy-MM-dd') : '';
+  const L = rows.filter(r => !jRaus_(r.o, props)).map(r => { const d = parseData_(r.o), seen = String(props['seen_' + r.o.nameKey] || ''), upd = r.o.updated instanceof Date ? Utilities.formatDate(r.o.updated, 'Europe/Berlin', 'yyyy-MM-dd') : '';
     const cre = r.o.created instanceof Date ? Utilities.formatDate(r.o.created, 'Europe/Berlin', 'yyyy-MM-dd') : '';
     const tst = d.ch && d.ch.tst && d.ch.tst.t0 || {}, tn = ['pu', 'plank', 'wallsit', 'hollow'].filter(k => tst[k] !== undefined).length;
     const dec = Object.keys(d.days || {}).filter(k => k >= CH_START && d.days[k] && d.days[k].done).length;
