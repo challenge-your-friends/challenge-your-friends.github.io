@@ -43,7 +43,7 @@ function build(k){
   w.forEach((x,i)=>{const e=EX[x[0]];let sec=x[1];if(e.hold&&k!=="C")sec+=bonus;
     const fam=x[0]==="wy"?"yhold":x[0].replace(/1?[LR]$/,"");cnt[fam]=(cnt[fam]||0)+1;s.push({type:"work",sec,base:x[1],ex:x[0],set:cnt[fam]});
     if(x[2]>0&&i<w.length-1)s.push({type:"rest",sec:x[2],ex:w[i+1][0]});});
-  if(easy&&isPlan(k))easify(s,0);
+  if(easy&&k==="J")janLeicht(s,0);else if(easy&&isPlan(k))easify(s,0);
   else if(k!=="C"&&bonus>0)s.forEach(st=>{if(st.type==="work"&&EX[st.ex]&&EX[st.ex].hold)st.xb=bonus});
   return fitSpeech(s,0);
 }
@@ -59,7 +59,7 @@ function easify(s,from){
 async function lock(){try{if(navigator.wakeLock)wl=await navigator.wakeLock.request("screen")}catch(e){}}
 // ---------- Schummel-Schutz: Start/Ende beim Server melden ----------
 let sidP=null;
-async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k==="S"?"K":k,c:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;if(r.err==="auth")return "";throw new Error("busy")}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
+async function beginSess(k){for(let i=0;i<3;i++){try{const r=await api("begin",{token,w:k==="S"?"K":k,c:k==="J"?"kl":k==="F"?W.F.xw:k==="C"&&curChal?curChal.id:"",n:k==="C"&&curChal?curChal.n:""});if(r.ok)return r.sid;if(r.err==="unbekannte Aktion")return null;if(r.err==="auth")return "";throw new Error("busy")}catch(e){await new Promise(z=>setTimeout(z,2000))}}return ""}
 function pendL(){const l=ls("pend",[]);return Array.isArray(l)?l:[]}
 function warnSync(t){setSync(t);const d=$("doneTxt");if(d&&$("done").style.display==="block")d.insertAdjacentHTML("beforeend",'<br><span style="color:var(--warn)">'+t+'</span>')}
 const finOn={},fast={};
@@ -94,7 +94,7 @@ async function start(k,np){if(!np&&k!=="X"&&LDG()){ldPaint();return}if(!LDG()&&j
   curW=k;noPts=!!np;RUN_D=todayK();RUN_T=Date.now();
   const p=unlockAudio();
   steps=build(k);idx=0;usedL={};sidV=undefined;sidP=(needNet&&!np)?beginSess(k):null;if(sidP){const my=sidP;my.then(sid=>{if(sidP===my){sidV=sid;saveRun()}if(sidP===my&&running&&sid==="")offMid(k)})}
-  $("bEasy").style.display=isPlan(k)&&!easy?"block":"none";pz5=0;setTimeout(pz5Paint,0);$("bPause").textContent="Pause";$("bStop").textContent=k==="C"?"❌ Nicht geschafft":"Stopp";running=true;paused=false;
+  $("bEasy").style.display=(isPlan(k)||k==="J")&&!easy?"block":"none";pz5=0;setTimeout(pz5Paint,0);$("bPause").textContent="Pause";$("bStop").textContent=k==="C"?"❌ Nicht geschafft":"Stopp";running=true;paused=false;
   $("menu").style.display="none";$("done").style.display="none";$("run").style.display="block";
   lock();
   await p;
@@ -125,7 +125,7 @@ function render(){$("time").textContent=Math.ceil(remain);$("barf").style.width=
 function once(k,f){if(!said[k]){said[k]=1;f()}}
 // ---------- Schutz: Workout überlebt Neuladen, Zurück-Taste und versehentliches Schließen ----------
 let sidV,lastSave=0;
-function saveRun(){if(!running)return;lastSave=Date.now();lsSet("run",{d:RUN_D||todayK(),t0:RUN_T,at:Date.now(),k:curW,steps,idx,remain,easy,noPts,chal:curW==="C"?curChal:null,w:curW==="X"||curW==="S"?W[curW]:undefined,sid:sidV,net:!!sidP||sidV!==undefined})}
+function saveRun(){if(!running)return;lastSave=Date.now();lsSet("run",{d:RUN_D||todayK(),t0:RUN_T,at:Date.now(),k:curW,steps,idx,remain,easy,noPts,chal:curW==="C"?curChal:null,w:/^[XSJF]$/.test(curW)?W[curW]:undefined,sid:sidV,net:!!sidP||sidV!==undefined})}
 function clearRun(){try{localStorage.removeItem("run")}catch(e){}}
 function pauseNow(){if(running&&!paused){paused=true;musOn(false);$("bPause").textContent="Weiter ▶";say([],true)}saveRun()}
 function unpause(){paused=false;lastTick=Date.now();$("bPause").textContent="Pause";musOn(steps[idx]&&steps[idx].type==="work")}
@@ -170,7 +170,7 @@ async function resumeRun(r){curW=r.k;steps=r.steps;idx=r.idx;easy=r.easy||0;noPt
   RUN_D=r.d;RUN_T=r.t0||r.at;if(r.w)W[r.k]=r.w;if(r.k==="X"&&!W.X)W.X={t:"Training",s:[]};
   sidV=r.sid;sidP=r.sid?Promise.resolve(r.sid):null;if(!r.sid&&r.net&&r.sid!==null)noPts=true;
   const p=unlockAudio();
-  $("bEasy").style.display=isPlan(curW)&&!easy?"block":"none";pz5Paint();$("bStop").textContent=curW==="C"?"❌ Nicht geschafft":"Stopp";
+  $("bEasy").style.display=(isPlan(curW)||curW==="J")&&!easy?"block":"none";pz5Paint();$("bStop").textContent=curW==="C"?"❌ Nicht geschafft":"Stopp";
   running=true;paused=true;$("bPause").textContent="Weiter ▶";
   $("menu").style.display="none";$("done").style.display="none";$("run").style.display="block";
   backGuard();lock();await p;
@@ -206,7 +206,7 @@ function tick(){
 function finish(){
   running=false;clearRun();musStop();clearInterval(timer);beep(1000,.2);setTimeout(()=>beep(1300,.4),250);
   try{if(wl)wl.release()}catch(e){}
-  const c0=compute(),p0=c0.pts,ez=easy&&isPlan(curW)?1:0;
+  const c0=compute(),p0=c0.pts,ez=easy&&(isPlan(curW)||curW==="J")?1:0;
   try{if(W[curW]&&W[curW].xw&&window.xwCount)xwCount(W[curW].xw)}catch(e){}
   const r=(curW==="X"?{txt:W.X.dt||"🎯 Einzelübung – zählt nicht für Punkte."}:noPts?{txt:curW==="S"&&!spSun()?"🧩 Eigenes Workout geschafft – zählt nicht für Punkte, macht aber stark. 💪":curW==="S"&&spTotal()<SP_MIN?"🧩 Kurzes Wunsch-Workout – unter 6 Min zählt es nicht für den Sonntagspunkt. Stark war es trotzdem.":"📡 Ohne Verbindung trainiert – zählt nicht für Punkte. Stark war es trotzdem."}:curW==="C"?chalDone():markDay(curW))||{};
   setTimeout(()=>syncFinish(ez),300);

@@ -35,11 +35,11 @@
   <div class="card">
     <div class="cal-h"><button id="calPrev">‹</button><h3 id="calTitle" style="margin:0"></h3><button id="calNext">›</button></div>
     <div class="grid" id="cal"></div><div style="text-align:center"><a class="undo" id="calTog" style="display:inline">Ganzer Monat ▾</a></div>
-    <div class="legend">✓ +3 (leicht +2) · ↺ nachgeholt = +1 statt −3 · ✗ −3 · So freiwillig +1<br><span id="wkPlan"></span></div>
+    <div class="legend" id="calLeg">✓ +3 (leicht +2) · ↺ nachgeholt = +1 statt −3 · ✗ −3 · So freiwillig +1<br><span id="wkPlan"></span></div>
   </div>
   </div>
   <div id="tab-chal" style="display:none"><div id="chalBox"></div><div class="note">Komplett durchziehen = Punkte. Wochen-Challenge: Mo–Sa = +4, mit Sonntag +5 · verpasster Tag am nächsten Tag nachholbar.</div><div id="eggBox"></div></div>
-  <div id="tab-rank" style="display:none"><div id="bossBox"></div><div class="card"><h3>🏆 Ranking</h3><div class="note" style="margin:-4px 0 8px">Preise am 31.12.: 🥇 <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</div><div id="rankList"></div></div><button class="wbtn" id="bShareRk" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">📤 Meinen Stand teilen</b><span>als Bild für WhatsApp, Status oder Story</span></button><button class="wbtn" id="bInvR" style="text-align:center;padding:12px;border:1px solid #3ddc84"><b style="font-size:16px;margin:0">👥 Freunde einladen</b><span>Link per WhatsApp schicken – je mehr, desto härter das Ranking</span></button><div class="note" id="grpNote" style="margin-bottom:10px"></div><div class="note" id="rankNote">Bei Punktgleichheit liegt vorne, wer mehr Extra-Sekunden eingestellt hat (Mehr → Steigerung).<br>Freunde einladen: einfach den Link zu dieser Seite schicken. Jede/r registriert sich mit Benutzername + PIN.</div></div>
+  <div id="tab-rank" style="display:none"><div id="bossBox"></div><div class="card"><h3>🏆 Ranking</h3><div class="note" id="rkPreis" style="margin:-4px 0 8px">Preise am 31.12.: 🥇 <b>Wanderpokal</b> + 20 € Gutschein bei Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack</div><div id="rankList"></div></div><button class="wbtn" id="bShareRk" style="text-align:center;padding:12px"><b style="font-size:16px;margin:0">📤 Meinen Stand teilen</b><span>als Bild für WhatsApp, Status oder Story</span></button><button class="wbtn" id="bInvR" style="text-align:center;padding:12px;border:1px solid #3ddc84"><b style="font-size:16px;margin:0">👥 Freunde einladen</b><span>Link per WhatsApp schicken – je mehr, desto härter das Ranking</span></button><div class="note" id="grpNote" style="margin-bottom:10px"></div><div class="note" id="rankNote">Bei Punktgleichheit liegt vorne, wer mehr Extra-Sekunden eingestellt hat (Mehr → Steigerung).<br>Freunde einladen: einfach den Link zu dieser Seite schicken. Jede/r registriert sich mit Benutzername + PIN.</div></div>
   <div id="tab-chat" style="display:none"></div>
   <div id="tab-more" style="display:none">
   <button class="wbtn" id="bInvM" style="text-align:center;padding:12px;border:1px solid #3ddc84"><b style="font-size:16px;margin:0">👥 Freunde einladen</b><span>Link per WhatsApp schicken – je mehr, desto härter das Ranking</span></button>
@@ -71,7 +71,7 @@
     <h3>🏅 Meilensteine</h3>
     <div id="msList"></div>
   </div>
-  <div class="note">+3 geschafft · −3 verpasst · nachholen am nächsten Tag oder Sonntag: aus −3 wird +1. <a href="#" onclick="showHelp();return false">Alle Punkte ›</a></div>
+  <div class="note" id="ptNote">+3 geschafft · −3 verpasst · nachholen am nächsten Tag oder Sonntag: aus −3 wird +1. <a href="#" onclick="showHelp();return false">Alle Punkte ›</a></div>
   </div>
 </div>
 
@@ -229,7 +229,7 @@
 <div id="exd"><div style="max-width:480px;margin:0 auto"><div class="row" style="justify-content:space-between"><span class="note">Übung</span><button class="chip" id="exdX">Zurück ✕</button></div><div id="exdBody"></div><button class="wbtn" id="exdX2" style="text-align:center;margin-top:16px"><b>Verstanden 👍</b></button></div></div>
 <div id="help"><div style="max-width:480px;margin:0 auto">
 <div class="row" style="justify-content:space-between"><h1>❓ So geht's</h1><button class="chip" id="helpX">Schließen ✕</button></div>
-<div class="hq">
+<div class="hq" id="hlpD">
 <p><b>Das Wichtigste in 30 Sekunden:</b></p>
 <ul>
 <li>💪 <b>Jeden Tag Mo–Sa:</b> „▶ Workout starten“ tippen, Ton an, Handy hinlegen – der Coach sagt alles an.</li>
@@ -275,44 +275,45 @@
 <script src="vox.js?v=2"></script>
 <script src="vox2.js?v=1"></script>
 <script src="mus.js?v=3"></script>
-<script src="data/uebungen.js?v=1"></script>
+<script src="data/uebungen.js?v=2"></script>
+<script src="components/januar-punkte.js?v=1"></script>
 <script src="components/speicher.js?v=1"></script>
 <script src="pages/login.js?v=1"></script>
-<script src="components/punkte.js?v=1"></script>
-<script src="pages/start.js?v=1"></script>
-<script src="pages/challenges.js?v=1"></script>
-<script src="pages/ranking.js?v=1"></script>
+<script src="components/punkte.js?v=2"></script>
+<script src="pages/start.js?v=2"></script>
+<script src="pages/challenges.js?v=2"></script>
+<script src="pages/ranking.js?v=2"></script>
 <script src="components/audio.js?v=1"></script>
 <script src="fig/skizzen.js?v=1"></script>
 <script src="data/erklaerungen.js?v=1"></script>
-<script src="pages/workout.js?v=1"></script>
-<script src="pages/wunsch-workout.js?v=1"></script>
+<script src="pages/workout.js?v=2"></script>
+<script src="pages/wunsch-workout.js?v=2"></script>
 <script src="pages/mehr.js?v=1"></script>
 <script src="components/eigene-musik.js?v=1"></script>
 <script src="components/app-start.js?v=1"></script>
 <script src="fig/rekorde-posen.js?v=1"></script>
 <script src="data/rekorde-katalog.js?v=1"></script>
-<script src="data/extra-workouts.js?v=1"></script>
+<script src="data/extra-workouts.js?v=2"></script>
+<script src="pages/januar.js?v=1"></script>
 <script src="pages/rekorde.js?v=1"></script>
 <script src="pages/rekordversuch.js?v=1"></script>
 <script src="fig/upper-body-3d.js?v=1"></script>
 <script src="fig/skizzen-3d.js?v=1"></script>
 <script src="pages/ausdauer.js?v=1"></script>
 <script src="pages/tageszaehler.js?v=1"></script>
-<script src="pages/liegestuetz-2027.js?v=1"></script>
+<script src="pages/liegestuetz-2027.js?v=2"></script>
 <script src="components/design.js?v=1"></script>
 <script src="components/uebung-anpassen.js?v=1"></script>
 <script src="fig/trophaeen.js?v=1"></script>
-<script src="pages/social.js?v=1"></script>
+<script src="pages/social.js?v=2"></script>
 <script src="push.js?v=1"></script>
-<script src="kbw.js?v=25"></script>
-<script src="ernw.js?v=7"></script>
+<script src="kbw.js?v=26"></script>
 <script src="kbflow.js?v=7"></script>
 <script src="fig/kettlebell-figur.js?v=1"></script>
 <script src="muskel.js?v=4"></script>
 <script src="fig/video-figur.js?v=1"></script>
 <script src="components/fx.js?v=1"></script>
-<script src="components/xp.js?v=1"></script>
+<script src="components/xp.js?v=2"></script>
 <script src="rate.js?v=9"></script>
 <script src="pages/beat.js?v=1"></script>
 </body>

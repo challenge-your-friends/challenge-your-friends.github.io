@@ -13,6 +13,7 @@ const T0=/^(rta|rtb|pu27\d\d)$/;
 function parts(u){const P={w:0,v:0,f:0,c:0,p:0,r:0,a:0,m:0},D=u.days||{},C=u.ch||{},wk={};
   Object.keys(D).forEach(k=>{const d=D[k];if(!d||!d.done)return;P.w+=mD(isRest(k)?"S":d.w||planFor(k));if(!isRest(k)){const m=weekKey(k);wk[m]=(wk[m]||0)+1}});
   Object.keys(wk).forEach(m=>{if(wk[m]>=6)P.v+=15});
+  {const L=((C.jn||{}).l)||{},z={};Object.keys(L).forEach(k=>{const m=weekKey(k);z[m]=(z[m]||0)+1});Object.keys(z).forEach(m=>{if(z[m]>=3)P.v+=15})}
   const R=C.rec||{};Object.keys(R).forEach(k=>{if(k.slice(0,2)!=="xw")return;const id=k.slice(2),n=Math.min(400,+R[k].n||+R[k].b||0),w=typeof XW!=="undefined"&&XW.find(x=>x.id===id);P.f+=n*(id==="kb"?20:w?Math.max(1,Math.round(xwSec(w)/60)):10)});
   Object.keys(C).forEach(k=>{const c=C[k];if(c&&typeof c==="object"&&+c.p>0&&!c.failed&&/^(d:|w:|e:|du|g:)/.test(k))P.c+=Math.min(12,2*c.p)});
   const Z=C.zl||{};Object.keys(Z).forEach(k=>{if(/^pu27\d\d$/.test(k))Object.keys(Z[k]||{}).forEach(d=>{const s=Math.round((parse(d)-parse("2027-01-01"))/864e5)+1;if(s>=1&&Z[k][d]>=s)P.p+=Math.ceil(s/25)})});

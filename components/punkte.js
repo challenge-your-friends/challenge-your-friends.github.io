@@ -2,14 +2,15 @@
 // Flammen erst ab 3 Workouts in Folge: "4🔥"
 const flame=n=>n>=3?n+"🔥":String(n);
 // Flammen verloren – einmal melden (Nachholen rettet die Serie noch)
-function lostCheck(st){const L=st.lost;if(!L||L.k<addDays(todayK(),-2)||ls("lostSeen","")===L.k||st.streak>=3)return;lsSet("lostSeen",L.k);
+function lostCheck(st){const L=st.lost;if(!L||L.k<addDays(todayK(),JAN()?-3:-2)||ls("lostSeen","")===L.k||st.streak>=3)return;lsSet("lostSeen",L.k);
   setTimeout(()=>autoTry(()=>ask("😢 <b>Flammen verloren!</b><br>Deine Serie von <b>"+L.n+"🔥</b> ist gerissen."+(canMkSoon(L.k)?"<br><br>💡 Noch zu retten: heute dein Workout machen und danach eins zum Nachholen – dann brennt die Serie weiter.":"<br><br>Kopf hoch – nach 3 Workouts in Folge brennt sie wieder. 💪"),()=>{},null,"Los geht's","Schließen")),600)}
-const canMkSoon=k=>addDays(k,1)===todayK();
+const canMkSoon=k=>!JAN()&&addDays(k,1)===todayK();
 // Wertung: Frauen bekommen auf "Leicht" die vollen Punkte; bei Punktgleichheit zählen zuerst die Normal-Workouts der Frauen, dann alle Normal-Workouts
 function askG(){if(!state||!state.name||state.g)return;if($("modal").style.display==="flex"){setTimeout(askG,3000);return}
   APOP=true;ask("⚖️ <b>Für die faire Wertung:</b> Bist du eine Frau oder ein Mann?<br><small>Frauen bekommen auf „Leicht“ die vollen Punkte. Sonst wird nichts gespeichert.</small>",()=>setG("w"),()=>setG("m"),"Frau","Mann")}
 function setG(v){state.g=v;lsSet("state",state);save();renderMenu()}
-function compute(S){
+function compute(S,dez){
+  if(!dez&&JAN())return janCompute(S||state);
   S=S||state;const tt=todayK();const t=tt>CH_END?CH_END:tt;let st0=S.start||START;if(tt>=CH_START&&st0<CH_START)st0=CH_START;let pts=0,streak=0,best=0,total=0,bonus=0,weekRun=0,lost=null,hard=0,owed=false,cbC=0,cbWk="",cbLast="";
   const log={};
   let k=st0;
@@ -38,6 +39,7 @@ function compute(S){
 
 // ---------- Punkte-Verlauf (gleiche Logik wie compute) – beim Antippen eines Namens im Ranking ----------
 function ptsHist(S){
+  if(JAN())return janCompute(S).ev.slice().sort((a,b)=>a.k<b.k?1:a.k>b.k?-1:0);
   const tt=todayK(),t=tt>CH_END?CH_END:tt;let st0=S.start||START;if(tt>=CH_START&&st0<CH_START)st0=CH_START;
   const WT=["So","Mo","Di","Mi","Do","Fr","Sa"],wd=k=>WT[parse(k).getDay()];
   const ev=[],add=(k,p,l,c)=>{if(p||c==="x")ev.push({k,p,l,c})},WN={A:"Workout Tag A",B:"Workout Tag B",K:"Kurztag-Workout",C:"Workout"},CH=S.ch||{};

@@ -49,7 +49,7 @@ let todayW="K",curChal=null,easy=0,noPts=false;
 const XMAS=k=>k>="2026-12-24"&&k<="2026-12-26";
 const DESC={A:"🪑 Stuhl + Handtuch (ca. 1 m) · Oberkörper und Beine im Wechsel: Liegestütz · Wandsitzen · Ausfallschritt · Hände pressen · Bridge · Dips · Handtuch ziehen · Pike · Reverse Plank · Plank · ca. 12 Min",B:"Handtuch (ca. 1 m) · Bursts · Ellbogen-Drücken · Handtuch-Rudern · Y/W-Halten · Bizeps · Hollow · Dead Bug · Seitstütz · Bird-Dog · Plank · ca. 13 Min",K:"Plank · Kniebeuge · Waden · Hüftbeuger- und Brustdehnung · ca. 6 Min"};
 // Ab 1.12. starten alle bei 0: nichts vor dem 1.12. zählt oder muss nachgeholt werden
-const MYS=()=>{const s0=state.start||START;return (todayK()>=CH_START&&s0<CH_START)?CH_START:s0};
+const MYS=()=>{const s0=state.start||START;if(todayK()>="2027-01-04")return s0>"2027-01-04"?s0:"2027-01-04";return (todayK()>=CH_START&&s0<CH_START)?CH_START:s0};
 const rnd=n=>Math.floor(Math.random()*n);
 const $=id=>document.getElementById(id);
 

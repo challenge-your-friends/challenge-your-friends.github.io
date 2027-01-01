@@ -14,7 +14,7 @@ const PLAN = {1:'Tag A', 2:'Kurztag', 3:'Tag B', 4:'Kurztag', 5:'Tag A', 6:'Kurz
 function planName_(t) { const n = PLAN[dow_(t)]; if (!n || n === 'Kurztag') return n; const wk = Math.round((new Date(weekKey_(t) + 'T12:00:00Z') - new Date('2026-11-23T12:00:00Z')) / 6048e5); return (((wk % 2) + 2) % 2 === 1) ? (n === 'Tag A' ? 'Tag B' : 'Tag A') : n; }
 const CH_START = '2026-12-01', CH_END = '2026-12-31';
 // Schummel-Schutz: Workouts zählen nur mit Start-/End-Meldung und Mindestdauer
-const MIN_SEC = { A: 600, B: 680, K: 290, C: 100 }; // 25.11.2026: Plank 60 s, kürzere Pausen
+const MIN_SEC = { A: 600, B: 680, K: 290, C: 100, J: 840, F: 480 }; // 25.11.2026: Plank 60 s, kürzere Pausen
 const CH_P = { d: 2, w: 5 };
 function dstr_(v) { return (v instanceof Date) ? Utilities.formatDate(v, 'Europe/Berlin', 'yyyy-MM-dd') : String(v || ''); }
 function weekKey_(k) { return addDays_(k, -((dow_(k) + 6) % 7)); }
@@ -80,6 +80,99 @@ function finish_(d, start0, s, t, easy) {
   if (dow_(y) !== 0 && y >= start && !(d.days[y] && d.days[y].done)) { d.days[y] = D(); return 'nach'; }
   return 'extra';
 }
+// ---------- Januar-Challenge 2027 (1.1.2027) ----------
+// Mo/Mi/Fr Pflicht (Klassik oder Kettlebell, ein Ranking), Di/Do/Sa Dehnen ohne Punkte, ein Fokus-Workout pro Woche.
+// Geschafft +3 (leicht +2, Frauen +3) · am nächsten Tag nachgeholt: volle Punkte · sonntags nachgeholt +2 (leicht +1) · verpasst −2 ·
+// alle 3 der Woche +2 · Fokus +3. Gespeichert in ch.jn: {l:{Tag:{at,w,e}}, f:{Wochenmontag:{at,w}}}. Rechnung wie components/januar-punkte.js.
+const J_START = '2027-01-04', J_END = '2027-01-31', J_FOKUS = { rf7: 'Rückenfit', bk3: 'Bauchbrenner komplett', ld6: 'Leg Day', ub3: 'Upper Body' };
+function jTag_(k) { return k >= J_START && k <= J_END && [1, 3, 5].indexOf(dow_(k)) >= 0; }
+function jan_(ch, g, start, tt, base) {
+  const J = (ch && ch.jn) || {}, L = J.l || {}, F = J.f || {}, t = tt > J_END ? J_END : tt, y = addDays_(t, -1), st0 = start > J_START ? start : J_START;
+  let pts = 0, streak = base || 0, total = 0, pu = 0, wk = 0;
+  for (let k = J_START; k <= t; k = addDays_(k, 1)) {
+    const dow = dow_(k);
+    if (dow === 1) { wk = 0; if (F[k]) { total++; pts += 3; } }
+    if (!jTag_(k) || k < st0) continue;
+    const d = L[k];
+    if (d) { total++; wk++; streak++; if (d.at === k) pu++; pts += (dow_(d.at) === 0 ? 2 : 3) - (d.e && g !== 'w' ? 1 : 0); }
+    else if (k < y) { pts -= 2; streak = 0; }
+    if (dow === 5 && wk >= 3) pts += 2;
+  }
+  Object.keys(ch || {}).forEach(x => { const c = ch[x]; if (x.slice(0, 3) === 'du:' && c && c.p && c.at >= J_START && c.at <= J_END) pts += c.p; });
+  return { pts, streak, total, pu };
+}
+function jSo_(ch, start, t) {
+  const L = ((ch && ch.jn) || {}).l || {}; if (dow_(t) !== 0 || t < J_START || t > J_END || Object.keys(L).some(k => L[k].at === t)) return '';
+  for (let i = 6; i >= 1; i--) { const k = addDays_(t, -i); if (jTag_(k) && k >= start && !L[k]) return k; }
+  return '';
+}
+function janFinish_(d, start0, s, t, easy) {
+  const start = start0 || '2026-11-23', J = d.ch.jn = d.ch.jn || {}; J.l = J.l || {}; J.f = J.f || {};
+  if (t < J_START || t > J_END) return 'probe';
+  const y = addDays_(t, -1), id = s.w === 'F' ? String(s.c || '') : s.c === 'kb' ? 'kb' : 'kl', D = () => easy ? { at: t, w: id, e: 1 } : { at: t, w: id };
+  if (s.w === 'F') { if (!J_FOKUS[id]) return 'badchal'; const m = weekKey_(t); if (J.f[m]) return 'extra'; J.f[m] = { at: t, w: id }; return 'fokus'; }
+  const ok = k => jTag_(k) && k >= start && !J.l[k];
+  if (ok(t)) { J.l[t] = D(); return 'today'; }
+  if (ok(y)) { J.l[y] = D(); return 'nach'; }
+  const so = jSo_(d.ch, start, t); if (so) { J.l[so] = D(); return 'so:' + so; }
+  return 'extra';
+}
+function jAct_(ch) { const J = (ch && ch.jn) || {}, a = []; ['l', 'f'].forEach(x => Object.keys(J[x] || {}).forEach(k => a.push(J[x][k].at))); return a.sort(); }
+function jLast_(ch, k) { return jAct_(ch).filter(x => x <= k).pop() || ''; }
+function jKick_(ch, k) { const z = ch && ch.kk; return !!z && z >= J_START && z <= k && !jAct_(ch).some(d => d > z && d <= k); }
+function jGrp_(days, ch, t) {
+  if (t > J_END) t = J_END; const l = jLast_(ch, t); if (!l) return { inn: false, idle: -1, pz: false, cnt: false, never: true, kick: !!(ch && ch.kk) };
+  const idle = dd_(l, t); if (jKick_(ch, t)) return { inn: false, idle: idle, pz: false, cnt: false, kick: true };
+  const pz = paused_(days, ch, t); return { inn: pz || idle <= 14, idle: idle, pz: pz, cnt: !pz && idle <= 7 };
+}
+function jGroupPts_(rank, t) {
+  let n = 0;
+  for (let k = J_START; k <= t && k <= J_END; k = addDays_(k, 1)) {
+    if (!jTag_(k)) continue; const n1 = addDays_(k, 1);
+    const m = rank.filter(r => { const l = jLast_(r.ch, n1); return l && dd_(l, n1) <= 8 && (r.start || '2026-11-23') <= k && !paused_(r.days, r.ch, k) && !jKick_(r.ch, k); });
+    if (m.length >= 2 && m.every(r => { const d = ((r.ch.jn || {}).l || {})[k]; return d && d.at <= n1; })) n++;
+  }
+  return n;
+}
+// Punkte der laufenden Saison: bis 3.1. Dezember, ab 4.1. Januar
+function season_(o, t) {
+  const c = compute_(o, t); if (t < J_START) return c;
+  let g = ''; try { g = JSON.parse(o.data || '{}').g; } catch (e) {}
+  const L = ((c.ch.jn || {}).l) || {}, y = addDays_(t, -1), start = dstr_(o.start) || '2026-11-23', ok = k => jTag_(k) && k >= start && !L[k];
+  return Object.assign(c, jan_(c.ch, g, start, t, c.streak), { xs: 0, start: start, done: !ok(t) && !ok(y), cbOn: false, openT: ok(t), openY: ok(y), fok: !!((c.ch.jn || {}).f || {})[weekKey_(t)] });
+}
+// Erinnerungen im Januar: in Woche 1 alle, die im Dezember aktiv waren, danach wer im Januar schon trainiert hat
+function jMail_(me, t) {
+  const o = me.row.o; if (me.G.kick || me.G.pz || !o.start) return false; if (!me.G.never) return me.G.inn;
+  return t <= addDays_(J_START, 6) && (actKeys_(me.days).length > 0 || me.start >= '2026-12-20');
+}
+function jRemind_(t, abends) {
+  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), PM = pushModes_();
+  rank.forEach(me => { try {
+    const o = me.row.o, pu = PM[o.nameKey]; if (!jMail_(me, t) || !(me.openT || (me.openY && abends))) return;
+    const mailOk = o.email && me.mp >= (abends ? 1 : 2), pushOk = pu && (abends || pu >= 2); if (!mailOk && !pushOk) return;
+    const tit = !abends ? '☀️ Guten Morgen ' + o.name + '!' : me.openT ? '😢 ' + o.name + ', dein Training ist noch offen!' : '↺ ' + o.name + ', heute noch nachholen!';
+    const txt = me.openT ? (abends ? 'Klassik oder Kettlebell, rund 20 Minuten. Heute nicht? Morgen gibt es noch volle Punkte.' : 'Heute ist Trainingstag: Klassik oder Kettlebell, rund 20 Minuten.') : 'Das Training von gestern zählt heute noch voll. Ab morgen sind es −2 Punkte.';
+    if (pushOk && pushTo_(o, tit, txt + (abends ? '' : '\n' + placeTxt_(me, act).trim()))) return;
+    if (pu && !pushOk) return;
+    if (mailOk) MailApp.sendEmail({ to: o.email, subject: tit, body: 'Hey ' + o.name + ',\n\n' + txt + '\n' + placeTxt_(me, act) + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪', name: 'CYF Challenge' });
+  } catch (e) { Logger.log('jRemind ' + e); } });
+  archiveCopies_();
+}
+function jWeekly_(t) {
+  const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), medal = ['🥇', '🥈', '🥉'], mon = weekKey_(t), gp = jGroupPts_(rank, t);
+  const table = act.map((r, j) => (medal[j] || (j + 1) + '.') + ' ' + r.name + ' – ' + r.pts + ' Punkte' + (r.streak >= 3 ? ' (🔥 ' + r.streak + ')' : '') + '\n').join('');
+  rank.forEach(me => {
+    const o = me.row.o; if (!o.email || me.mp === 0 || !jMail_(me, t)) return;
+    const L = ((me.ch.jn || {}).l) || {}, n = [0, 2, 4].filter(i => L[addDays_(mon, i)]).length, so = jSo_(me.ch, me.start, t);
+    const body = 'Hey ' + o.name + ',\n\ndiese Woche: ' + n + ' von 3 Trainings' + (me.fok ? ' und das Fokus-Workout' : '') + ' 💪\n' + placeTxt_(me, act) +
+      (so ? '↺ Heute ist Nachhol-Tag: ein verpasstes Training gibt noch +2 statt −2.\n' : '') + (dow_(t) === 0 && !me.fok ? '⭐ Fokus-Workout noch offen: bis heute Abend +3 (Reiter Challenges).\n' : '') +
+      '🏅 Gruppenpunkte: ' + gp + '\n' + (table ? '\n🏆 Ranking\n' + table : '') + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
+    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF: deine Wochenübersicht', body: body, name: 'CYF Challenge' });
+  });
+  archiveCopies_();
+}
+
 const HEAD = ['name','nameKey','pinHash','salt','token','email','start','data','created','updated'];
 
 let SH_ = null; // pro Ausführung nur einmal öffnen
@@ -266,17 +359,18 @@ function doPost(e) {
       if (!raw) { stat_('fin', r.o.name + ' abgelaufen ' + String(q.sid || '-').slice(0, 4)); return out_({ ok: false, err: 'abgelaufen' }); }
       const s = JSON.parse(raw);
       if (s.u !== r.o.nameKey) return out_({ ok: false, err: 'auth' });
-      if ((Date.now() - s.t) / 1000 < MIN_SEC[s.w]) { stat_('fin', r.o.name + ' zu schnell ' + s.w + ' ' + Math.round((Date.now() - s.t) / 1000) + 's'); return out_({ ok: false, err: 'zu schnell' }); }
+      const need = s.w === 'J' && s.c === 'kb' ? 900 : MIN_SEC[s.w];
+      if ((Date.now() - s.t) / 1000 < need) { stat_('fin', r.o.name + ' zu schnell ' + s.w + ' ' + Math.round((Date.now() - s.t) / 1000) + 's'); return out_({ ok: false, err: 'zu schnell' }); }
       // Es zählt der Tag, an dem gestartet wurde (Start 23:55, fertig 0:10 → zählt für gestern), wenn innerhalb von 3 Std. fertig
       const tS = Utilities.formatDate(new Date(s.t), 'Europe/Berlin', 'yyyy-MM-dd'), tF = tS; // immer der Starttag, auch wenn die Meldung erst Stunden später ankommt
-      const d = parseData_(r.o), kind = finish_(d, dstr_(r.o.start), s, tF, !!q.easy);
+      const d = parseData_(r.o), isJ = s.w === 'J' || s.w === 'F', kind = (isJ ? janFinish_ : finish_)(d, dstr_(r.o.start), s, tF, !!q.easy);
       // Extra-Sekunden (Plus-Zeit) – entscheiden bei Punktgleichheit; nur wenn das Workout auch entsprechend länger gedauert hat
       const xs = q.easy ? 0 : Math.max(0, Math.min(900, Math.round(+q.xs || 0)));
-      if (xs && s.w !== 'C' && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = tF; d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
+      if (xs && s.w !== 'C' && !isJ && (Date.now() - s.t) / 1000 >= (MIN_SEC[s.w] || 0) + xs * 0.8) { const tx = tF; d.ch.xs = d.ch.xs || {}; d.ch.xs[tx] = Math.min(5000, (+d.ch.xs[tx] || 0) + xs); }
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
       SpreadsheetApp.flush(); cache.remove('s_' + q.sid); cache.put('f_' + q.sid, String(kind), 21600); // erst nach dem Schreiben erledigt
-      try { if (d.days[today_()] && d.days[today_()].done && cache.get('pt_' + q.token)) cache.put('pt_' + q.token, JSON.stringify({ t: '✅ Workout erledigt', b: 'Für heute bist du durch. Stark!' }), 21600); } catch (x) {}
+      try { if ((isJ ? /^(today|nach)$/.test(kind) : d.days[today_()] && d.days[today_()].done) && cache.get('pt_' + q.token)) cache.put('pt_' + q.token, JSON.stringify({ t: '✅ Workout erledigt', b: 'Für heute bist du durch. Stark!' }), 21600); } catch (x) {}
       return out_({ ok: true, kind: kind, data: d });
     }
     if (q.a === 'email') {
@@ -373,7 +467,7 @@ function actKeys_(days) { return Object.keys(days || {}).filter(k => k >= CH_STA
 function lastAct_(days, k) { let l = ''; actKeys_(days).forEach(x => { if (x <= k) l = x; }); return l; }
 function dd_(a, b) { return Math.round((new Date(b + 'T12:00:00Z') - new Date(a + 'T12:00:00Z')) / 864e5); }
 function paused_(days, ch, k) {
-  const z = ch && ch.pz; if (!Array.isArray(z)) return false; const a = actKeys_(days);
+  const z = ch && ch.pz; if (!Array.isArray(z)) return false; const a = actKeys_(days).concat(jAct_(ch));
   return z.some(r => Array.isArray(r) && r[0] && r[0] <= k && (!r[1] || k <= r[1]) && !a.some(d => d > r[0] && d <= k));
 }
 // Rausgeworfen (ch.kk = Datum): raus aus Ranking, Gruppe und Mails – mit dem nächsten Workout danach wieder dabei
@@ -387,6 +481,7 @@ function grp_(days, ch, t) {
   return { inn: pz || idle <= 14, idle: idle, pz: pz, cnt: !pz && idle <= 7 };
 }
 function groupPts_(rank, t) {
+  if (t >= J_START) return jGroupPts_(rank, t);
   if (t < CH_START) return 0; let n = 0; const end = t > CH_END ? CH_END : t;
   for (let k = CH_START; k <= end; k = addDays_(k, 1)) {
     if (dow_(k) === 0) continue;
@@ -396,8 +491,8 @@ function groupPts_(rank, t) {
   return n;
 }
 function ranking_(rows, t) {
-  return rows.filter(r => r.o.name).map(r => { const c = compute_(r.o, t); return Object.assign({ row: r }, c, { name: r.o.name, G: grp_(c.days, c.ch, t) }); })
-    .sort((a, b) => b.pts - a.pts || b.xs - a.xs || b.streak - a.streak);
+  return rows.filter(r => r.o.name).map(r => { const c = season_(r.o, t); return Object.assign({ row: r }, c, { name: r.o.name, G: t >= J_START ? jGrp_(c.days, c.ch, t) : grp_(c.days, c.ch, t) }); })
+    .sort((a, b) => b.pts - a.pts || (t >= J_START ? b.pu - a.pu : 0) || b.xs - a.xs || b.streak - a.streak);
 }
 // Zusatzzeilen für alle Mails: Platz, Wer fehlt, Comeback, Warnung
 function list_(a, max) { return a.slice(0, max).join(', ') + (a.length > max ? ' +' + (a.length - max) : ''); }
@@ -405,7 +500,7 @@ function placeTxt_(me, act) {
   const i = act.indexOf(me);
   if (i < 0) return me.G.never ? 'Du bist noch nicht im Ranking – mach dein erstes Workout, dann bist du dabei.\n' : 'Du bist gerade nicht im Ranking (' + me.G.idle + ' Tage ohne Training). Mit dem nächsten Workout bist du sofort wieder drin.\n';
   // 13.12.2026: bei gleichen Punkten entscheiden die Extra-Sekunden (wie in der App)
-  const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.xs || 0) > (x.xs || 0));
+  const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.pu !== undefined ? y.pu > x.pu : (y.xs || 0) > (x.xs || 0)));
   const pl = 1 + act.filter(x => ah(x, me)).length, up = act.filter(x => x.pts > me.pts).sort((a, b) => a.pts - b.pts)[0];
   return 'Du: Platz ' + pl + ' von ' + act.length + ' mit ' + me.pts + ' Punkten' + (me.streak >= 3 ? ', Serie 🔥 ' + me.streak : '') + '.\n' +
     (up ? 'Bis Platz ' + (1 + act.filter(x => x.pts > up.pts).length) + ' fehlen dir ' + (up.pts - me.pts + 1) + ' Punkte.\n' : '');
@@ -436,6 +531,7 @@ function dailyReminder() {
   try { duelSettleDaily(); } catch (e) {}
   const t = today_();
   const dow = dow_(t);
+  if (t >= J_START && t <= J_END && dow !== 0) return jRemind_(t, true);
   if (dow === 0 || t > CH_END) return; // Sonntag Ruhetag / Challenge vorbei
   const y = addDays_(t, -1);
   const { rows } = rows_();
@@ -466,6 +562,7 @@ function dailyReminder() {
 
 function weeklySummary() {
   const t = today_();
+  if (t >= J_START && t <= J_END) return jWeekly_(t);
   if (t > addDays_(CH_END, 1)) return;
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
@@ -494,6 +591,7 @@ function weeklySummary() {
 function morningReminder() {
   const t = today_();
   const dow = dow_(t);
+  if (t >= J_START && t <= J_END && dow !== 0) return jRemind_(t, false);
   if (dow === 0 || t > CH_END) return;
   const { rows } = rows_();
   const rank = ranking_(rows, t), act = rank.filter(r => r.G.inn);
@@ -606,7 +704,7 @@ function duPoint_(sh, rows, key, id, t, n) {
 }
 // 13.12.2026: „Gegner nicht angetreten“ fest speichern und den Extrapunkt vergeben (lief vorher nur in der Anzeige)
 function duSettle_(s, D, sh, rows) {
-  const t0 = today_(), t = t0 > CH_END ? CH_END : t0; D.filter(x => x.st0 === 'go' && x.status === 'done' && x.noshow).forEach(x => {
+  const t0 = today_(), t = t0 > CH_END && t0 < J_START ? CH_END : t0; D.filter(x => x.st0 === 'go' && x.status === 'done' && x.noshow).forEach(x => {
     duSet_(s, x, { status: 'done', sieger: x.sieger, fertig: new Date() });
     if (+x.extra) { const w = x.sieger === x.vonName ? x.von : x.an; duPoint_(sh, rows, w, x.id, t, 'Duell-Extrapunkt (' + x.exName + ', nicht angetreten)'); }
     x.st0 = 'done'; });
@@ -630,7 +728,7 @@ function duel_(r, rows, sh, q) {
     if (!/^[a-z0-9]+$/.test(ex)) return { ok: false, err: 'Ungültige Übung' };
     if (D.some(x => /^(open|ssp|req|go)$/.test(x.status) && pair(x, mk, to))) return { ok: false, err: 'Zwischen euch läuft schon ein Duell' };
     if (D.filter(x => /^(open|req|go)$/.test(x.status) && x.von === mk).length >= 3) return { ok: false, err: 'Du hast schon 3 offene Duelle' };
-    const wk = 'w' + weekKey_(t), pa = compute_(me, t).pts, pb = compute_(o.o, t).pts;
+    const wk = 'w' + weekKey_(t), pa = season_(me, t).pts, pb = season_(o.o, t).pts;
     // 6.12.2026: je Spieler nur 1 Punkte-Duell pro Woche (abgelaufene/abgelehnte zählen nicht)
     const used = k => D.some(x => +x.extra && x.woche === wk && !/^(expired|declined)$/.test(x.status) && (x.von === k || x.an === k));
     const tie = pa === pb && !used(mk) && !used(to);
@@ -846,7 +944,7 @@ function tagesberichtText_(t) {
     const cre = r.o.created instanceof Date ? Utilities.formatDate(r.o.created, 'Europe/Berlin', 'yyyy-MM-dd') : '';
     const tst = d.ch && d.ch.tst && d.ch.tst.t0 || {}, tn = ['pu', 'plank', 'wallsit', 'hollow'].filter(k => tst[k] !== undefined).length;
     const dec = Object.keys(d.days || {}).filter(k => k >= CH_START && d.days[k] && d.days[k].done).length;
-    return { n: r.o.name, wo: !!(d.days && d.days[t] && d.days[t].done), app: seen.slice(0, 10) === t || upd === t, neu: cre === t, tn: tn, dec: dec, any: dec > 0 || upd >= CH_START || seen.slice(0, 10) >= CH_START }; });
+    return { n: r.o.name, wo: !!(d.days && d.days[t] && d.days[t].done) || jAct_(d.ch).indexOf(t) >= 0, app: seen.slice(0, 10) === t || upd === t, neu: cre === t, tn: tn, dec: dec, any: dec > 0 || upd >= CH_START || seen.slice(0, 10) >= CH_START }; });
   const A = L.filter(x => x.wo), B = L.filter(x => !x.wo && x.app), C = L.filter(x => !x.wo && !x.app && x.any), D = L.filter(x => !x.any), N = L.filter(x => x.neu);
   const j = a => a.map(x => x.n).join(', ') || '–', st = k => { try { return JSON.parse(P.getProperty(k + '_' + t) || '{"n":0,"t":[]}'); } catch (e) { return { n: 0, t: [] }; } };
   const bu = st('busy'), sl = st('slow');

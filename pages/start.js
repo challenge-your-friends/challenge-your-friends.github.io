@@ -2,6 +2,7 @@
 let calM=new Date();calM.setDate(1);let calFull=true;
 const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
 function renderMenu(){
+  if(JAN()&&!window.jReady)return; // Januar-Teil lädt noch
   if(ldPaint())return;
   const st=compute(),t=todayK(),y=addDays(t,-1);
   $("sPts").textContent=st.pts;$("sStreak").textContent=flame(st.streak);lostCheck(st);
@@ -17,17 +18,18 @@ function renderMenu(){
   else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(window.pushOn&&pushOn()?" Um 18 Uhr kommt sonst ein Push.":email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
   else{cls="good";b="😴 Sonntag = Ruhetag. Lust? Stell dir dein eigenes Workout zusammen (+1) – die 🔥-Serie reißt so oder so nicht."}
   if(AFT()){const y1=yMiss&&!tDone&&y===CH_END,y2=yMiss&&tDone&&y===CH_END;cls="info";b="🏁 <b>Die Dezember-Challenge ist vorbei.</b> Den Endstand siehst du im Ranking."+(y1?" Gestern verpasst? Heute kannst du den 31.12. noch nachholen: erst das heutige Workout, dann ein zweites.":y2?" Den 31.12. kannst du heute noch nachholen.":"")+(t<"2027-01-04"?" Am 4.1. startet der Plan Januar. Bis dahin: trainieren gibt XP für dein Level.":" Trainieren gibt weiter XP für dein Level.")}
+  if(JAN()){const B=janBanner();cls=B[0];b=B[1]}
   if(XMAS(t))b+=" 🎄 Heute doppelte Punkte!";
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
   let svb=(t>="2026-11-30"&&t<="2026-12-07"&&!ls("svDone",0))?'<div class="banner info" id="svBan" style="cursor:pointer">📝 <b>Kurze Umfrage zur Testphase</b> (2 Min) – welche Übungen sind zu schwer, zu leicht? Hier antippen.</div>':"";
-  const showB=t<CH_START||cls==="bad"||XMAS(t)||(AFT()&&t<"2027-01-11");
+  const showB=t<CH_START||cls==="bad"||XMAS(t)||(AFT()&&!JAN())||(JAN()&&!!b);
   const jsvb=jsvOn()?'<button class="wbtn today ch" id="jsvBan" style="padding:14px 18px"><b style="font-size:18px">🗓️ Feedback geben – bist du im Januar dabei?</b><span>2 Minuten · hilft enorm, Danke!</span></button>':"";
   $("banners").innerHTML=jsvb+(showB?'<div class="banner '+cls+'">'+b+'</div>':'')+svb;if($("jsvBan"))$("jsvBan").onclick=jsvOpen;if(jsvOn()&&todayK()>="2026-12-28")jsvPop();else autoTry(jsvPop);
   if($("svBan"))$("svBan").onclick=svOpen;
   {NEXT=nextUp();const bt=$("bToday");bt.className="wbtn today"+(NEXT.k==="c"?" ch":"");
   if(NEXT.k==="w")todayW=NEXT.w;$("bTodayT").textContent=NEXT.lab;$("bTodayS").textContent=NEXT.sub;
-  $("lvl").style.display=$("lvlNote").style.display=NEXT.k==="w"&&!NEXT.fin?"":"none";nhPaint();}
-  {const el=$("lvl");el.innerHTML="";[0,1].forEach(v=>{const c=document.createElement("button");c.className="chip"+(v===easy?" on":"");c.textContent=AFT()?(v?"🪶 Leicht":"💪 Normal"):v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)";c.onclick=()=>{easy=v;renderMenu()};el.appendChild(c)})}
+  $("lvl").style.display=$("lvlNote").style.display=(NEXT.k==="w"&&!NEXT.fin)||(NEXT.k==="j"&&NEXT.art==="kl")?"":"none";nhPaint();if(JAN())janPaint();}
+  {const el=$("lvl");el.innerHTML="";[0,1].forEach(v=>{const c=document.createElement("button");c.className="chip"+(v===easy?" on":"");c.textContent=JAN()?(v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)"):AFT()?(v?"🪶 Leicht":"💪 Normal"):v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)";c.onclick=()=>{easy=v;renderMenu()};el.appendChild(c)})}
   $("wkPlan").textContent="Diese Woche: Mo "+planFor(weekKey(t))+" · Mi "+planFor(addDays(weekKey(t),2))+" · Fr "+planFor(addDays(weekKey(t),4))+" (A und B wechseln jede Woche) · Di, Do, Sa = Kurztag";
   // Kalender
   // 13.12.2026: standardmäßig nur die aktuelle Woche, ganzer Monat zum Aufklappen
@@ -35,14 +37,16 @@ function renderMenu(){
   $("calPrev").style.visibility=$("calNext").style.visibility=calFull?"":"hidden";$("calTog").textContent=calFull?"Nur diese Woche ▴":"Ganzer Monat ▾";
   let h=["Mo","Di","Mi","Do","Fr","Sa","So"].map(x=>'<div class="dow">'+x+'</div>').join("");
   const off=calFull?(new Date(yv,mv,1).getDay()+6)%7:0;for(let i=0;i<off;i++)h+='<div class="d empty"></div>';
-  const days=calFull?new Date(yv,mv+1,0).getDate():7;
+  const dzLog=JAN()?compute(state,1).log:null,days=calFull?new Date(yv,mv+1,0).getDate():7;
   for(let i=1;i<=days;i++){
     const k=calFull?key(new Date(yv,mv,i)):addDays(wk0,i-1);let cls="d",ic="";
-    const d=state.days[k],L=k>CH_END?(d&&d.done?"done":""):st.log[k];
-    if(k<MYS()){cls+=" fut"}
+    const d=state.days[k],L=JAN()&&k>=J_START?st.log[k]:k>CH_END?(d&&d.done?"done":""):(JAN()?dzLog:st.log)[k],fk=JAN()&&janFokTag(k);
+    if(k<(JAN()&&k<J_START?((state.start||START)<CH_START?CH_START:state.start):MYS())){cls+=" fut"}
     else if(L==="done"){cls+=" done";ic="✓"}
     else if(L==="late"){cls+=" late";ic="↺"}
     else if(L==="miss"){cls+=" miss";ic="✗"}
+    else if(fk){cls+=" done";ic="★"}
+    else if(L==="pend"){cls+=" late";ic="!"}
     else if(L==="rest"){cls+=" rest";ic="·"}
     else if(k>t){cls+=" fut";if(isRest(k))ic="·"}
     if(k===t)cls+=" today";
@@ -60,7 +64,7 @@ $("calNext").onclick=()=>{calM.setMonth(calM.getMonth()+1);renderMenu()};
 
 // ---------- Was ist als Nächstes dran? Workout → (Nachholen) → Tages-Challenge → Wochen-Challenge → fertig ----------
 let NEXT=null;
-function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
+function nextUp(){if(JAN())return janNext();const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
   const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · 🧺 Handtuch":"")},extra||{});
   const cs=todaysChal(),dc=cs[0],wc=cs[1],E=k=>state.ch&&state.ch[k],ok=k=>!!(E(k)&&!E(k).failed);
   const cDay=!ok(dc.id)&&!dc.so?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
@@ -72,7 +76,7 @@ function nextUp(){const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tD
   if(!tw)return {k:"s",fin:1,lab:"▶ Jetzt aus Spaß weiter trainieren",sub:"✅ Sonntag erledigt · geile Workouts warten auf dich"};
   return wo(tw||"K","▶ Jetzt aus Spaß weiter trainieren",{fin:1,sub:"✅ Heute alles erledigt · geile Workouts warten auf dich"})}
 // ---------- Nachholen: eigener gelber Knopf unter dem Workout, jeder Punkt einzeln wählbar oder weglassbar (2.12.2026) ----------
-function nhList(){const t=todayK(),y=addDays(t,-1),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),tw=planFor(t),L=[];
+function nhList(){if(JAN())return [];const t=todayK(),y=addDays(t,-1),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),tw=planFor(t),L=[];
   const yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
   if(yMiss&&tw&&!ls("skipw:"+t,0))L.push({id:"w",lab:"🏋️ Workout von gestern · +4 zurück",sub:tDone?"aus −3 wird +1":"erst das heutige Workout machen – danach zählt das nächste für gestern",ok:tDone,go:()=>overview(planFor(y)||"K")});
   const dc=todaysChal()[0],ok=k=>state.ch&&state.ch[k]&&!state.ch[k].failed;
@@ -100,7 +104,7 @@ function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
   const li=exGroup(l).map(x=>'<li>'+x.n+' <span style="color:var(--mut)">'+(x.c>1?x.c+' × ':'')+x.s+' s</span></li>').join("");
   ask('<b>'+W[w].t+' · '+wMin(w)+' Min'+(easy?' · leicht':'')+'</b><div style="margin:6px 0;color:var(--warn)">Du brauchst: '+need.join(" · ")+'</div>'+
     '<details style="text-align:left;font-size:14px"><summary>Übungen anzeigen</summary><ol style="margin:6px 0 0 20px;line-height:1.35;max-height:40vh;overflow:auto">'+li+'</ol></details>',()=>start(w),null,"▶ Los","Abbrechen")}
-function goNext(n){n=n||NEXT||nextUp();if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> (+1)",()=>xwStart(ub,0,1),spOpen,"🏋️ Upper Body · 11 Min","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
+function goNext(n){n=n||NEXT||nextUp();if(n.go){n.go();return}if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> (+1)",()=>xwStart(ub,0,1),spOpen,"🏋️ Upper Body · 11 Min","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
 // 13.12.2026: höchstens EIN Pop-up, das von selbst aufgeht, pro App-Start (Rest als Hinweis auf der Startseite)
 let APOP=false;const mVis=()=>getComputedStyle($("modal")).display!=="none"||!!($("duM")&&$("duM").style.display==="flex");
 function autoTry(fn){if(APOP||running||mVis())return;fn();if(mVis())APOP=true}
@@ -115,12 +119,13 @@ function dayTap(k){return;
 // Workout abschließen: zuerst heute, dann gestern nachholen
 let soDay="";
 // offener Nachhol-Tag am Sonntag (Datum) oder ""
-function soMiss(){const t=todayK();if(t>CH_END)return "";if(parse(t).getDay()!==0||t<MYS())return "";if(Object.keys(state.days).some(k=>k!==t&&state.days[k]&&state.days[k].done&&state.days[k].at===t))return "";const L=compute().log;for(let i=1;i<=6;i++){const k=addDays(t,-i);if(k<MYS())break;if(L[k]==="miss")return k}return ""}
+function soMiss(){const t=todayK();if(JAN())return "";if(t>CH_END)return "";if(parse(t).getDay()!==0||t<MYS())return "";if(Object.keys(state.days).some(k=>k!==t&&state.days[k]&&state.days[k].done&&state.days[k].at===t))return "";const L=compute().log;for(let i=1;i<=6;i++){const k=addDays(t,-i);if(k<MYS())break;if(L[k]==="miss")return k}return ""}
 const wdName=k=>parse(k).toLocaleDateString("de-DE",{weekday:"long"});
 // Es zählt der Tag, an dem das Workout gestartet wurde (z. B. Start 23:55, fertig 0:10 → zählt für gestern), max. 3 Std.
 let RUN_D=null,RUN_T=0;
 const runDay=()=>RUN_D&&RUN_D<todayK()&&Date.now()-RUN_T<108e5?RUN_D:todayK();
 function markDay(w){
+  if(JAN())return janMark(w);
   const t=runDay(),y=addDays(t,-1);
   if(t<MYS()){afterMark(null);return}
   const D=()=>easy?{done:true,at:t,w,e:1}:{done:true,at:t,w};

@@ -34,15 +34,17 @@ function group(){const t=todayK(),l=(typeof people==="function"?people():[]).map
     const s=stats(z);return{n:u.name,me:u.me,c:t>=A&&t<=Z?cnt(z,t):0,done:s.done,total:s.total}}).filter(Boolean).sort((a,b)=>b.done-a.done||b.total-a.total);
   if(!l.length)return"";
   return'<div style="margin-top:10px">'+l.slice(0,15).map(u=>'<div class="tst"'+(u.me?' style="color:var(--acc)"':'')+'><span>'+E(u.n)+(t<=Z?' <small>heute '+fmt(u.c)+(u.c>=day(t)?" ✅":"")+'</small>':'')+'</span><b>'+u.done+(u.done===1?' Tag':' Tage')+'</b></div>').join("")+'</div>'}
-function card(){const tab=$("tab-train");if(!tab)return;let el=$("lgBox");
-  if(!el){el=document.createElement("div");el.id="lgBox";el.className="card";const v=$("vzBox");if(v)v.after(el);else tab.appendChild(el)}
+const BD=[[1,"🌱"],[7,"🥉"],[30,"🥈"],[60,"🥇"],[100,"💎"],[200,"🏆"],[365,"👑"]]; // Abzeichen nach geschafften Tagen (1.1.2027, Max: keine Punkte, nur Abzeichen)
+const bdHtml=n=>{const b=BD.filter(x=>n>=x[0]).pop(),nx=BD.find(x=>n<x[0]);return'<p class="note" style="margin:8px 0 0">Keine Punkte, nur Abzeichen: '+BD.map(x=>(n>=x[0]?x[1]:"🔒")+" "+x[0]).join(" · ")+(nx?'<br>Nächstes Abzeichen: '+nx[1]+' ab '+nx[0]+(nx[0]===1?' Tag':' Tagen'):'')+'</p>'};
+function card(){const tab=$("tab-chal");if(!tab)return;let el=$("lgBox");
+  if(!el){el=document.createElement("div");el.id="lgBox";el.className="card";const v=$("chalBox");v.after(el)}
   const t=todayK(),y=addDays(t,-1),z=zl(),H='<h3>💪 Liegestütz-Challenge 2027</h3>';let h='';
   el.className=t<A?"":"card";
   if(t<A){h='<button class="wbtn today" data-a="frei"><b>💪 Liegestütz-Challenge</b><span>jetzt schon mal ausprobieren</span></button>'}
   else if(t<=Z){const n=day(t),c=cnt(z,t),s=stats(z);
     h=H+'<button class="wbtn today" data-a="'+t+'"><b>'+(c>=n?"✅ Tag "+n+" geschafft":c?"▶ Weiter: noch "+(n-c):"▶ Challenge starten")+'</b><span>Tag '+n+' · '+n+' Liegestütze'+(c?" · gemacht: "+c:"")+'</span></button>';
     if(y>=A&&cnt(z,y)<day(y))h+='<button class="wbtn today ch" data-a="'+y+'" style="padding:12px 18px"><b style="font-size:17px">↺ Gestern nachholen</b><span>noch '+(day(y)-cnt(z,y))+' von '+day(y)+'</span></button>';
-    h+='<p class="note" style="margin:4px 0 0">Serie: <b>'+s.streak+'</b> · geschafft: <b>'+s.done+'</b> '+(s.done===1?'Tag':'Tage')+' · gesamt: <b>'+fmt(s.total)+'</b> von '+fmt(TOTAL)+'</p>'+group()}
+    h+='<p class="note" style="margin:4px 0 0">Serie: <b>'+s.streak+'</b> · geschafft: <b>'+s.done+'</b> '+(s.done===1?'Tag':'Tage')+' · gesamt: <b>'+fmt(s.total)+'</b> von '+fmt(TOTAL)+'</p>'+bdHtml(s.done)+group()}
   else{const s=stats(z);h=H+'<p style="margin:0">Fertig! '+s.done+' von 365 Tagen, '+fmt(s.total)+' Liegestütze.</p>'+group()}
   if(el.dataset.h===h)return;el.dataset.h=h;el.innerHTML=h;
   el.querySelectorAll("[data-a]").forEach(b=>b.onclick=ev=>{ev.preventDefault();const a=b.dataset.a;
@@ -58,6 +60,7 @@ function open(a){const free=a==="frei",k=free?todayK():a,n=free?0:day(k);hist=[]
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
   const get=()=>free?+((zl().pu||{})[k]||0):cnt(zl(),k);
   const add=v=>{const old=get(),nw=Math.max(0,Math.min(5000,old+v));if(nw===old)return;if(free){const z=zl();z.pu=z.pu||{};if(nw)z.pu[k]=nw;else delete z.pu[k];lsSet("zl",z);save()}else put(k,nw);
+    if(n&&old<n&&nw>=n){const g=BD.find(x=>x[0]===stats(zl()).done);if(g)toast(g[1]+" Neues Abzeichen: "+g[0]+(g[0]===1?" Tag":" Tage")+" geschafft!")}
     if(n&&old<n&&nw>=n)try{navigator.vibrate&&navigator.vibrate([150,80,150])}catch(e){}draw()};
   // Vormachen: Figur läuft dauerhaft oben, Knopf wechselt zur Erklärung (24.12.2026)
   el.innerHTML='<div style="max-width:420px;margin:0 auto"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>'+(free?"Liegestütze zählen":"Tag "+n+(k<todayK()?" · nachholen "+short(k):""))+'</b><button class="chip" data-x>✕ Schließen</button></div>'

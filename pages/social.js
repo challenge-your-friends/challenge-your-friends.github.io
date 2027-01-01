@@ -29,11 +29,12 @@ function renderWho(){const el=$("whoBox");if(!el)return;
   const t=todayK(),gn=$("grpNote");
   {const h=document.querySelector("#tab-rank .card h3");if(h&&others.length){const inn=ALLU.filter(u=>u.G.in).length,out=ALLU.filter(u=>!u.G.in&&!u.G.never).length;
     h.innerHTML='🏆 Ranking <span style="font-size:12px;color:var(--mut);font-weight:400;margin-left:6px">👥 '+inn+(t>=CH_START?' im Rennen':' dabei')+(t>=CH_START?' · 💀 '+out+' raus':'')+'</span>'}}
-  if(gn)gn.innerHTML=t>=CH_START&&others.length?"🏅 <b>Gruppenpunkte: "+GP+"</b> – Tage, an denen alle Aktiven durch waren. Im Ranking steht, wer ab 1.12. mindestens ein Workout gemacht hat. 7 Tage ohne Training = Warnung, 14 Tage = raus (außer „🤒 Krank / Pause“ unter „Mehr“).":"";
+  if(gn)gn.innerHTML=t>=CH_START&&others.length?"🏅 <b>Gruppenpunkte: "+GP+"</b> – Tage, an denen alle Aktiven durch waren. Im Ranking steht, wer ab "+(JAN()?"4.1.":"1.12.")+" mindestens ein Workout gemacht hat. 7 Tage ohne Training = Warnung, 14 Tage = raus (außer „🤒 Krank / Pause“ unter „Mehr“).":"";
   if(!others.length||!state.name||t<MYS()){el.innerHTML="";return}
   const act=RK.filter(r=>r.cnt),done=act.filter(r=>r.today),miss=act.filter(r=>!r.today),me=act.find(r=>r.me);
   const gp=t>=CH_START?'<span>🏅 Gruppenpunkte: <b style="color:var(--fg)">'+GP+'</b></span>':'<span>'+(done.length?nameList(done.map(r=>r.me?"Du":r.name),3):"")+'</span>';
-  if(act.length<2){el.innerHTML=t>=CH_START&&MYG.cnt?'<div class="card who"><div class="wh"><b>👥 Die Gruppe füllt sich</b>'+gp+'</div><p>Noch ist kaum jemand aktiv. Dabei ist, wer ab 1.12. sein erstes Workout gemacht hat.</p></div>':"";return}
+  if(act.length<2){el.innerHTML=t>=CH_START&&MYG.cnt?'<div class="card who"><div class="wh"><b>👥 Die Gruppe füllt sich</b>'+gp+'</div><p>Noch ist kaum jemand aktiv. Dabei ist, wer ab '+(JAN()?'4.1.':'1.12.')+' sein erstes Workout gemacht hat.</p></div>':"";return}
+  if(JAN()&&!janTag(t)){el.innerHTML="";return}
   if(isRest(t)){el.innerHTML=done.length?'<div class="card who"><div class="wh"><b>😴 Ruhetag</b>'+gp+'</div><p>Freiwillig trainiert: '+nameList(done.map(r=>r.me?"Du":r.name),8)+' – Respekt. 💪</p></div>':"";return}
   const pc=Math.round(100*done.length/act.length),iMiss=!!(me&&!me.today);
   let txt,cls="";
@@ -52,7 +53,7 @@ function renderWho(){const el=$("whoBox");if(!el)return;
 // ---------- Aktive Gruppe: Warnung, raus, Krank / Pause ----------
 const fmtD=k=>k.split("-").reverse().slice(0,2).join(".")+".";
 function grpHtml(){const t=todayK();if(t<CH_START||!state.name||!token)return"";const G=MYG;
-  if(G.pz){const z=(state.ch.pz||[]).filter(r=>r&&!r[1]).pop();return '<div class="banner info" style="background:#2a2e37;color:#ddd">⏸ <b>Pause aktiv</b>'+(z?" seit "+fmtD(z[0]):"")+'. Du bleibst in der Gruppe und zählst nicht bei „Wer fehlt“. Die −3 pro verpasstem Tag laufen weiter. Die Pause endet mit deinem nächsten Workout. <a id="pzEnd" style="text-decoration:underline;cursor:pointer">Pause jetzt beenden</a></div>'}
+  if(G.pz){const z=(state.ch.pz||[]).filter(r=>r&&!r[1]).pop();return '<div class="banner info" style="background:#2a2e37;color:#ddd">⏸ <b>Pause aktiv</b>'+(z?" seit "+fmtD(z[0]):"")+'. Du bleibst in der Gruppe und zählst nicht bei „Wer fehlt“. Die '+(JAN()?'−2 pro verpasstem Training':'−3 pro verpasstem Tag')+' laufen weiter. Die Pause endet mit deinem nächsten Workout. <a id="pzEnd" style="text-decoration:underline;cursor:pointer">Pause jetzt beenden</a></div>'}
   if(G.never)return '<div class="banner info" style="background:#1d2a3a;color:#bcd8ff">👋 <b>Noch nicht im Ranking.</b> Mach dein erstes Workout – dann bist du in der Gruppe dabei.</div>';
   if(!G.in)return '<div class="banner bad">🚪 <b>Du bist raus aus Ranking und Gruppe</b> – '+G.idle+' Tage ohne Training. Mit dem nächsten Workout bist du sofort wieder drin.</div>';
   if(G.idle>7){const left=15-G.idle;return '<div class="banner bad">⚠️ <b>'+G.idle+' Tage ohne Training.</b> Noch '+left+' Tag'+(left===1?"":"e")+', dann fliegst du aus Ranking und Gruppe. Jetzt trainieren – oder bei Krankheit unter „Mehr“ → „🤒 Krank / Pause“ drücken.</div>'}
@@ -72,7 +73,7 @@ async function pzSet(on){const t=todayK(),old=JSON.stringify(state.ch.pz||null);
 function pzAsk(){if(!token){showLogin();return}
   if(todayK()<CH_START){ask("🤒 <b>Krank / Pause</b><br>Gibt es ab dem Challenge-Start am 1.12. In der Testphase fliegt niemand raus.",()=>{},null,"Okay","Schließen");return}
   if(MYG.pz){ask("▶ <b>Pause beenden?</b><br>Dann zählst du wieder ganz normal bei „Wer fehlt“ und beim Gruppenpunkt.",()=>pzSet(false),null,"Pause beenden","Abbrechen");return}
-  ask("🤒 <b>Krank / Pause aktivieren?</b><br><span style=\"font-size:14px;line-height:1.5\">Du bleibst im Ranking. −3 pro Tag läuft weiter. Endet mit dem nächsten Workout.</span>",()=>pzSet(true),null,"Pause aktivieren","Abbrechen")}
+  ask("🤒 <b>Krank / Pause aktivieren?</b><br><span style=\"font-size:14px;line-height:1.5\">Du bleibst im Ranking. Die Minuspunkte für verpasste Trainings laufen weiter. Endet mit dem nächsten Workout.</span>",()=>pzSet(true),null,"Pause aktivieren","Abbrechen")}
 if($("bPz"))$("bPz").onclick=pzAsk;
 
 // ---------- Überholt / überholt worden ----------
@@ -329,7 +330,7 @@ function duClose(){const el=$("duelO");if(el)el.style.display="none"}
 // ---------- Punkte-Duell (6.12.2026): punktgleich → ⚔️ am Namen; max. 1 Punkte-Duell pro Woche je Spieler ----------
 const duWk=d=>weekKey(key(new Date(d.z||0)));
 function ptUsed(n){const wk=weekKey(todayK());return (window.DU||[]).some(d=>d.tie&&(d.von===n||d.an===n)&&!/^(expired|declined)$/.test(d.st)&&duWk(d)===wk)}
-function ptState(name){const me=RK.find(r=>r.me),him=RK.find(r=>r.name===name);if(!me||!him||name===state.name||me.pts!==him.pts||todayK()>CH_END)return "";
+function ptState(name){const me=RK.find(r=>r.me),him=RK.find(r=>r.name===name);if(!me||!him||name===state.name||me.pts!==him.pts||(todayK()>CH_END&&!JAN())||todayK()>J_END)return "";
   if(ptUsed(state.name))return "meUsed";if(ptUsed(name))return "himUsed";
   if((window.DU||[]).some(d=>/^(open|req|go|ssp|coin)$/.test(d.st)&&((d.von===name&&d.an===state.name)||(d.an===name&&d.von===state.name))))return "running";return "ok"}
 window.ptState=ptState;window.__rd=()=>renderDuels();window.__po=()=>paintOnline();
@@ -571,9 +572,9 @@ setTimeout(chatSync,3000);
 try{renderMenu()}catch(e){}
 // ---------- 13.12.2026: Trophäenzimmer im Profil – Pokal Platz 1–3, Medaille ab Platz 4 ----------
 // Vergeben wird automatisch, sobald eine Monats-Challenge vorbei ist (Endstand wie in der App: Punkte, dann Extra-Sekunden)
-const TROPHY_M=[{m:"Dezember 2026",end:CH_END}];
+const TROPHY_M=[{m:"Dezember 2026",end:CH_END},{m:"Januar 2027",end:J_END}];
 function trophyRank(end){const list=(typeof ALLU!=="undefined"?ALLU:[]).filter(u=>grpInfo(u,end).in);
-  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {name:u.name,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),hard:c.hard||0,streak:c.streak||0}})
+  const rows=list.map(u=>{const dz=end<=CH_END,c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g},dz);return {name:u.name,pts:c.pts,xs:dz?xsSum(u.me?state.ch:u.ch,u.start||START):c.pu||0,hard:c.hard||0,streak:c.streak||0}})
     .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak);
   rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});return rows}
 const tNow=()=>window.__tNow||todayK();// __tNow nur für Tests

@@ -16,15 +16,15 @@ let RK=[];
 const dDiff=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
 function actKeys(u){return Object.keys(u.days||{}).filter(k=>k>=CH_START&&u.days[k]&&u.days[k].done).sort()}
 function lastAct(u,k){const a=actKeys(u);let l="";for(const x of a){if(x<=k)l=x;else break}return l}
-function pausedOn(u,k){const z=u.ch&&u.ch.pz;if(!Array.isArray(z))return false;return z.some(r=>Array.isArray(r)&&r[0]&&r[0]<=k&&(!r[1]||k<=r[1])&&!actKeys(u).some(d=>d>r[0]&&d<=k))}
+function pausedOn(u,k){const z=u.ch&&u.ch.pz;if(!Array.isArray(z))return false;return z.some(r=>Array.isArray(r)&&r[0]&&r[0]<=k&&(!r[1]||k<=r[1])&&!actKeys(u).concat(janAct(u)).some(d=>d>r[0]&&d<=k))}
 function kickedOn(u,k){const z=u.ch&&u.ch.kk;return !!z&&z<=k&&!actKeys(u).some(d=>d>z&&d<=k)}
-function grpInfo(u,t){if(t>CH_END)t=CH_END; // nach der Challenge bleibt der Endstand stehen
+function grpInfo(u,t){if(t>=J_START)return janGrp(u,t);if(t>CH_END)t=CH_END; // nach der Challenge bleibt der Endstand stehen
   if(t<CH_START)return {in:true,idle:0,pz:false,cnt:(u.start||START)<=t,pre:true};
   const l=lastAct(u,t);if(!l)return {in:false,idle:-1,pz:false,cnt:false,never:true};
   if(kickedOn(u,t))return {in:false,idle:dDiff(l,t),pz:false,cnt:false,kick:true};
   const idle=dDiff(l,t),pz=pausedOn(u,t);return {in:pz||idle<=14,idle,pz,cnt:!pz&&idle<=7}}
 // Gruppenpunkte: Trainingstage (Mo–Sa), an denen alle Aktiven am selben Tag durch waren (mind. 2 Aktive)
-function groupPts(list,t){if(t<CH_START)return 0;let n=0;const end=t>CH_END?CH_END:t;
+function groupPts(list,t){if(t>=J_START)return janGroupPts(list,t);if(t<CH_START)return 0;let n=0;const end=t>CH_END?CH_END:t;
   for(let k=CH_START;k<=end;k=addDays(k,1)){if(isRest(k))continue;
     const m=list.filter(u=>{const l=lastAct(u,k);return l&&dDiff(l,k)<=7&&!pausedOn(u,k)&&!kickedOn(u,k)});
     if(m.length>=2&&m.every(u=>u.days[k]&&u.days[k].done&&u.days[k].at===k))n++}
@@ -35,15 +35,15 @@ function renderRank(){
   ALLU=others.filter(u=>u.name!==state.name).concat(state.name?[{name:state.name,start:state.start,days:state.days,ch:state.ch,me:true}]:[]);
   ALLU.forEach(u=>{u.G=grpInfo(u,t)});MYG=(ALLU.find(u=>u.me)||{}).G||{in:true,idle:0,pz:false,cnt:true};GP=groupPts(ALLU,t);
   const list=ALLU.filter(u=>u.G.in);
-  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,xs:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
+  const rows=list.map(u=>{const c=compute({days:u.days||{},ch:u.ch||{},start:u.start||START,g:u.me?state.g:u.g});return {me:!!u.me,name:u.name,start:u.start||START,idle:u.G.idle,pz:u.G.pz,cnt:u.G.cnt,pts:c.pts,pu:c.pu||0,xs:JAN()?0:xsSum(u.me?state.ch:u.ch,u.start||START),fh:(u.me?state.g:u.g)==="w"?c.hard:0,hard:c.hard,streak:c.streak,total:c.total,bx:u.me?bonus:(+u.bx||0),today:JAN()?c.log[t]==='done':!!(u.days&&u.days[t]&&u.days[t].done),msg:u.ch&&u.ch.msg,egg:eggBadge(eggCount(u.ch))}})
     // 13.12.2026: Platz nach Punkten, bei Gleichstand entscheiden die Extra-Sekunden (wie die Endstand-Mail)
-    .sort((a,b)=>b.pts-a.pts||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
-  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.xs===q.xs?q.pl:i+1});
+    .sort((a,b)=>b.pts-a.pts||b.pu-a.pu||b.xs-a.xs||b.hard-a.hard||b.streak-a.streak||b.total-a.total);
+  rows.forEach((r,i)=>{const q=rows[i-1];r.pl=i&&r.pts===q.pts&&r.pu===q.pu&&r.xs===q.xs?q.pl:i+1});
   {const me=rows.find(r=>r.me);$("sRank").textContent=me&&others.length?me.pl+".":"–"}
   RK=rows;
   const med=["🥇","🥈","🥉"];
   renderBoss(rows);
-  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
+  $("rankList").innerHTML=rows.length?rows.map((r,i)=>'<div class="rk'+(r.me?" me":"")+'"><div class="p">'+(med[r.pl-1]||r.pl)+'</div><div class="nm"><b></b><small>'+(r.streak>=3?r.streak+'🔥 · ':'')+r.total+' Workouts'+(r.pu&&rows.some(q=>q!==r&&q.pts===r.pts)?' · '+r.pu+' am Tag selbst':'')+(r.xs?' · ⏱ +'+(r.xs>=120?Math.round(r.xs/60)+' Min':r.xs+' s')+' extra':'')+(r.today?' · heute ✓':'')+(r.pz?' · ⏸ Pause':r.idle>7?' · 💤 '+r.idle+' Tage ohne Training':'')+(r.egg?' · '+r.egg.ic:'')+'</small></div><div class="pt">'+r.pts+'<span style="color:var(--mut);font-size:15px;margin-left:6px">›</span></div></div>').join(""):'<p class="sub">Noch niemand im Ranking.</p>';
   $("rankList").querySelectorAll(".rk b").forEach((b,i)=>b.textContent=rows[i].name);
 }
 const tbY={};let tbC="train";

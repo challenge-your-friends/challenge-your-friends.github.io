@@ -105,7 +105,7 @@ function renderEgg(){const el=$("eggBox");if(!el)return;const n=eggCount(state.c
    +'<div class="note" style="margin-top:8px">'+EGGB.map(x=>(n>=x.n?x.ic:"🔒")+" "+x.n).join(" · ")+'</div></div>';
   const g=$("eggGo");if(g)g.onclick=()=>{curChal=eggChal();W.C={t:curChal.n,s:chalSteps(curChal)};start("C")};
   const u=$("eggU");if(u)u.onclick=()=>undoChal(eggChal())}
-function renderChal(){if(AFT()){$("chalBox").innerHTML='<div class="chal"><div class="t">🏁 Dezember-Challenge vorbei</div><b>Tages- und Wochen-Challenges machen Pause</b><p>Weiter geht es mit der Liegestütz-Challenge, dem Easter Egg und dem Minigame.</p></div>';const nt=$("chalBox").nextElementSibling;if(nt&&nt.classList.contains("note"))nt.style.display="none";renderEgg();return}
+function renderChal(){if(AFT()){$("chalBox").innerHTML=JAN()?janFokHtml():'<div class="chal"><div class="t">🏁 Dezember-Challenge vorbei</div><b>Tages- und Wochen-Challenges machen Pause</b><p>Weiter geht es mit der Liegestütz-Challenge, dem Easter Egg und dem Minigame.</p></div>';const nt=$("chalBox").nextElementSibling;if(nt&&nt.classList.contains("note"))nt.style.display="none";if(JAN())janFokBind();renderEgg();return}
   const t=todayK(),mk0=mkChal(),mk=mk0&&!ls("skipm:"+t,0)?mk0:null,LIST=todaysChal().concat(mk?[mk]:[]);
   $("chalBox").innerHTML=LIST.map(c=>{const E=k=>state.ch&&state.ch[k];let done=!!(E(c.id)&&!E(c.id).failed),info="",fail=!!(E(c.id)&&E(c.id).failed&&c.id[0]==="d"),pt=c.p;
     if(c.id[0]==="w"){const wk=c.id.slice(2),n=weekCount(wk),tdE=E("wd:"+t),td=!!(tdE&&!tdE.failed),wp=weekPts(wk);fail=!!(tdE&&tdE.failed);pt=wp||c.p;

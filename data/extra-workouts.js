@@ -34,6 +34,10 @@ const XW=[{id:"ub3",n:"Upper Body",d:"Plank Jacks · Liegestütze · Schulter-Ti
  [4,"a",["x_bssL","x_bssR","lsd","bridge","xhu","x_boat","wallsit"],["x_bssL","x_bssR"]],
  [4,"b",["revplank","deadbugL","deadbugR","sm5","row","bw3","ubpw"],["deadbugL","deadbugR"]],
  [4,"c",["x_burpee","xsgL","xsgR","lsf3","sm6","bb8","xim"],["xsgL","xsgR"]]].map(([w,k,l,half])=>{const on=w<3?30:40,off=w<3?20:15;return{id:"kj"+w+k,prev:1,cnt:6,n:"Klassik Woche "+w+", "+k.toUpperCase()+": "+{a:"Beine und Drücken",b:"Rücken und Rumpf",c:"Ganzkörper mit Puls"}[k],d:"6 Übungen – je "+on+" s, "+off+" s Pause, 3 Runden",mus:"upper",rounds:3,on,off,pause:60,half,l,tip:"Sauber vor schnell. Liegestütze gehen auch auf den Knien. Zu schwer? In der Erklärung steht immer eine leichtere Variante. Für das Rudern und Ziehen brauchst du ein Handtuch."}}),
+ // 1.1.2027 (Max): Dehnen und Mobilität für Di, Do, Sa – freiwillig, ohne Punkte
+ ...[["mo1","Dehnen: Hüfte und Beine",["hipL","hipR","pigeonL","pigeonR","quadL","quadR","ham","calfsL","calfsR","fly"]],
+  ["mo2","Dehnen: Rücken und Schultern",["catcow","cobra","child","twistL","twistR","shoulderL","shoulderR","triL","triR","chest"]],
+  ["mo3","Mobilität: Ganzkörper",["catcow","deep","hipL","hipR","chest","sidesL","sidesR","ham","twistL","twistR","child"]]].map(([id,n,l])=>({id,prev:1,n,d:l.length+" Übungen – je 40 s, 10 s Wechsel",mus:"stretch",rounds:1,on:40,off:10,pause:0,l,tip:"Nur so weit, bis es angenehm zieht. Ruhig weiteratmen, nicht wippen."})),
  {id:"ls6",n:"Knieliegestütze Spezial",d:"9 Varianten auf den Knien – Fäuste eng, Normal, Fäuste rückwärts, Fäuste breit, Diamant, Breit, mit Rückschieben, 2× Unterarm-Trizeps – je 10 Wdh. (40 s), 5 s Pause, 2 Runden",
   mus:"upper",rounds:2,on:40,off:5,pause:60,reps:10,l:["lsf1","lsk","lsf2","lsf3","lsd","lsw","lsr","lsx","lsc"],tip:"Grundposition: auf den Knien, Füße hinten hoch, Hüfte gebeugt – nur der Oberkörper geht runter. Ziel: je 10 saubere Wiederholungen, schneller geschafft? Kurz halten und durchatmen. Bei den Faust-Übungen auf eine weiche Matte oder ein Handtuch."}];
 [["ubpj","Plank Jacks","pj","Hoher Liegestütz. Beine springen auseinander und wieder zusammen – wie ein Hampelmann im Liegen. Hüfte bleibt ruhig."],
@@ -131,7 +135,7 @@ function xwStart(w,go,sun){if(!go){const L=w.l.map((k,i)=>"<li>"+EX[k].n+"</li>"
   ask("<b>"+w.n+"</b><div style=\"margin:6px 0\">"+(w.cnt||w.l.length)+" Übungen · "+(w.rounds>1?w.rounds+" Runden · ":"")+Math.max(1,Math.round(xwSec(w)/60))+" Min · "+(w.reps?"je "+w.reps+" Wdh.":"je "+w.on+" s")+(w.beat?" im Takt":"")+"</div><details style=\"text-align:left;font-size:14px;line-height:1.45\"><summary>Übungen & Tipp</summary><ol style=\"margin:6px 0 0 20px\">"+L+"</ol>"+(w.tip?"<p class=\"note\" style=\"margin:6px 0 0\">💡 "+w.tip+"</p>":"")+"</details>",()=>xwStart(w,1,sun),null,"▶ Los","Abbrechen");return}
   // 12.12.2026: sonntags zählt das Upper Body Workout als Sonntags-Workout (+1)
   if(sun){W.S={t:"Sonntag: "+w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,xw:w.id};$("rek").style.display="none";$("rekd").style.display="none";startChk("S");return}
-  W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,xw:w.id,dt:"✅ "+w.n+" geschafft"+(w.rounds>1?" – "+w.rounds+" Runden":"")+"! Zählt noch nicht für Punkte, aber das brennt."};
+  W.X={t:w.n,s:xwSteps(w),mus:w.mus,tight:1,rounds:w.rounds,per:w.l.length,reps:w.reps,xw:w.id,dt:"✅ "+w.n+" geschafft"+(w.rounds>1?" – "+w.rounds+" Runden":"")+(/^mo/.test(w.id)?"! Freiwillig und ohne Punkte, gibt aber XP.":"! Zählt noch nicht für Punkte, aber das brennt.")};
   $("rek").style.display="none";$("rekd").style.display="none";startChk("X")}
 
 
