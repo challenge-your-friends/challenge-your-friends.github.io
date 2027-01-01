@@ -46,12 +46,13 @@ async function initApi(){
   if(!API_URL){setSync("⚠️ Offline-Modus (Server noch nicht eingerichtet)");if(!state.name){state.name="Ich";state.start=START}renderMenu();return}
   if(!token){showLogin();return}
   if(LDG()){if(ldBusy)return;ldBusy=true;clearTimeout(ldR)}
+  const lp=api("list",{token}).catch(()=>null); // 1.1.2027: Ranking gleichzeitig holen statt erst nach den eigenen Punkten
   try{const r=await api("me",{token});
     if(!r.ok&&r.err!=="auth"){if(r.err!=="update"&&!LDG())setTimeout(()=>{if(!running)initApi()},15000);throw new Error(r.err)}   // nur bei ungültiger Anmeldung abmelden, nicht wenn der Server gerade beschäftigt ist
     if(!r.ok){token="";lsSet("token","");ldPaint();showLogin();return}
     applyServer(r);online=true;setSync("☁️ synchronisiert");
     // lokal Neueres (offline erledigt) zusammenführen
-    loadRank();
+    loadRank(lp);
   }catch(e){setSync("⚠️ offline – wird später synchronisiert");renderMenu();if(LDG())ldR=setTimeout(initApi,6000)}
   finally{ldBusy=false}
 }
@@ -85,5 +86,5 @@ function save(){
     catch(e){lsSet("offl",1);setSync("⚠️ offline – wird später synchronisiert")}
   },400);
 }
-async function loadRank(){try{const r=await api("list",{token});if(r.ok){others=r.users||[];renderRank()}}catch(e){}}
+async function loadRank(p){try{const r=(p&&await p)||await api("list",{token});if(r.ok){others=r.users||[];renderRank()}}catch(e){}}
 setInterval(()=>{if(token&&document.visibilityState==="visible"&&!running)loadRank()},60000);

@@ -64,7 +64,7 @@ function ttsSay(keys,interrupt){
   }catch(e){}
 }
 // 13.12.2026: Ansage-Dateien nur laden, wenn keine Handy-Stimme genutzt wird (spart 2,6 MB); Dead Bug L/R nutzt dieselbe Aufnahme
-let clipsP=null;function loadClips(){if(!clipsP)clipsP=Promise.all(CLIPS.map(k=>fetch("a/"+k.replace(/^(n_|c_)deadbug[LR]$/,"$1deadbug")+".mp3?v=3").then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)raw[k]=b}).catch(()=>{})));return clipsP}
+let clipsP=null;function loadClips(){if(!clipsP){const L=CLIPS.slice(),eins=async()=>{while(L.length){const k=L.shift();try{const r=await fetch("a/"+k.replace(/^(n_|c_)deadbug[LR]$/,"$1deadbug")+".mp3?v=3",{priority:"low"});if(r.ok)raw[k]=await r.arrayBuffer()}catch(e){}}};clipsP=Promise.all([1,2,3,4].map(eins))}return clipsP} // 1.1.2027: höchstens 4 gleichzeitig, damit Filme und Punkte nicht warten
 setTimeout(()=>{if(!useTTS())loadClips()},2500);
 // iPhone: bei eigener Musik mischt sich die App-Stimme dazu, statt die Musik zu stoppen ("ambient")
 function audSess(){try{if(navigator.audioSession)navigator.audioSession.type=ls("extmus","")?"ambient":"auto"}catch(e){}}
