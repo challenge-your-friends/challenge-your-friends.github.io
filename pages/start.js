@@ -17,7 +17,7 @@ function renderMenu(){
   else if(yMiss){cls="bad";b="😢 Gestern verpasst (−3). Erst das heutige Workout, dann ein zweites zum Nachholen – das holt 4 Punkte zurück."}
   else if(tw)b="Heute dran: <b>"+W[tw].t+"</b> – noch offen."+(window.pushOn&&pushOn()?" Um 18 Uhr kommt sonst ein Push.":email&&mp?" Um 18 Uhr kommt sonst eine Mail.":"");
   else{cls="good";b="😴 Sonntag = Ruhetag. Lust? Stell dir dein eigenes Workout zusammen (+1) – die 🔥-Serie reißt so oder so nicht."}
-  if(AFT()){const y1=yMiss&&!tDone&&y===CH_END,y2=yMiss&&tDone&&y===CH_END;cls="info";b="🏁 <b>Die Dezember-Challenge ist vorbei.</b> Den Endstand siehst du im Ranking."+(y1?" Gestern verpasst? Heute kannst du den 31.12. noch nachholen: erst das heutige Workout, dann ein zweites.":y2?" Den 31.12. kannst du heute noch nachholen.":"")+(t<"2027-01-04"?" Am 4.1. startet der Plan Januar. Bis dahin: trainieren gibt XP für dein Level.":" Trainieren gibt weiter XP für dein Level.")}
+  if(AFT()){const y1=yMiss&&!tDone&&y===CH_END,y2=yMiss&&tDone&&y===CH_END;cls="info";b="🏁 <b>Die Dezember-Challenge ist vorbei.</b> Den Endstand siehst du im Ranking."+(y1?" Gestern verpasst? Heute kannst du den 31.12. noch nachholen: erst das heutige Workout, dann ein zweites.":y2?" Den 31.12. kannst du heute noch nachholen.":"")+(t<"2027-01-04"?" Am 4.1. geht die neue los. Bis dahin kannst du die neuen Trainings testen, ohne Punkte.":" Trainieren gibt weiter XP für dein Level.")}
   if(JAN()){const B=janBanner();cls=B[0];b=B[1]}
   if(XMAS(t))b+=" 🎄 Heute doppelte Punkte!";
   if(t<CH_START)b+=' <span style="opacity:.75">· 🧪 Testphase bis 30.11., am 1.12. starten alle bei 0.</span>';
@@ -28,9 +28,9 @@ function renderMenu(){
   if($("svBan"))$("svBan").onclick=svOpen;
   {NEXT=nextUp();const bt=$("bToday");bt.className="wbtn today"+(NEXT.k==="c"?" ch":"");
   if(NEXT.k==="w")todayW=NEXT.w;$("bTodayT").textContent=NEXT.lab;$("bTodayS").textContent=NEXT.sub;
-  $("lvl").style.display=$("lvlNote").style.display=(NEXT.k==="w"&&!NEXT.fin)||(NEXT.k==="j"&&NEXT.art==="kl")?"":"none";nhPaint();if(JAN())janPaint();}
+  $("lvl").style.display=$("lvlNote").style.display=(NEXT.k==="w"&&!NEXT.fin)||(NEXT.k==="j"&&NEXT.art==="kl")?"":"none";nhPaint();if(JAN())janPaint();else if(window.jReady)janSwitch(NEXT.k==="v");}
   {const el=$("lvl");el.innerHTML="";[0,1].forEach(v=>{const c=document.createElement("button");c.className="chip"+(v===easy?" on":"");c.textContent=JAN()?(v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)"):AFT()?(v?"🪶 Leicht":"💪 Normal"):v?(state.g==="w"?"🪶 Leicht (+3)":"🪶 Leicht (+2)"):"💪 Normal (+3)";c.onclick=()=>{easy=v;renderMenu()};el.appendChild(c)})}
-  $("wkPlan").textContent="Diese Woche: Mo "+planFor(weekKey(t))+" · Mi "+planFor(addDays(weekKey(t),2))+" · Fr "+planFor(addDays(weekKey(t),4))+" (A und B wechseln jede Woche) · Di, Do, Sa = Kurztag";
+  $("wkPlan").textContent=AFT()?"Ab 4.1.: Mo, Mi, Fr Training · Di, Do, Sa Dehnen (freiwillig) · einmal pro Woche Fokus":"Diese Woche: Mo "+planFor(weekKey(t))+" · Mi "+planFor(addDays(weekKey(t),2))+" · Fr "+planFor(addDays(weekKey(t),4))+" (A und B wechseln jede Woche) · Di, Do, Sa = Kurztag";
   // Kalender
   // 13.12.2026: standardmäßig nur die aktuelle Woche, ganzer Monat zum Aufklappen
   const yv=calM.getFullYear(),mv=calM.getMonth(),wk0=weekKey(t),wk6=addDays(wk0,6);$("calTitle").textContent=calFull?MON[mv]+" "+yv:"Diese Woche";
@@ -64,7 +64,7 @@ $("calNext").onclick=()=>{calM.setMonth(calM.getMonth()+1);renderMenu()};
 
 // ---------- Was ist als Nächstes dran? Workout → (Nachholen) → Tages-Challenge → Wochen-Challenge → fertig ----------
 let NEXT=null;
-function nextUp(){if(JAN())return janNext();const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
+function nextUp(){if(JAN())return janNext();if(window.jReady&&janVorOk())return janVor();const t=todayK(),y=addDays(t,-1),tw=planFor(t),st=compute(),tDone=!!(state.days[t]&&state.days[t].done),yMiss=y>=MYS()&&st.log[y]==="miss"&&!(state.days[y]&&state.days[y].done);
   const wo=(w,lab,extra)=>Object.assign({k:"w",w,lab:lab.replace("{m}",wMin(w)),sub:W[w].t+(W[w].chair?" · 🪑 Stuhl":"")+(W[w].towel?" · 🧺 Handtuch":"")},extra||{});
   const cs=todaysChal(),dc=cs[0],wc=cs[1],E=k=>state.ch&&state.ch[k],ok=k=>!!(E(k)&&!E(k).failed);
   const cDay=!ok(dc.id)&&!dc.so?{k:"c",c:dc,lab:(E(dc.id)?"↻ Nochmal: ":"⚡ Tages-Challenge: ")+dc.n+" (+"+dc.p+")",sub:dc.d}:null;
