@@ -130,8 +130,8 @@ if(typeof janFokStart==="function"){const a=janFokStart;janFokStart=function(w){
 if(typeof xwStart==="function"){const a=xwStart;xwStart=function(w,go,sun){if(go)return a(w,go,sun);if(w.id==="ls6")return a(w,go,sun);vor(w,x=>a(x,go,sun))}}
 // ---------- Zählen: direkt in der Pause nach jeder Runde, sonst am Ende ----------
 const zaehlt=ex=>LW.test(ex)?kann()===2:PU.test(ex)&&kann()===1&&!!window.PU27&&PU27.dabei(runDay());
-// nach gezählten Liegestützen mindestens 30 s Pause, damit Zeit zum Eintragen bleibt
-if(typeof xwSteps==="function"){const a=xwSteps;xwSteps=function(w){const l=a(w);return w.reps?l:l.map(x=>x[2]>0&&zaehlt(x[0])?[x[0],x[1],Math.max(30,x[2])]:x)}}
+// nach gezählten Liegestützen mindestens 20 s Pause, damit Zeit zum Eintragen bleibt
+if(typeof xwSteps==="function"){const a=xwSteps;xwSteps=function(w){const l=a(w);return w.reps?l:l.map(x=>x[2]>0&&zaehlt(x[0])?[x[0],x[1],Math.max(20,x[2])]:x)}}
 const runZ=()=>{const r=ls("lwR",null);return r&&r.t===RUN_T?r.a:{}};
 function pauseFeld(){let p=$("lwP");const st=steps[idx],v=idx>0?steps[idx-1]:null;
   if(!running||curW==="C"||!st||st.type!=="rest"||!v||v.type!=="work"||!zaehlt(v.ex)||(W[curW]&&W[curW].reps)){if(p)p.remove();return}

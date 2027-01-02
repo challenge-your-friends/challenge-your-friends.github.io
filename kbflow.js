@@ -43,7 +43,7 @@ const E1=[
  {id:"swing",n:"Swing",s:1.9,r:[10,6],cue:"Hüfte nach vorne schnappen, Arme bleiben locker",go:"Zurück an den Griff. Hüfte nach hinten und nach vorne schnappen.",cam:[.4,.12],f:u=>mix3(swA,swM,swB,S(u))},
  {id:"world",n:"Around the World",s:1.5,r:[20,10],half:1,cue:"Um die Hüfte reichen, Bauch fest, Körper bleibt still",go:"Um den Körper kreisen lassen. Bauch fest.",cam:[1.0,.3],f:(u,n)=>AW(u,u<(n||20)/2?1:-1)},
  {id:"lunge",n:"Ausfallschritt zurück",s:2.8,r:[10,6],cue:"Seiten im Wechsel, Kettlebell eng vor der Brust",go:"Kettlebell vor die Brust. Beine im Wechsel nach hinten.",cam:[.5,.14],f:LU},
- {id:"push",n:"Liegestütz am Griff",s:2.6,r:[10,6],cue:"Hände eng am Griff, Brust bis zum Griff",go:"Abstellen. Hände auf den Griff, Brust bis zum Griff.",cam:[.6,.24],f:u=>PU(S(u)),
+ {id:"push",n:"Liegestütz am Griff",s:2.6,r:[10,6],cue:"Brust bis zum Griff. Kugel auf festen Untergrund stellen. Wackelt sie? Hinlegen, Griff zu dir, Hände auf den Ball",go:"Abstellen. Hände auf den Griff, Brust bis zum Griff.",cam:[.6,.24],f:u=>PU(S(u)),
   alt:{n:"Knie-Liegestütz",cue:"Auf den Knien, Hände am Boden, Bauch fest",go:"Abstellen. Auf die Knie, Hände auf den Boden.",f:u=>KP(S(u))}}
 ];
 
@@ -157,7 +157,7 @@ const E7=[
  {id:"curl",n:"Bizeps-Curl",s:2.2,r:[5,4],cue:"Ellbogen am Körper, nur die Unterarme bewegen",go:"Arme lang. Kettlebell zur Brust curlen, Ellbogen bleiben am Körper.",cam:[.85,.12],f:u=>mix(stand(loc([.2,-.5,0],[.2,-1,0],[-.4,0,1])),stand(loc([.25,-.06,0],[0,-1,0],[-.1,-1,.7],.085)),S(u))},
  {id:"tri",n:"Trizeps-Strecken",s:2.4,r:[5,4],cue:"Ellbogen zeigen nach vorne oben, nur die Unterarme strecken",go:"Kettlebell hinter den Kopf. Arme nach oben strecken, Ellbogen bleiben eng.",cam:[.85,.1],f:u=>mix(pB,pT,S(u))},
  {id:"po",n:"Pullover",s:2.8,r:[5,4],cue:"Von der Hüfte im Bogen über den Kopf nach hinten. Bauch fest, kein Hohlkreuz",go:"Arme lang. Von der Hüfte im Bogen über den Kopf bis hinter den Nacken.",cam:[.85,.12],f:u=>path([pLow,pFr,pM,pT,pB],S(u))},
- {id:"push",n:"Liegestütz am Griff",s:2.6,r:[5,4],cue:"Hände eng am Griff, Brust bis zum Griff",go:"Abstellen. Hände auf den Griff, Brust bis zum Griff.",cam:[.6,.24],f:u=>PU(S(u)),alt:E1[6].alt}];
+ {id:"push",n:"Liegestütz am Griff",s:2.6,r:[5,4],cue:"Brust bis zum Griff. Kugel auf festen Untergrund stellen. Wackelt sie? Hinlegen, Griff zu dir, Hände auf den Ball",go:"Abstellen. Hände auf den Griff, Brust bis zum Griff.",cam:[.6,.24],f:u=>PU(S(u)),alt:E1[6].alt}];
 // ---------- Tabata (Reel thecrazytrainer, 24.12.2026): 20 s Arbeit, 10 s Pause, 6 Übungen, 6 Runden ----------
 // Gladiator Deadlift: einarmig neben dem Fuß abstellen, andere Hand greift quer rüber und hebt auf ihre Seite
 const GL=u=>{const z=Math.floor(u)%2?1:-1,x=u%1,FN=[[0,.06,-.17],[0,.06,.17]],w=(z,p,fr)=>z<0?[p,fr]:[fr,p];

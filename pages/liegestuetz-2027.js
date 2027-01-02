@@ -87,7 +87,7 @@ function open(a){const free=a==="frei",k=free?todayK():a,n=free?0:day(k);hist=[]
 if(typeof renderMenu==="function"){const _r=renderMenu;renderMenu=function(){_r.apply(this,arguments);try{card()}catch(e){console.error(e)}}}
 if(typeof renderRank==="function"){const _k=renderRank;renderRank=function(){_k.apply(this,arguments);try{card()}catch(e){console.error(e)}}}
 // Liegestütze aus dem Workout zählen mit (2.1.2027, Max)
-window.PU27={dabei:k=>k>=A&&k<=Z&&joined(zl()),laeuft:k=>k>=A&&k<=Z,soll:day,mit:()=>{put("j",1);card()},add:(k,n)=>{put(k,Math.min(5000,cnt(zl(),k)+n));card()}};
+window.PU27={dabei:k=>k>=A&&k<=Z&&joined(zl()),laeuft:k=>k>=A&&k<=Z,soll:day,mit:()=>{put("j",1);card()},add:(k,n)=>{put(k,Math.max(0,Math.min(5000,cnt(zl(),k)+n)));card()},tag:()=>todayK()};
 try{card()}catch(e){console.error(e)}
 setTimeout(sync,4000);
 })();
