@@ -13,20 +13,22 @@ const CLIPS=Object.keys(TXT);
 // Neue Sprüche (vox.js) – nur mit Handy-Stimme; gemerkt über Tage, damit sich nichts schnell wiederholt
 const VK={};let usedV=ls("usedV",{});
 function addPool(n,a){VK[n]=a.map((t,i)=>{const k="v_"+n+"_"+i;TXT[k]=t;return k})}
-if(window.VOX){["los","stop","half","m10","p5"].forEach(p=>VOX[p].forEach((a,l)=>addPool(p+(l+1),a)));["ml","ms","pr","wi","hu","boost","end","kurz","md","d10","d5","sw"].forEach(p=>VOX[p]&&addPool(p,VOX[p]));Object.keys(VOX.fx).forEach(f=>addPool("fx_"+f,VOX.fx[f]))}
+if(window.VOX){["los","stop","half","m10","p5"].forEach(p=>VOX[p].forEach((a,l)=>addPool(p+(l+1),a)));["ml","ms","pr","wi","hu","boost","end","kurz","md","d10","d5","sw"].concat(Object.keys(VOX).filter(p=>/^[wh]_/.test(p))).forEach(p=>VOX[p]&&addPool(p,VOX[p]));Object.keys(VOX.fx).forEach(f=>addPool("fx_"+f,VOX.fx[f]))}
 function pv(n){const all=VK[n];if(!all||!all.length)return null;let free=all.filter(k=>!usedV[k]);if(!free.length){all.forEach(k=>delete usedV[k]);free=all}const k=free[Math.floor(Math.random()*free.length)];usedV[k]=1;lsSet("usedV",usedV);return k}
 const lvOf=st=>Math.min((st&&st.set)||1,3);
 const famOf=x=>x.replace(/1?[LR]$/,"");
 // 22.12.2026: Sprüche passend zur Art der Übung (halten / bewegen / dehnen)
 const isStretch=x=>/^(hip|chest|catcow|child|cobra|pigeon|quad|ham|calfs|fly|twist|shoulder|tri|sides|deep)$/.test(famOf(x));
+// 2.1.2027 (Max): Spruch passend zu den Muskeln, die gerade arbeiten: meist Humor, sonst angekündigtes Wissen
+function spruch(ex,wissen){const g=window.voxGr?voxGr(ex):"",w=Math.random()<wissen?"w_":"h_";return pv(w+(g&&Math.random()<.75?g:"all"))}
 function midSay(st,tot){
   const e=EX[st.ex],stretch=!e.hold&&isStretch(st.ex),r=Math.random();
   if(tot<25)return stretch?null:pv("kurz");
   const all=steps.filter(x=>x.type==="work").length,left=steps.slice(idx).filter(x=>x.type==="work").length;
-  if(stretch)return (r<.4&&pv("fx_"+famOf(st.ex)))||pv(r<.75?"sw":"wi");
+  if(stretch)return (r<.4&&pv("fx_"+famOf(st.ex)))||pv(r<.85?"sw":"w_dehn");
   if(all>4&&left<=2&&r<.8)return pv("end");
   if((st.set||1)>=2&&Math.random()<.35)return pv("boost");
-  return (r<.3&&pv("fx_"+famOf(st.ex)))||pv(r<.72?"wi":"hu");
+  return (r<.3&&pv("fx_"+famOf(st.ex)))||spruch(st.ex,.35);
 }
 // Abschluss-Spruch: ohne Punkte kein Spruch über Punkte/Ranking
 function praise(pts){if(useTTS()&&VK.pr){for(let i=0;i<20;i++){const k=pv("pr");if(pts||!/Punkte|Ranking|Bestenliste/.test(TXT[k]))return k}}return pk("pr_")}

@@ -18,6 +18,8 @@ const VF={plank:["plank"],wallsit:["wallsit"],squat:["squath"],splitL:["split"],
  x_boat:["bo"],x_bsshL:["bh"],x_bsshR:["bh",1],x_superman:["su"],x_bssL:["bs",0,1],x_bssR:["bs",1,1],x_pu:["pu",0,1],x_puk:["pk",0,1],x_sq:["sq",0,1],x_lunge:["k2",0,1],x_situp:["si2",0,1],x_vup:["vu",0,1],
  x_rdl:["rd",0,1],x_rdl1L:["rl",0,1],x_rdl1R:["rl",1,1],x_dipsr:["dipsr",0,1],x_brg:["k5",0,1],x_calfr:["calfr",0,1],x_supr:["sr",0,1],x_jj:["jj",0,1],x_mc:["mc",0,1],x_taps:["st",0,1],x_burpee:["bu",0,1],x_nsb:["ns",0,1],x_sqj:["sj",0,1],
  xcq:["cq",0,1],xsgL:["sg",0,1],xsgR:["sg",1,1],xim:["im",0,1],xhu:["hu",0,1],xbe:["be",0,1],xra:["ra",0,1],xtb:["tb",0,1],xrh:["rh"],xbm:["bm",0,1],xdp:["dp",0,1],xip:["ip",0,1],xep:["ep",0,1],
+ // 2.1.2027: Stufen „Dein Weg zum ersten Liegestütz“
+ lw1:["lwa",0,1],lw2:["ltr",0,1],lw3:["ip",0,1],lw4:["lst",0,1],lw5:["lne",0,1],lw6:["pu",0,1],
  // nur für die Rekord-Liste
  hstand:["hs",0,1],balance:["ba"],dach:["dach",0,1]};
 const DEHN=/^(hip[LR]|chest|lwall|towelp|catcow|child|cobra|(pigeon|quad|calfs|twist|shoulder|tri|sides)[LR]|ham|fly|deep)$/;
@@ -41,6 +43,7 @@ animSk=function(k,from,to,ms,then){if(!has(k)){hide();return oAnim.apply(this,ar
 demoLoop=function(me){if(!has(me.ex)){hide();return oDemo.apply(this,arguments)}cancelAnimationFrame(skAnim);show(me.ex,"demo")};
 if(oUb)window.ubRun=function(el,k){if(el&&el.id==="runSk"){if(has(k)){cancelAnimationFrame(skAnim);show(k,VF[k][2]===2?"work":"loop");return}hide()}return oUb.apply(this,arguments)};
 // ---------- Listen und Erklärung ----------
+window.VFN=k=>VF[k]&&VF[k][0];
 const LEG=k=>MUSK(VF[k][0],0,DEHN.test(k));
 // Rekorde & Dehnen: gleiche Übung unter anderem Namen
 const RK={side:"sideL",bridge1:"bridge1R",split:"splitL",table:"revplank",hip:"hipL"},rk=x=>[RK[x.id],"x_"+x.id,"x_"+x.id+"L",x.id,x.id+"L"].find(k=>k&&has(k)&&(x.m!=="r"||VF[k][2]))||"";

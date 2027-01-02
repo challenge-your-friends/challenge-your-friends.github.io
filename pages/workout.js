@@ -146,8 +146,8 @@ function backStep(){
   if(isOpen("modal")){$("mNo").click();return true}
   if(isOpen("rr")){if(typeof RR!=="undefined"&&RR){toast("Rekordversuch läuft – zum Abbrechen den Knopf unten nutzen");return true}
     if($("rrQ"))$("rrQ").click();else $("rr").style.display="none";return true}
-  const X=[["jrM","jrX"],["duM",""],["duelO",""],["nhM","nhX"],["jsv","jsvX"],["puRun",""],["spick","spX"],["more","moreX"],["exd","exdX"],["rekd","rekdX"],["rek","rekX"],["sv","svX"],["fb","fbX"],["rem","remX"],["acc","accX"],["pv","pvX"],["pick","pickX"],["help","helpX"]];
-  for(const [o,x] of X)if(isOpen(o)){if(o==="puRun"&&$(o).querySelector("[data-x]")){$(o).querySelector("[data-x]").click();return true}if(x&&$(x))$(x).click();else $(o).style.display="none";return true}
+  const X=[["jrM","jrX"],["duM",""],["duelO",""],["nhM","nhX"],["jsv","jsvX"],["lwQ",""],["puRun",""],["lwRun",""],["spick","spX"],["more","moreX"],["exd","exdX"],["rekd","rekdX"],["rek","rekX"],["sv","svX"],["fb","fbX"],["rem","remX"],["acc","accX"],["pv","pvX"],["pick","pickX"],["help","helpX"]];
+  for(const [o,x] of X)if(isOpen(o)){if(/^(puRun|lwRun)$/.test(o)&&$(o).querySelector("[data-x]")){$(o).querySelector("[data-x]").click();return true}if(o==="lwQ"){$(o).remove();return true}if(x&&$(x))$(x).click();else $(o).style.display="none";return true}
   if(isOpen("login"))return false;
   if(isOpen("done")){$("bBack").click();return true}
   const tb=document.querySelector('#menu .tabs button[data-t="train"]');
@@ -197,7 +197,7 @@ function tick(){
   }else{
     if(st.type==="rest"&&st.gl&&s===st.gl)once("f5",()=>say(["in5","n_"+st.ex],true));
     // In langen Pausen nach der Ansage noch etwas Wissen, wenn es sicher reinpasst
-    if(st.type==="rest"&&total>=35&&useTTS()&&VK.wi&&total-remain>=estSec(restKeys(st,STOPMAX))+1)once("info",()=>{const k=pv(Math.random()<.75?"wi":"hu");if(k&&remain-8>estSec([k]))say([k])});
+    if(st.type==="rest"&&total>=35&&useTTS()&&VK.w_all&&total-remain>=estSec(restKeys(st,STOPMAX))+1)once("info",()=>{const k=spruch((steps[idx-1]||st).ex,.45);if(k&&remain-8>estSec([k]))say([k])});
     if(s<=3&&s>=1)once("c"+s,()=>{beep(800,.12);say(["n"+s],true)});
   }
   if(remain<=0){idx++;if(idx>=steps.length)finish();else enter();return}
