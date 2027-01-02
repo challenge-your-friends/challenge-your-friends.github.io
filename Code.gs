@@ -172,7 +172,10 @@ function jWeekly_(t) {
     const body = 'Hey ' + o.name + ',\n\ndiese Woche: ' + n + ' von 3 Trainings' + (me.fok ? ' und das Fokus-Workout' : '') + ' 💪\n' + placeTxt_(me, act) +
       (so ? '↺ Heute ist Nachhol-Tag: ein verpasstes Training gibt noch +2 statt −2.\n' : '') + (dow_(t) === 0 && !me.fok ? '⭐ Fokus-Workout noch offen: bis heute Abend +3 (Reiter Challenges).\n' : '') +
       '🏅 Gruppenpunkte: ' + gp + '\n' + (table ? '\n🏆 Ranking\n' + table : '') + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪';
-    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF: deine Wochenübersicht', body: body, name: 'CYF Challenge' });
+    const pl = x => 1 + act.filter(y => y.pts > x.pts).length, html = mMail_('🏆 Deine Woche', mP_('Hey ' + o.name + ',\ndiese Woche: ' + n + ' von 3 Trainings' + (me.fok ? ' und das Fokus-Workout' : '') + ' 💪\n' + placeTxt_(me, act).trim()) +
+      (so ? mP_('↺ Heute ist Nachhol-Tag: ein verpasstes Training gibt noch +2 statt −2.') : '') + (dow_(t) === 0 && !me.fok ? mP_('⭐ Fokus-Workout noch offen: bis heute Abend +3 (Reiter Challenges).') : '') +
+      (act.length ? mH_('Ranking') + mTab_([{ t: 'Platz' }, { t: 'Name' }, { t: '🔥 Serie', r: 1, k: 1 }, { t: 'Punkte', r: 1, b: 1 }], act.map(x => [MED_[pl(x) - 1] || pl(x) + '.', x.name, x.streak >= 3 ? x.streak : '', pkt_(x.pts)]), act.indexOf(me)) : '') + mP_('🏅 Gruppenpunkte: ' + gp));
+    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF: deine Wochenübersicht', body: body, htmlBody: html, name: 'CYF Challenge' });
   });
   archiveCopies_();
 }
@@ -1042,12 +1045,43 @@ function finalText_(me, F) {
     top(x => x.du.dw, '⚔️ Duell-König') + top(x => x.du.sw, '✂️ SSP-König') + top(x => x.pu, '🔢 Liegestütz-König') + (r.some(x => x.pu) ? '🔢 Liegestütze der Gruppe zusammen: ' + r.reduce((a, x) => a + x.pu, 0) + '\n' : '') + (F.gp ? '👥 Gruppenpunkte gemeinsam: ' + F.gp + '\n' : '') +
     '\n🥇 Wanderpokal + 20 € Gutschein Getränke Spitthoff · 🥈 Kiste nach Wahl · 🥉 Sixpack – die Übergabe klären wir persönlich.\n\nFrohes neues Jahr!\nMax';
 }
+// ---------- Mails als Tabelle (2.1.2027, Max): helles Layout, das in jedem Mailprogramm und auf dem Handy passt ----------
+function mE_(v) { return String(v === null || v === undefined ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function mH_(t) { return '<h2 style="font-size:18px;margin:24px 0 8px;color:#111">' + mE_(t) + '</h2>'; }
+function mP_(t) { return '<p style="font-size:15px;line-height:1.5;margin:8px 0;color:#222">' + mE_(t).replace(/\n/g, '<br>') + '</p>'; }
+// K = Spalten [{t: Titel, r: 1 = rechts, b: 1 = fett, k: 1 = klein und grau}], Z = Zeilen (Arrays), ich = Nummer der hervorgehobenen Zeile
+function mTab_(K, Z, ich) {
+  const c = (x, i, kopf, bg) => { const k = K[i] || {}, tag = kopf ? 'th' : 'td'; return '<' + tag + ' style="padding:' + (kopf ? '6px 5px' : '8px 5px') + ';text-align:' + (k.r ? 'right' : 'left') + ';font-size:' + (kopf ? '12px' : k.k ? '13px' : '15px') + ';font-weight:' + (kopf ? '600' : k.b ? '700' : '400') + ';color:' + (kopf || k.k ? '#666' : '#111') + ';border-bottom:1px solid ' + (kopf ? '#bbb' : '#e6e6e6') + ';' + (k.r ? 'white-space:nowrap;' : '') + (bg ? 'background:' + bg + ';' : '') + '">' + mE_(x) + '</' + tag + '>'; };
+  return '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:4px 0 8px">' + (K.some(k => k.t) ? '<tr>' + K.map((k, i) => c(k.t || '', i, true)).join('') + '</tr>' : '') +
+    Z.map((z, j) => '<tr>' + z.map((x, i) => c(x, i, false, j === ich ? '#e3f9ec' : '')).join('') + '</tr>').join('') + '</table>';
+}
+function mMail_(titel, inhalt) { return '<div style="background:#f3f4f6;padding:14px 8px"><div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;padding:18px 16px;font-family:Arial,Helvetica,sans-serif;color:#222"><h1 style="font-size:22px;margin:0 0 6px;color:#111">' + mE_(titel) + '</h1>' + inhalt + '<p style="margin:22px 0 4px;text-align:center"><a href="' + APP_LINK + '" style="background:#1fae63;color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:12px 22px;border-radius:10px;display:inline-block">App öffnen</a></p></div></div>'; }
+function fPl_(r) { const ah = (y, x) => y.pts > x.pts || (y.pts === x.pts && (y.xs || 0) > (x.xs || 0)); return x => 1 + r.filter(y => ah(y, x)).length; }
+const MED_ = ['🥇', '🥈', '🥉'], pkt_ = n => String(n).replace('-', '−');
+function finalHtml_(me, F) {
+  const r = F.rank, pl = fPl_(r), gl = x => r.some(y => y !== x && y.pts === x.pts) && x.xs, zs = r.some(gl), d = me.du;
+  const K = [{ t: 'Platz' }, { t: 'Name' }, { t: 'Punkte', r: 1, b: 1 }].concat(zs ? [{ t: 'Extra-Min*', r: 1, k: 1 }] : []);
+  const Z = r.map(x => [MED_[pl(x) - 1] || pl(x) + '.', x.name, pkt_(x.pts)].concat(zs ? [gl(x) ? '+' + Math.round(x.xs / 60) : ''] : []));
+  const top = (k, lab) => { const m = Math.max(0, ...r.map(k)), w = r.filter(x => k(x) === m).map(x => x.name); return m ? [[lab, w.length > 5 ? w.slice(0, 4).join(', ') + ' und ' + (w.length - 4) + ' weitere' : w.join(', '), m]] : []; };
+  return mMail_('🏆 Endstand & Siegerehrung', mP_('Hey ' + me.name + ',\ndie CYF Challenge ist vorbei. Danke fürs Durchziehen! 💪') +
+    mH_('Endstand') + mTab_(K, Z, r.indexOf(me)) + (zs ? '<p style="font-size:12px;color:#666;margin:0">* Bei gleichen Punkten entscheiden die zusätzlichen Trainingsminuten.</p>' : '') +
+    mH_('📊 Dein Monat') + mTab_([{}, { r: 1, b: 1 }], [['Platz', pl(me) + ' von ' + r.length], ['Punkte', pkt_(me.pts)], ['💪 Workouts', me.total], ['🔥 Längste Serie', me.best], ['⚡ Challenges geschafft', me.chN], ['⚔️ Duelle gewonnen', d.dw + ' von ' + d.dn]].concat(d.sn ? [['✂️ Schere-Stein-Papier', d.sw + ' von ' + d.sn]] : [], me.pu ? [['🔢 Liegestütze', me.pu]] : [])) +
+    mH_('🎖️ Sonderwertung') + mTab_([{}, { k: 1 }, { r: 1, b: 1 }], [].concat(top(x => x.total, '💪 Workouts'), top(x => x.best, '🔥 Serie'), top(x => x.chN, '⚡ Challenges'), top(x => x.du.dw, '⚔️ Duelle'), top(x => x.du.sw, '✂️ SSP'), top(x => x.pu, '🔢 Liegestütze'))) +
+    mH_('👥 Alle zusammen') + mTab_([{}, { r: 1, b: 1 }], [['🔢 Liegestütze', r.reduce((a, x) => a + x.pu, 0)], ['🏅 Gruppenpunkte', F.gp || 0]]) +
+    (F.preis ? mH_('🎁 Preise') + mTab_([{}, {}], F.preis) + mP_('Die Übergabe klären wir persönlich.') : '') + mP_((F.gruss || '') + 'Max'));
+}
+function uebersichtHtml_(F) {
+  const r = F.rank, pl = fPl_(r), n = { r: 1, k: 1 };
+  return mMail_('🏆 Endstand auf einen Blick', mTab_([{ t: '' }, { t: 'Name' }, { t: 'Punkte', r: 1, b: 1 }, Object.assign({ t: '💪' }, n), Object.assign({ t: '🔥' }, n), Object.assign({ t: '⚡' }, n), Object.assign({ t: '⚔️' }, n), Object.assign({ t: '✂️' }, n), Object.assign({ t: '🔢' }, n)],
+    r.map(x => [MED_[pl(x) - 1] || pl(x) + '.', x.name, pkt_(x.pts), x.total, x.best, x.chN, x.du.dn ? x.du.dw + '/' + x.du.dn : '–', x.du.sn ? x.du.sw + '/' + x.du.sn : '–', x.pu || '–'])) +
+    '<p style="font-size:13px;line-height:1.6;color:#666;margin:10px 0 0">💪 Workouts · 🔥 längste Serie · ⚡ Challenges · ⚔️ Duelle gewonnen/gespielt · ✂️ Schere-Stein-Papier gewonnen/gespielt · 🔢 Liegestütze</p>');
+}
 function finalMail() {
-  const F = finalStats_();
+  const F = finalStats_(); F.preis = [['🥇', 'Wanderpokal + 20 € Gutschein Getränke Spitthoff'], ['🥈', 'Kiste nach Wahl'], ['🥉', 'Sixpack']]; F.gruss = 'Frohes neues Jahr!\n';
   F.rank.forEach(me => { const o = me.row.o; if (!o.email || me.mp === 0) return;
-    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF Challenge: Endstand & Siegerehrung', body: finalText_(me, F), name: 'CYF Challenge' }); });
+    MailApp.sendEmail({ to: o.email, subject: '🏆 CYF Challenge: Endstand & Siegerehrung', body: finalText_(me, F), htmlBody: finalHtml_(me, F), name: 'CYF Challenge' }); });
   // Max bekommt immer die Gesamtübersicht
-  MailApp.sendEmail({ to: OWNER, subject: '🏆 CYF Endstand (Übersicht)', body: F.rank.map((x, j) => (j + 1) + '. ' + x.name + ' – ' + x.pts + ' P · ' + x.total + ' WO · Serie ' + x.best + ' · ' + x.chN + ' Ch · Duelle ' + x.du.dw + '/' + x.du.dn + ' · SSP ' + x.du.sw + '/' + x.du.sn).join('\n'), name: 'CYF Challenge' });
+  MailApp.sendEmail({ to: OWNER, subject: '🏆 CYF Endstand (Übersicht)', body: F.rank.map((x, j) => (j + 1) + '. ' + x.name + ' – ' + x.pts + ' P · ' + x.total + ' WO · Serie ' + x.best + ' · ' + x.chN + ' Ch · Duelle ' + x.du.dw + '/' + x.du.dn + ' · SSP ' + x.du.sw + '/' + x.du.sn).join('\n'), htmlBody: uebersichtHtml_(F), name: 'CYF Challenge' });
   archiveCopies_();
 }
 function finalVorschau() { const F = finalStats_(); Logger.log(F.rank.length ? finalText_(F.rank[0], F) : 'niemand im Ranking'); }
