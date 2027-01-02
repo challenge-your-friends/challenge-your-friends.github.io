@@ -9,7 +9,7 @@ const fmt=n=>Math.round(n).toLocaleString("de-DE"),E=s=>String(s).replace(/[&<>"
 // Grundregel (Max): 1 XP pro Trainingsminute, dazu Extras für volle Wochen, Challenges und Liegestütze
 const mD=w=>{const m=typeof wMin==="function"&&(w==="A"||w==="B"||w==="K")?+wMin(w):0;return m>0?m:10};
 // 26.12.2026 (Max): Alles in der App gibt XP. m = Minuten aus allem ohne eigene Wertung (Minigame, Dehnen, Einzelübungen, eigenes Workout, Extra-Runden)
-const T0=/^(rta|rtb|pu27\d\d|lwt|lws|lwe|lwk)$/;
+const T0=/^(rta|rtb|pu27\d\d|lwt|lws|lwe|lwk|kbr)$/;
 function parts(u){const P={w:0,v:0,f:0,c:0,p:0,r:0,a:0,m:0},D=u.days||{},C=u.ch||{},wk={};
   Object.keys(D).forEach(k=>{const d=D[k];if(!d||!d.done)return;P.w+=mD(isRest(k)?"S":d.w||planFor(k));if(!isRest(k)){const m=weekKey(k);wk[m]=(wk[m]||0)+1}});
   Object.keys(wk).forEach(m=>{if(wk[m]>=6)P.v+=15});

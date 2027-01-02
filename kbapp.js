@@ -10,7 +10,7 @@ const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60
 let set={wk:"8",lv:"n",tp:"1",vo:"1"};try{set=Object.assign(set,JSON.parse(localStorage.getItem("cyf.kb1.set")||"{}"))}catch(e){}
 {const h=heute(),q=new URLSearchParams(location.search).get("w");if(q&&KBF.W[+q])set.wk=q;else if(h.d<START){if(set.day!==h.key)set.wk="8"}else if(h.slot>=0&&set.day!==h.key)set.wk=String(PLAN(h.w)[h.slot])}
 const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.max(3,Math.min(6,1.6+ex(i).go.length/26));KBF.use(+set.wk||0);const best=()=>load("cyf.kb1.best."+KBF.cur.id),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
+const easy=()=>set.lv==="l",ex=i=>KBF.get(i,easy()),reps=i=>KBF.EX[i].r[easy()?1:0],N=()=>KBF.EX.length,REST=()=>KBF.cur.rest,gap=i=>Math.max(3,Math.min(6,1.6+ex(i).go.length/26));KBF.use(+set.wk||0);const bestK=()=>"cyf.kb1.best."+KBF.cur.id+(easy()?".l":""),best=()=>load(bestK()),better=(a,b)=>!b||a.r>b.r||a.r===b.r&&(a.x||0)>(b.x||0),lvl=r=>r>=ZIEL?"Level "+r:"",
   left=()=>AM()-st.amr,rx=n=>n+(n===1?" Runde":" Runden");
 const roundSec=()=>KBF.EX.reduce((a,e,i)=>a+e.s*reps(i)/+set.tp,0)+KBF.EX.reduce((a,e,i)=>a+(i?gap(i):0),0);
 const shown=i=>{if(TB())return TB()[0]+" s";const e=KBF.EX[i],r=reps(i);return e.half?"2 × "+r/2:r+" ×"};
@@ -101,9 +101,11 @@ function finish(up){const r=st.work.length,w=st.work.reduce((a,b)=>a+b,0),p=st.r
   $("dh").textContent=r>=GOAL?"Alle "+r+" Runden geschafft":r===1?"1 Runde geschafft":r+" Runden geschafft";$("ds").textContent=r>=GOAL?"Stark durchgezogen.":"Ziel sind "+GOAL+". Beim nächsten Mal geht mehr.";
   $("res").innerHTML=st.work.map((t,i)=>"<li><span>Runde "+(i+1)+"</span><b>"+mm(t)+"</b></li>").join("")+"<li><span>Pausen</span><b>"+mm(p)+"</b></li><li><span>Gesamt</span><b>"+mm(w+p)+"</b></li>";
   if(TB())$("res").innerHTML="<li><span>Runden</span><b>"+r+" von "+GOAL+"</b></li><li><span>Zeit</span><b>"+mm(w)+"</b></li>";$("bonus").hidden=r<GOAL||!!TB();st.b0=Date.now();
-  if(AM()){const x=st.x,bb=best(),nr=(r||x)&&better({r,x},bb);$("dh").textContent=(r>=ZIEL?lvl(r)+" 💪 ":"")+rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");
+  if(AM()){const x=st.x,bb=best(),nr=(r||x)&&better({r,x},bb)&&/* nur durchgetippte Runden zählen nicht als Rekord */(!r||w/r>=roundSec()*.3);$("dh").textContent=(r>=ZIEL?lvl(r)+" 💪 ":"")+rx(r)+(x?" + "+x+(x===1?" Übung":" Übungen"):"");
     $("ds").textContent=(nr&&bb?"🏆 Neuer Rekord! ":"")+(r>=ZIEL?"Mindestziel geschafft. ":"Mindestziel sind "+ZIEL+" Runden – nächstes Mal! ")+(up?"Die 20 Minuten sind um.":"");
-    if(nr)save("cyf.kb1.best."+KBF.cur.id,{r,x,d:Date.now()});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
+   
+    let kn="";try{kn=parent!==window&&parent.KBNAME?parent.KBNAME():""}catch(e){}
+    if(nr)save(bestK(),{r,x,d:Date.now(),n:kn});else if(bb)$("ds").textContent+=" Dein Rekord: "+rx(bb.r)+(bb.x?" + "+bb.x:"")+".";
     $("res").innerHTML=laps(null).replace(/<li>/g,"<li>")+"<li><span>Pausen gesamt</span><b>"+mm(p)+"</b></li>";$("bonus").hidden=true;
     say(up?"Zeit ist um! "+rx(r)+(x?" und "+x+" Übungen":"")+".":"Gut gemacht.");say(pick("kbend"),true);if(up||r)save("cyf.kb1.last."+KBF.cur.id,{r,x,t:Math.round(st.amr),d:Date.now()});return}
   say(r>=GOAL?"Alle "+r+" Runden.":"Gut gemacht.");say(pick("kbend"),true);save("cyf.kb1.last."+KBF.cur.id,{r,t:Math.round(w+p),d:Date.now()})}

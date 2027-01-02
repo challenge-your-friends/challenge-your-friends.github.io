@@ -80,11 +80,12 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
     (nr?'':'<button class="rrb" id="rekFirst" style="font-size:17px">💪 Liegestütz-Rekord starten</button>')+
     '<span class="note">Bisher: <b>'+nr+'</b> Rekorde · <b>'+nb+'</b> Abzeichen</span>';
   if($("rekFirst"))$("rekFirst").onclick=()=>rekDetail("pu");
-  const tabs=[["w","💪 Workouts"],["h","⏱ Halten"],["r","🔥 Bis zum Limit"],["s","🧘 Dehnen"],["t","📏 Test"]];
+  const tabs=[["w","💪 Workouts"],["k","🏋️ Kettlebell"],["h","⏱ Halten"],["r","🔥 Bis zum Limit"],["s","🧘 Dehnen"],["t","📏 Test"]];
   $("rekTabs").innerHTML=tabs.map(t=>'<button class="chip'+(t[0]===rekTab?" on":"")+'" data-t="'+t[0]+'">'+t[1]+'</button>').join("");
   $("rekTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{rekTab=b.dataset.t;rekRender()});
   let h="";
   if(rekTab==="t")h=tstHtml(true);
+  else if(rekTab==="k")h=KBREK.html();
   else if(rekTab==="w")h='<p class="note" style="margin:0 0 10px">Fertige Workouts mit Ansage, Figuren und eigenem Beat – einfach Handy hinlegen und mitmachen. Freiwillig, zählt noch nicht für Punkte.</p>'+XW.map((w,i)=>w.prev?'':'<button class="wbtn" data-xw="'+i+'" style="padding:12px 16px"><b style="font-size:16px;margin:0">▶ '+w.n+' · ca. '+Math.max(1,Math.round(xwSec(w)/60))+' Min</b><span>'+w.d+'</span></button>'+xwBoard(w.id)).join("")
     +XW.filter(w=>!w.prev).map(w=>'<p class="note" style="margin:14px 0 6px"><b>'+w.n+'</b></p><div class="rkl">'+w.l.map(k=>'<div><svg class="sk ubsk" data-ub="'+k+'" viewBox="0 0 200 110"></svg><b>'+EX[k].n+'</b><small>'+(w.reps?w.reps+' Wdh.':w.on+' s')+(w.beat?' · im Takt':'')+'</small></div>').join("")+'</div>').join("");
   else{if(rekTab==="h")h+='<p class="note" style="margin:0 0 10px">Halten, so lange es sauber geht. Alle 30 s ein Abzeichen.</p>';
@@ -96,6 +97,7 @@ function rekRender(){const rec=myRec(),cr=crowns(),nb=badgeCount(rec),nr=Object.
   $("rekBody").innerHTML=h;
   $("rekBody").querySelectorAll(".rkl>div[data-k]").forEach(el=>el.onclick=()=>rekDetail(el.dataset.k));
   $("rekBody").querySelectorAll("button[data-r]").forEach(b=>b.onclick=()=>routStart(ROUT[+b.dataset.r]));
+  if(rekTab==="k")KBREK.bind($("rekBody"));
   $("rekBody").querySelectorAll("button[data-xw]").forEach(b=>b.onclick=()=>xwStart(XW[+b.dataset.xw]));
   tstBind($("rekBody"));
   animAll("#rek .rsk",()=>$("rek").style.display==="none"||$("rekd").style.display==="block"||$("rr").style.display==="block")
