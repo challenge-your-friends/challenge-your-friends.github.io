@@ -154,11 +154,12 @@ function jRemind_(t, abends) {
   const { rows } = rows_(), rank = ranking_(rows, t), act = rank.filter(r => r.G.inn), PM = pushModes_(), SP = PropertiesService.getScriptProperties().getProperties();
   rank.forEach(me => { try {
     const o = me.row.o, pu = PM[o.nameKey]; if (!jMail_(me, t, SP) || !(me.openT || (me.openY && abends))) return;
+    const mb = parseData_(o).mb === 1; // 2.1.2027: Mails zusätzlich zu Push
     const mailOk = o.email && me.mp >= (abends ? 1 : 2), pushOk = pu && (abends || pu >= 2); if (!mailOk && !pushOk) return;
     const tit = !abends ? '☀️ Guten Morgen ' + o.name + '!' : me.openT ? '😢 ' + o.name + ', dein Training ist noch offen!' : '↺ ' + o.name + ', heute noch nachholen!';
     const txt = me.openT ? (abends ? 'Klassik oder Kettlebell, rund 20 Minuten. Heute nicht? Morgen gibt es noch volle Punkte.' : 'Heute ist Trainingstag: Klassik oder Kettlebell, rund 20 Minuten.') : 'Das Training von gestern zählt heute noch voll. Ab morgen sind es −2 Punkte.';
-    if (pushOk && pushTo_(o, tit, txt + (abends ? '' : '\n' + placeTxt_(me, act).trim()))) return;
-    if (pu && !pushOk) return;
+    if (pushOk && pushTo_(o, tit, txt + (abends ? '' : '\n' + placeTxt_(me, act).trim())) && !mb) return;
+    if (pu && !pushOk && !mb) return;
     if (mailOk) MailApp.sendEmail({ to: o.email, subject: tit, body: 'Hey ' + o.name + ',\n\n' + txt + '\n' + placeTxt_(me, act) + '\n👉 ' + APP_LINK + '\n\nZieh durch! 💪', name: 'CYF Challenge' });
   } catch (e) { Logger.log('jRemind ' + e); } });
   archiveCopies_();
@@ -270,7 +271,7 @@ function doPost(e) {
       const salt = Utilities.getUuid(), token = Utilities.getUuid();
       const t = today_();
       const start = t < '2026-11-23' ? '2026-11-23' : t;
-      const data = JSON.stringify({ days: {}, ms: [], ch: {} });
+      const data = JSON.stringify({ days: {}, ms: [], ch: {}, mb: 1 });
       sh.appendRow([name, key, hash_(pin, salt), salt, token, safe_(email), start, data, new Date(), new Date()]);
       return out_({ ok: true, token, name, email, start, data: JSON.parse(data), push: pushInfo_(key) });
     }
@@ -288,6 +289,7 @@ function doPost(e) {
     if (q.a === 'me') {
       const r = byToken(q.token);
       if (!r) return out_({ ok: false, err: 'auth' });
+      geraet_(r.o.nameKey, q);
       return out_({ ok: true, v: 2, name: r.o.name, email: r.o.email, start: dstr_(r.o.start), data: parseData_(r.o), push: pushInfo_(r.o.nameKey) });
     }
     if (q.a === 'save') {
@@ -340,7 +342,7 @@ function doPost(e) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(String(P.d0 || ''))) o.d0 = P.d0;
         o.log = (Array.isArray(P.log) ? P.log : []).filter(e => e && /^\d{4}-\d{2}-\d{2}$/.test(String(e.d || ''))).slice(-200).map(e => { const x = { d: e.d }; ['w', 'b', 'p'].forEach(k => { const v = nm(e[k]); if (v != null) x[k] = v; }); return x; });
         cur.pv = o; }
-      const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}, cur.pv ? { pv: cur.pv } : {}));
+      const clean = JSON.stringify(Object.assign({ days: cur.days, ms: cur.ms, ch: cur.ch, bx: cur.bx || 0 }, cur.g ? { g: cur.g } : {}, cur.mp === 0 || cur.mp === 1 ? { mp: cur.mp } : {}, cur.mb === 1 ? { mb: 1 } : {}, cur.pv ? { pv: cur.pv } : {}));
       if (clean.length > 45000) return out_({ ok: false, err: 'zu groß' });
       sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(clean);
       sh.getRange(r.row, HEAD.indexOf('updated') + 1).setValue(new Date());
@@ -386,7 +388,7 @@ function doPost(e) {
       // Mails pro Tag: 0 = keine, 1 = nur 18 Uhr (falls offen), 2 = 7 + 18 Uhr (Standard)
       const mp = Number(q.mp);
       if (mp === 0 || mp === 1 || mp === 2) {
-        const d = parseData_(r.o); if (mp === 2) delete d.mp; else d.mp = mp;
+        const d = parseData_(r.o); if (mp === 2) delete d.mp; else d.mp = mp; if (+q.mb === 1) d.mb = 1;
         sh.getRange(r.row, HEAD.indexOf('data') + 1).setValue(JSON.stringify(d));
       }
       return out_({ ok: true, email, mp: (mp === 0 || mp === 1) ? mp : 2 });
@@ -862,6 +864,18 @@ function duelList_() {
 // ---------- Freunde & Chat (Blätter "Freunde" und "Nachrichten") ----------
 // Einzelchats nur unter Freunden (Anfrage muss angenommen werden), dazu ein Gruppenchat "Alle" (an = '*').
 const FR_H = ['a', 'b', 'status', 'von', 'zeit'], MSG_H = ['id', 'zeit', 'von', 'vonName', 'an', 'text', 'status'];
+// 2.1.2027: Blatt „Geräte“ – wer nutzt die App installiert, wer nur im Browser (je Art höchstens 1× pro Tag geschrieben)
+const GE_H = ['nameKey', 'geraet', 'installiert', 'browser'];
+function geraet_(key, q) {
+  if (q.hm === undefined) return;
+  try {
+    const os = ['iPhone', 'Android', 'PC'].indexOf(q.os) >= 0 ? q.os : '?', hm = +q.hm === 1, t = today_(), c = CacheService.getScriptCache(), ck = 'ge_' + t + (hm ? 'i' : 'b') + os + key;
+    if (c.get(ck)) return;
+    const s = shX_('Geräte', GE_H), f = shRows_(s, GE_H).find(x => String(x.nameKey) === String(key) && x.geraet === os);
+    if (f) s.getRange(f.row, hm ? 3 : 4).setValue(t); else s.appendRow([key, os, hm ? t : '', hm ? '' : t]);
+    c.put(ck, '1', 21600);
+  } catch (e) { Logger.log('Geraete: ' + e); }
+}
 function shX_(name, H) {
   const ss = sheet_().getParent(); let s = ss.getSheetByName(name);
   if (!s) { s = ss.insertSheet(name); s.appendRow(H); s.setFrozenRows(1); }

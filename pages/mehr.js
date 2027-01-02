@@ -5,7 +5,7 @@ function renderMp(){chips("remMp",[0,1,2],mpSel,v=>v===0?"keine":v===1?"1 Mail":
 $("bRem").onclick=()=>{if(!token){showLogin();return}mpSel=mp;renderMp();$("remMail").value=email;$("remMsg").textContent="";$("rem").style.display="flex"};
 $("remX").onclick=()=>$("rem").style.display="none";
 $("remSave").onclick=async()=>{const m=$("remMail").value.trim();if(mpSel&&!m){$("remMsg").textContent="Bitte E-Mail-Adresse eintragen – oder „keine“ wählen.";return}
-  try{const r=await api("email",{token,email:m,mp:mpSel});if(r.ok){email=r.email;mp=mpSel;$("remMsg").textContent="✅ Gespeichert";renderMenu()}else $("remMsg").textContent=r.err||"Fehler"}catch(e){$("remMsg").textContent="Keine Verbindung"}};
+  try{const r=await api("email",{token,email:m,mp:mpSel,mb:1});if(r.ok){email=r.email;mp=mpSel;window.MB=1;$("remMsg").textContent="✅ Gespeichert";renderMenu()}else $("remMsg").textContent=r.err||"Fehler"}catch(e){$("remMsg").textContent="Keine Verbindung"}};
 // ---------- Meine Werte (nur lokal auf dem Handy) ----------
 function pvKey(n){return "pv_"+String(n||state.name||"").trim().toLowerCase()}
 function pvGet(n){return ls(pvKey(n),null)||{log:[]}}

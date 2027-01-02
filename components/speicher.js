@@ -37,7 +37,7 @@ async function api0(a,body){
   if(!API_URL)throw new Error("noapi");
   // 30.12.2026: Antwort bleibt manchmal für immer aus (Handy) -> nach Zeitlimit abbrechen, dann greifen die Wiederholungen
   const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),({me:12e3,begin:12e3,ping:15e3,list:3e4})[a]||6e4);
-  try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({a},body||{},{av:APP_V})),signal:ac.signal});
+  try{const r=await fetch(API_URL,{method:"POST",body:JSON.stringify(Object.assign({a},body||{},a==="me"?{hm:matchMedia("(display-mode:standalone)").matches||navigator.standalone===true?1:0,os:/iPad|iPhone|iPod/.test(navigator.userAgent)?"iPhone":/Android/.test(navigator.userAgent)?"Android":"PC"}:{},{av:APP_V})),signal:ac.signal});
     const j=await r.json();if(j&&j.err==="update")oldApp();return j}
   finally{clearTimeout(tm)}
 }

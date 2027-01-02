@@ -56,7 +56,7 @@ function apply(){if(busy)return;busy=true;try{
     T.forEach(x=>{const el=$(x[0]);el.classList.toggle("nh",x[0]!==S.stat);el.style.marginTop="0";el.style.borderTopLeftRadius="0";el.style.borderTopRightRadius="0"});sc.classList.toggle("nh",!av.length)}
   // Mehr: kompakte Liste in 3 Gruppen
   const tm=$("tab-more");if(tm&&!$("nMore")){
-    const G=[["Mein Training",["bOwn","bSingle","bPv"]],["Einstellungen",["bRem","nSetB","bPz"]],["Info",["bInvM","bHelp","bFb","bLegal","bAcc"]]];
+    const G=[["Mein Training",["bOwn","bSingle","bPv"]],["Einstellungen",["bRem","nSetB","bPz"]],["Info",["bInvM","bTour","bHelp","bFb","bLegal","bAcc"]]];
     const box=document.createElement("div");box.id="nMore";
     const setCard=[...tm.querySelectorAll(".card")].find(c=>/Einstellungen/.test((c.querySelector("h3")||{}).textContent||""));
     if(setCard){setCard.id="nSet";setCard.classList.add("nh");const h=setCard.querySelector("h3");if(h)h.style.display="none"}

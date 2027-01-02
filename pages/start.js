@@ -106,7 +106,7 @@ function overview(w){const l=isPlan(w)?orderFor(w,todayK()):W[w].s,need=[];
     '<details style="text-align:left;font-size:14px"><summary>Übungen anzeigen</summary><ol style="margin:6px 0 0 20px;line-height:1.35;max-height:40vh;overflow:auto">'+li+'</ol></details>',()=>start(w),null,"▶ Los","Abbrechen")}
 function goNext(n){n=n||NEXT||nextUp();if(n.go){n.go();return}if(n.fin){moreOpen(n);return}if(n.k==="s"){const ub=typeof XW!=="undefined"&&XW.find(x=>x.id==="ub3");if(ub&&!n.fin)ask("🧩 <b>Dein Sonntags-Workout</b> (+1)",()=>xwStart(ub,0,1),spOpen,"🏋️ Upper Body · 11 Min","🧩 Selbst zusammenstellen");else spOpen();return}if(n.k==="c"){curChal=n.c;W.C={t:n.c.n,s:chalSteps(n.c)};start("C")}else overview(n.w)}
 // 13.12.2026: höchstens EIN Pop-up, das von selbst aufgeht, pro App-Start (Rest als Hinweis auf der Startseite)
-let APOP=false;const mVis=()=>getComputedStyle($("modal")).display!=="none"||!!($("duM")&&$("duM").style.display==="flex")||!!($("jrM")&&$("jrM").style.display==="flex");
+let APOP=false;const mVis=()=>getComputedStyle($("modal")).display!=="none"||!!($("duM")&&$("duM").style.display==="flex")||!!($("jrM")&&$("jrM").style.display==="flex")||!!(window.WKvis&&WKvis());
 function autoTry(fn){if(APOP||running||mVis())return;fn();if(mVis())APOP=true}
 window.autoTry=autoTry;
 function ask(txt,yes,no,ly,ln){$("mTxt").innerHTML=txt;$("mYes").textContent=ly||"Ja";$("mNo").textContent=ln||"Abbrechen";$("modal").style.display="flex";$("mYes").onclick=()=>{$("modal").style.display="none";yes()};$("mNo").onclick=()=>{$("modal").style.display="none";if(no)no()}}

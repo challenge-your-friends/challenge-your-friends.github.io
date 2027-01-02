@@ -22,14 +22,14 @@ function box(){
   let h='<label>📲 Push aufs Handy (Mo–Sa)</label>';
   if(!can())h+='<p class="note" style="margin:4px 0 0">'+(ios&&!home()?"Auf dem iPhone geht Push nur so: in Safari „Teilen“ → „Zum Home-Bildschirm“, dann die App von dort öffnen.":"Dieser Browser kann kein Push. Öffne die App in Chrome.")+"</p>";
   else if(on)h+='<div class="row" id="puM" style="margin:8px 0"></div><p class="note" id="puT" style="margin:0 0 8px"></p><div class="row"><button class="chip" id="puTest" style="flex:1">Test-Push</button><button class="chip" id="puOff" style="flex:1">Ausschalten</button></div>';
-  else h+='<p class="note" style="margin:4px 0 8px">Statt der Mails um 7 und 18 Uhr.</p><button class="chip" id="puOn" style="width:100%;background:var(--acc);color:#000;border-color:var(--acc);font-weight:700">Push einschalten</button>';
+  else h+='<p class="note" style="margin:4px 0 8px">Um 7 Uhr und um 18 Uhr, falls noch offen.</p><button class="chip" id="puOn" style="width:100%;background:var(--acc);color:#000;border-color:var(--acc);font-weight:700">Push einschalten</button>';
   b.innerHTML=h+'<div id="puMsg" role="status" style="font-size:14px;margin-top:8px;color:var(--mut)"></div>';
   if($("puOn"))$("puOn").onclick=enable;
   if(on&&$("puM")){chips("puM",[1,2],mode,v=>v===1?"1 Push":"2 Pushs",setMode);txt();
     $("puTest").onclick=async()=>{msg("Wird geschickt …");try{const r=await api("push",{token,do:"test"});msg(r.ok?"✅ Geschickt – kommt gleich.":"⚠️ "+(r.err||"Fehler"))}catch(e){msg("⚠️ Keine Verbindung")}};
     $("puOff").onclick=off}
 }
-function txt(){if($("puT"))$("puT").textContent=(mode===1?"Um 18 Uhr, nur wenn dein Workout noch offen ist.":"Um 7 Uhr und um 18 Uhr, falls noch offen.")+" Solange Push an ist, kommen Mo–Sa keine Mails. Die Wochenübersicht am Sonntag bleibt eine Mail."}
+function txt(){if($("puT"))$("puT").textContent=(mode===1?"Um 18 Uhr, nur wenn dein Workout noch offen ist.":"Um 7 Uhr und um 18 Uhr, falls noch offen.")+(window.MB?" Mails kommen zusätzlich, unten einstellbar.":" Solange Push an ist, kommen Mo–Sa keine Mails. Die Wochenübersicht am Sonntag bleibt eine Mail.")}
 function msg(t){if($("puMsg"))$("puMsg").textContent=t||""}
 async function setMode(v){const old=mode;mode=v;txt();try{const r=await api("push",{token,do:"mode",m:v});if(!r.ok)throw 0;msg("✅ Gespeichert")}catch(e){mode=old;box();msg("⚠️ Nicht gespeichert – keine Verbindung")}}
 async function send(s,test){await auth();return api("push",{token,do:"on",ep:s.endpoint,m:mode,test:test?1:0})}
@@ -50,22 +50,15 @@ async function off(){
   try{const s=await sub();const r=await api("push",{token,do:"off",ep:s?s.endpoint:""});if(!r.ok)throw 0;if(s)await s.unsubscribe().catch(()=>{});
     on=false;lsSet("pushOn",0);await unauth();box();msg("Push ist aus. "+(email&&mp?"Du bekommst wieder Mails.":"Du bekommst jetzt keine Erinnerung."));renderMenu()}catch(e){msg("⚠️ Keine Verbindung – Push ist noch an.")}
 }
-// Einmalige Frage beim Öffnen – nie über andere Fenster oder ein laufendes Workout legen
-function askOnce(n){
-  if(on||!key||!token||ls("pushAsk",0))return;
-  const open=[...document.querySelectorAll("body>div,body>section")].some(e=>e.id!=="menu"&&getComputedStyle(e).position==="fixed"&&getComputedStyle(e).display!=="none"&&e.offsetWidth>innerWidth*.8&&e.offsetHeight>innerHeight*.6);
-  if(running||open||document.visibilityState!=="visible"){if(n<60)setTimeout(()=>askOnce(n+1),5000);return}
-  if(!can()&&!(ios&&!home()))return;
-  lsSet("pushAsk",1);
-  ask("📲 <b>Erinnerung als Push statt Mail?</b><br>Kommt direkt aufs Handy. Ändern kannst du das unter Mehr → Erinnerungen.",()=>{$("bRem").onclick();if(can())enable()},null,"Ja, Push","Nein, Mail");
-}
+window.PU={key:()=>key,an:()=>on,kann:can,ein:async m=>{mode=m;await enable();return{an:on,t:($("puMsg")||{}).textContent||""}}};
 async function init(r){
+  window.MB=r&&r.data&&r.data.mb?1:0;
   const p=r&&r.push;key=p&&p.k||"";if(key)$("bRem").querySelector("span").textContent="Push, Mails & Kalender-Alarm";if(!key){on=false;box();return}
   if(p.m)mode=p.m;else mode=mp===1?1:2;
   const s=await sub();
   if(s&&ls("pushOn",0)){on=true;auth();if(!p.n||(p.e||[]).indexOf(s.endpoint.slice(-24))<0)send(s,0).then(a=>{if(!a.ok)on=false}).catch(()=>{})}
   else on=false;
-  box();renderMenu();if(!on)setTimeout(()=>askOnce(0),4000);
+  box();renderMenu(); // Die Frage nach Push stellt jetzt „Kurz einrichten“ (pages/willkommen.js)
 }
 const ap=applyServer;applyServer=function(r){ap(r);init(r).catch(()=>{})};
 const br=$("bRem").onclick;$("bRem").onclick=function(){br.apply(this,arguments);if(token)box()};
