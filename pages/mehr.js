@@ -17,7 +17,7 @@ const f1=x=>x==null?"–":String(x).replace(".",",");
 function pvDiff(a,b,u,goodDown){if(a==null||b==null)return"";const d=Math.round((b-a)*10)/10;if(!d)return' <span class="note">(±0)</span>';const good=goodDown?d<0:d>0;return' <b style="color:var(--'+(good?"acc":"warn")+')">('+(d>0?"+":"−")+f1(Math.abs(d))+" "+u+")</b>"}
 // Plank Start/Bestwert aus Fitness-Test (rek.js) bzw. Rekorden – keine manuelle Eingabe mehr nötig
 function pvPlank(){try{const T=typeof myTst==="function"?myTst():{},R=typeof myRec==="function"?myRec():{},r=R.plank||{},t0=T.t0&&T.t0.plank,t1=T.t1&&T.t1.plank;
-  const st=t0!=null?+t0:(r.f!=null?+r.f:null),vs=[t0,t1,r.b].filter(v=>v!=null).map(Number),be=vs.length?Math.max(...vs):null;return[st,be]}catch(e){return[null,null]}}
+  const st=t0!=null?+t0:(r.f!=null?+r.f:null),vs=[t0,t1,r.b,...Object.values(T||{}).map(x=>x&&x.plank)].filter(v=>v!=null).map(Number),be=vs.length?Math.max(...vs):null;return[st,be]}catch(e){return[null,null]}}
 function pvRender(){const o=pvGet(),L=o.log||[],last=k=>{for(let i=L.length-1;i>=0;i--)if(L[i][k]!=null)return L[i][k];return null};
   ["Sex","H","W0","Wz","B0"].forEach(k=>{const v=o[k==="Sex"?"sex":k.toLowerCase()];$("pv"+k).value=v==null?"":String(v).replace(".",",")});
   const w=last("w"),b=last("b"),pk=pvPlank(),p0=pk[0]!=null?pk[0]:o.p0,pl=pk[1]!=null?pk[1]:last("p");let s="<h3>📊 Vorher – Nachher</h3>";

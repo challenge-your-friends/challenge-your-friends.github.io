@@ -1179,3 +1179,20 @@ function vzEinrichten() {
   ScriptApp.newTrigger('vzPush').timeBased().everyDays(1).atHour(22).nearMinute(0).inTimezone('Europe/Berlin').create();
   Logger.log('Verzicht-Push täglich um 22 Uhr eingerichtet (läuft nur im Januar 2027).');
 }
+
+// ---------- Monats-Check (2.1.2027, Max): Push am letzten Tag des Monats um 19 Uhr, wenn Gewicht/Bauch für den Monat noch fehlen ----------
+// Einmal im Editor ausführen: mcEinrichten()
+function mcPush() {
+  const t = today_(); if (addDays_(t, 1).slice(8) !== '01') return;
+  const M = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'][+t.slice(5, 7) - 1], a = addDays_(t, -3), PM = pushModes_();
+  rows_().rows.forEach(r => { try {
+    if (!r.o.name || !PM[r.o.nameKey]) return;
+    const v = parseData_(r.o).pv || {}; if ((v.log || []).some(e => e && e.d >= a)) return;
+    pushTo_(r.o, '📈 Monats-Check ' + M, 'Werte aktualisieren und Abschlusstest machen? Geht auch noch morgen und übermorgen.');
+  } catch (e) { Logger.log('mcPush ' + r.o.name + ': ' + e); } });
+}
+function mcEinrichten() {
+  ScriptApp.getProjectTriggers().filter(x => x.getHandlerFunction() === 'mcPush').forEach(x => ScriptApp.deleteTrigger(x));
+  ScriptApp.newTrigger('mcPush').timeBased().everyDays(1).atHour(19).nearMinute(0).inTimezone('Europe/Berlin').create();
+  Logger.log('Monats-Check-Push eingerichtet: täglich 19 Uhr, verschickt nur am Monatsletzten.');
+}

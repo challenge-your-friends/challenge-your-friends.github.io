@@ -59,18 +59,21 @@ function rrResult(){const x=RR.x,v=RR.v,rec=myRec(),old=rec[x.id],t=todayK();
 // 1.1.2027 (Max): immer freiwillig. Neue: Starttest (t0). Alle anderen: Abschlusstest in den letzten 4 Tagen jedes Monats, gespeichert unter dem Monat ("2027-01"); Dezember 2026 liegt in t1.
 const tstFen=t=>{const m=t.slice(0,7),l=addDays(addDays(m+"-28",4).slice(0,8)+"01",-1);return {m,a:addDays(l,-3),z:l}};
 const tstWeg=()=>addDays(todayK(),-14);
-function tstPhase(){const T=myTst(),t=todayK(),f=tstFen(t);if(!tstDone(T.t0))return "t0";return t>=f.a&&(!T.t0.d||T.t0.d<=tstWeg())?f.m:""}
+function tstPhase(){const T=myTst(),t=todayK();let f=tstFen(t);if(!tstDone(T.t0))return "t0";
+  if(+t.slice(8)<=2&&t>"2027-02")f=tstFen(addDays(t,-3)); // 2.1.2027 (Max): am 1. und 2. noch nachholbar
+  return t>=f.a&&(!T.t0.d||T.t0.d<=tstWeg())?f.m:""}
 function tstLast(T){const k=Object.keys(T||{}).filter(x=>/^\d{4}-\d\d$/.test(x)&&tstDone(T[x])).sort().pop();return k?T[k]:tstDone(T&&T.t1)?T.t1:null}
 const tstMon=m=>new Date(m+"-15T12:00:00").toLocaleDateString("de-DE",{month:"long"});
 const tstNaechst=()=>{const t=todayK(),T=myTst();let f=tstFen(t);const fr=T.t0&&T.t0.d?addDays(T.t0.d,14):"";while(f.z<t||(fr&&f.z<fr)||tstDone(T[f.m]))f=tstFen(addDays(f.z,1));const d=k=>parse(k).getDate()+"."+(parse(k).getMonth()+1)+".";const a=fr>f.a?fr:f.a;return d(a)+(a<f.z?" bis "+d(f.z):"")};
 const tstDone=o=>!!(o&&TEST.every(e=>o[e.id]!==undefined));
 function tstSet(ph,id,v){const T=myTst();T[ph]=T[ph]||{};T[ph][id==="puk"?"pu":id]=v;if(id==="puk"||id==="pu")T[ph].k=id==="puk"?1:0;if(!T[ph].d)T[ph].d=todayK();state.ch.tst=T}
 function tstHtml(full){const T=myTst(),ph=tstPhase(),st=ph==="t0",o=T[ph]||{},done=tstDone(o),nm0=st?"Starttest":"Abschlusstest "+tstMon(ph);
-  if(!full){if(!ph||done||ls("tstNo:"+ph,0))return "";
+  if(!full){if(!st||done||ls("tstNo:"+ph,0))return ""; // 2.1.2027 (Max): Abschlusstest nicht mehr auf der Startseite, dafür das Pop-up am Monatsletzten
+    
     return '<div class="banner info" id="tstOpen" style="cursor:pointer;margin-bottom:10px;position:relative;padding-right:44px"><button id="tstNo" aria-label="Ausblenden" style="position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;color:var(--mut);font-size:17px;cursor:pointer">✕</button>📏 <b>'+nm0+'</b> <small>(freiwillig, ca. 8 Min)</small><br>'+(st?"Wie fit bist du am Start? ":"Wie viel besser bist du geworden? ")+'<b>'+TEST.filter(e=>o[e.id]!==undefined).length+'/4</b> erledigt ›</div>'}
   const V=ph?o:tstLast(T)||{},vgl=!st,kk=vgl?(T.t0&&T.t0.k):o.k;
   let h='<div class="card"><h3 style="margin-bottom:4px">📏 '+(ph?nm0:"Fitness-Test")+' <span style="font-size:12px;color:var(--mut);font-weight:400">freiwillig · ca. 8 Min</span></h3>';
-  h+='<p class="note" style="margin:0 0 6px">'+(st?"4 Übungen, jeweils bis nichts mehr geht. Dazwischen so lange Pause, wie du brauchst. Am Monatsende kannst du denselben Test nochmal machen und siehst, um wie viel Prozent du besser geworden bist.":ph?"Derselbe Test wie am Anfang. Möglich in den letzten 4 Tagen des Monats.":"✅ Starttest erledigt. Der nächste Abschlusstest ist vom <b>"+tstNaechst()+"</b> möglich.")+'</p>';
+  h+='<p class="note" style="margin:0 0 6px">'+(st?"4 Übungen, jeweils bis nichts mehr geht. Dazwischen so lange Pause, wie du brauchst. Am Monatsende kannst du denselben Test nochmal machen und siehst, um wie viel Prozent du besser geworden bist.":ph?"Derselbe Test wie am Anfang. Möglich in den letzten 4 Tagen des Monats und noch am 1. und 2. danach.":"✅ Starttest erledigt. Der nächste Abschlusstest ist vom <b>"+tstNaechst()+"</b> möglich.")+'</p>';
   TEST.forEach(e=>{const id=e.id==="pu"&&kk?"puk":e.id,x=LIBK[id],v=V[e.id],v0=T.t0&&T.t0[e.id],open=st?v===undefined:!!ph;
     const nm=e.id==="pu"?"Liegestütze am Stück"+(kk&&(v!==undefined||vgl)?" (Knie)":""):x.n;
     let sub="";if(vgl&&v0!==undefined)sub='Start: '+fmtVL(x,v0)+(v!==undefined?" → "+fmtVL(x,v)+" ("+(pct(v0,v)>=0?"+":"")+pct(v0,v)+" %)":"");else if(v!==undefined)sub=fmtVL(x,v);
